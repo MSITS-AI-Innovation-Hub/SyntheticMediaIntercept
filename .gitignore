@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.mp4
+*.mov
+*.avi
+*.mp3
+*.wav
+*.m4a
+data/raw/*
+!data/raw/.gitkeep
+node_modules/
+.DS_Store
