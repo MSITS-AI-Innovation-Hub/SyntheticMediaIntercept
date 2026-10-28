@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DeepTrace PoC</title></head>
+<body>
+<h1>DeepTrace PoC</h1>
+<p>Upload audio or video (MP4, MOV, AVI, MP3, WAV, M4A). The PoC score is
+uncalibrated and this report is not a verdict. No real case media here.</p>
+<form action="/analyze" method="post" enctype="multipart/form-data">
+  <label>Media file: <input type="file" name="media" required></label><br>
+  <label>Claimed source / device: <input type="text" name="claimed_source"></label><br>
+  <label>Claimed time: <input type="text" name="claimed_time"></label><br>
+  <label>Claimed conditions: <input type="text" name="claimed_conditions"></label><br>
+  <label>Notes: <textarea name="notes"></textarea></label><br>
+  <button type="submit">Analyse</button>
+</form>
+<p>Consistency checking is a stub in the PoC; the full engine is Phase 2.</p>
+</body>
+</html>

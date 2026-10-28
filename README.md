@@ -2,7 +2,7 @@
 
 AI-assisted deepfake detection for audio and video files, built by **Synthetic Media Intercept** (Mississippi AI Innovation Hub) for the Mississippi Department of Public Safety (DPS).
 
-DeepTrace analyzes uploaded media for indicators of synthetic manipulation, produces a confidence assessment, flags specific anomalies, and generates a structured output report aligned with LEVA and SWGDE standards. **Outputs are advisory only — not for legally admissible forensic certification.**
+DeepTrace analyzes uploaded media for indicators of synthetic manipulation, produces a confidence assessment, flags specific anomalies, and generates a structured output report aligned with LEVA and SWGDE standards. **Note: the advisory-only framing in the original proposal was superseded at the Oct 14 DPS kickoff. Reports are now built to be courtroom-defensible trial exhibits, with a chain-of-custody audit trail. See docs/poc-revised-2026-10-14.md.**
 
 ## Team
 
@@ -19,9 +19,22 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 - `docs/` — standards notes, design docs
 - `data/` — datasets (never commit real case media; `data/raw` is git-ignored except the placeholder)
 
-## Quickstart
+## Quickstart (Weeks 1-4 built)
 
-TBD — Week 1: environment setup and thinnest end-to-end pipeline (upload one MP4 → run one video model → emit one structured report).
+Requirements: Python 3.12, `pip install -r requirements.txt`, and system
+ffmpeg / ffprobe.
+
+```bash
+python -m backend.cli /path/to/media.mp4
+python -m backend.app   # web upload at http://localhost:8000
+python tests/test_pipeline.py
+```
+
+Each run writes `reports/<sha256[:12]>/report.json`, `report.md`
+(two-tier: plain-language summary, then technical detail), and
+`audit.jsonl` (SHA-256 ingest hash plus every processing step).
+Week-by-week status, including what is deliberately not done yet, is in
+docs/week1-4-status.md.
 
 ## Targets
 
