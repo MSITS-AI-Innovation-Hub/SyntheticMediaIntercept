@@ -125,11 +125,13 @@ def run_benchmark(
         extra = {k: v for k, v in row.items() if k not in ("path", "label")}
         items.append(
             {
+                # Extra manifest columns first, so a column named e.g. "score"
+                # cannot overwrite the detector's output.
+                **extra,
                 "path": row["path"],
                 "sha256": fh,
                 "label": row["label"],
                 "score": result.score,
-                **extra,
             }
         )
     if not items:
