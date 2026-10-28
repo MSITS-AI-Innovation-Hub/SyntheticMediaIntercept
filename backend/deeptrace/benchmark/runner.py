@@ -17,9 +17,19 @@ import numpy as np
 import deeptrace
 from deeptrace.benchmark.metrics import evaluate
 from deeptrace.detectors import Detector, DummyDetector
+from deeptrace.detectors.baselines import (
+    AudioBaselineDetector,
+    PipelineBaselineDetector,
+    VideoBaselineDetector,
+)
 from deeptrace.hashing import sha256_file
 
-DETECTORS: dict[str, type[Detector]] = {"dummy": DummyDetector}
+DETECTORS: dict[str, type[Detector]] = {
+    "dummy": DummyDetector,
+    "video-baseline": VideoBaselineDetector,
+    "audio-baseline": AudioBaselineDetector,
+    "pipeline-baseline": PipelineBaselineDetector,
+}
 
 _LABELS = {"1": 1, "synthetic": 1, "fake": 1, "0": 0, "authentic": 0, "real": 0}
 

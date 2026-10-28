@@ -10,6 +10,7 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
     "pydantic>=2.5",
+    "scipy>=1.10",  # backend/audio.py, wrapped by deeptrace.detectors.baselines
 ]
 
 [project.optional-dependencies]
