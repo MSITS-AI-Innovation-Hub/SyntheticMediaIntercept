@@ -96,9 +96,22 @@ def run_benchmark(
     started = datetime.now(timezone.utc)
     fingerprint, file_hashes = dataset_fingerprint(rows, root)
 
-    items = []
+    items, failures = [], []
     for row, fh in zip(rows, file_hashes):
-        result = detector.detect(root / row["path"])
+        try:
+            result = detector.detect(root / row["path"])
+        except Exception as exc:
+            # Kept in the record, not silently dropped: metrics cover scored
+            # items only, so the failure count has to be reported with them.
+            failures.append(
+                {
+                    "path": row["path"],
+                    "sha256": fh,
+                    "label": row["label"],
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
+            continue
         extra = {k: v for k, v in row.items() if k not in ("path", "label")}
         items.append(
             {
@@ -109,6 +122,8 @@ def run_benchmark(
                 **extra,
             }
         )
+    if not items:
+        raise RuntimeError(f"{detector.identifier} failed on all {len(rows)} items")
 
     y = np.array([it["label"] for it in items])
     s = np.array([it["score"] for it in items])
@@ -116,7 +131,7 @@ def run_benchmark(
 
     return _json_safe(
         {
-            "schema_version": "benchmark-run/1",
+            "schema_version": "benchmark-run/2",
             "run_id": str(uuid.uuid4()),
             "started_utc": started.isoformat(),
             "finished_utc": datetime.now(timezone.utc).isoformat(),
@@ -130,7 +145,9 @@ def run_benchmark(
                 "manifest": str(manifest),
                 "manifest_sha256": sha256_file(manifest),
                 "fingerprint_sha256": fingerprint,
-                "n_items": len(items),
+                "n_items": len(rows),
+                "n_scored": len(items),
+                "n_failed": len(failures),
             },
             "config": {"threshold": threshold, "seed": seed, "n_boot": n_boot},
             "environment": {
@@ -142,6 +159,7 @@ def run_benchmark(
             },
             "metrics": metrics,
             "items": items,
+            "failures": failures,
         }
     )
 
@@ -171,6 +189,9 @@ def main(argv: list[str] | None = None) -> int:
 
     m = record["metrics"]
     print(f"run {record['run_id']} -> {out_file}")
+    if record["failures"]:
+        print(f"  FAILED   {len(record['failures'])} of {record['dataset']['n_items']} items "
+              f"(excluded from metrics, listed under 'failures')")
     print(f"  accuracy {m['accuracy']['estimate']:.3f} "
           f"[{m['accuracy']['lower']:.3f}, {m['accuracy']['upper']:.3f}]")
     if m["fpr"]["estimate"] is not None:
