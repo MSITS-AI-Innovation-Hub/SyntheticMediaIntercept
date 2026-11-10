@@ -143,7 +143,7 @@ def run_benchmark(
 
     return _json_safe(
         {
-            "schema_version": "benchmark-run/2",
+            "schema_version": "benchmark-run/3",
             "run_id": str(uuid.uuid4()),
             "started_utc": started.isoformat(),
             "finished_utc": datetime.now(timezone.utc).isoformat(),
@@ -212,6 +212,8 @@ def main(argv: list[str] | None = None) -> int:
     if m["roc_auc"]:
         print(f"  AUC      {m['roc_auc']['estimate']:.3f} "
               f"[{m['roc_auc']['lower']:.3f}, {m['roc_auc']['upper']:.3f}]")
+    if m["eer"] is not None:
+        print(f"  EER      {m['eer']:.3f}")
     return 0
 
 
