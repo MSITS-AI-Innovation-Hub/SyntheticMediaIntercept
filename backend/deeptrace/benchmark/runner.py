@@ -36,7 +36,7 @@ _LABELS = {"1": 1, "synthetic": 1, "fake": 1, "0": 0, "authentic": 0, "real": 0}
 
 def load_manifest(manifest: Path) -> list[dict]:
     rows = []
-    with open(manifest, newline="", encoding="utf-8") as f:
+    with open(manifest, newline="", encoding="utf-8-sig") as f:
         for i, row in enumerate(csv.DictReader(f), start=2):
             try:
                 label = _LABELS[row["label"].strip().lower()]
