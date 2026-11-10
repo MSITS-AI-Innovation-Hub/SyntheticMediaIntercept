@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deeptrace"
+version = "0.1.0"
+description = "DeepTrace deepfake detection: detector interface, benchmark harness, evidence pipeline"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pydantic>=2.5",
+    "scipy>=1.10",  # backend/audio.py, wrapped by deeptrace.detectors.baselines
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "scikit-learn>=1.3"]
+
+[project.scripts]
+deeptrace-bench = "deeptrace.benchmark.runner:main"
+
+[tool.setuptools.packages.find]
+include = ["deeptrace*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
