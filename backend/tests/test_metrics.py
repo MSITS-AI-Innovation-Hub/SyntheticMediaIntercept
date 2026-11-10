@@ -6,6 +6,7 @@ from sklearn.metrics import roc_curve as sk_roc_curve
 from deeptrace.benchmark.metrics import (
     calibration_curve,
     confusion,
+    eer,
     evaluate,
     roc_auc,
     roc_auc_interval,
@@ -93,6 +94,28 @@ def test_threshold_for_fpr_respects_bound():
     assert c["fp"] / (c["fp"] + c["tn"]) <= 0.05
 
 
+def test_eer_hand_example():
+    # Threshold between 0.4 and 0.6: one synthetic missed, one authentic flagged.
+    assert eer([0, 0, 1, 1], [0.1, 0.6, 0.4, 0.9]) == 0.5
+
+
+def test_eer_perfect_and_inverted():
+    assert eer([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9]) == 0.0
+    assert eer([0, 0, 1, 1], [0.9, 0.8, 0.2, 0.1]) == 1.0
+
+
+def test_eer_is_where_fpr_meets_fnr():
+    y, s = synthetic_scores(n=2000)
+    fpr, tpr, _ = sk_roc_curve(y, s)
+    crossing = np.argmin(np.abs(fpr - (1 - tpr)))
+    assert eer(y, s) == pytest.approx(fpr[crossing], abs=0.01)
+
+
+def test_eer_needs_both_classes():
+    with pytest.raises(ValueError):
+        eer([1, 1], [0.2, 0.3])
+
+
 def test_calibration_perfectly_calibrated_has_low_ece():
     rng = np.random.default_rng(0)
     p = rng.uniform(0, 1, 50_000)
@@ -128,11 +151,13 @@ def test_evaluate_shape_and_consistency():
     assert r["roc_auc"]["estimate"] == pytest.approx(roc_auc_score(y, s))
     for key in ("accuracy", "tpr", "fpr", "fnr"):
         assert r[key]["lower"] <= r[key]["estimate"] <= r[key]["upper"]
+    assert r["eer"] is not None
 
 
 def test_evaluate_single_class_skips_auc():
     r = evaluate([0, 0, 0], [0.1, 0.2, 0.9])
     assert r["roc_auc"] is None
+    assert r["eer"] is None
     assert r["fpr"]["estimate"] == pytest.approx(1 / 3)
 
 

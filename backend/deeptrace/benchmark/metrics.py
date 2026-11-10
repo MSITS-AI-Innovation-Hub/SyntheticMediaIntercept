@@ -109,6 +109,25 @@ def roc_curve(y_true, y_score) -> dict[str, list[float]]:
     return {"threshold": [float(t) for t in thresholds], "fpr": fpr, "tpr": tpr}
 
 
+def eer(y_true, y_score) -> float:
+    """Equal error rate: the point where the miss rate on synthetic files
+    equals the false-alarm rate on authentic ones. Same method as the
+    ASVspoof organisers' compute_eer, with synthetic as the target class.
+    """
+    y, s = _check(y_true, y_score)
+    n_pos, n_neg = int(y.sum()), int((1 - y).sum())
+    if n_pos == 0 or n_neg == 0:
+        raise ValueError("EER needs both classes present")
+    # Ties put synthetic first, as the reference does.
+    order = np.lexsort((1 - y, s))
+    pos_below = np.cumsum(y[order])
+    neg_above = n_neg - (np.arange(1, len(s) + 1) - pos_below)
+    fnr = np.r_[0.0, pos_below / n_pos]
+    fpr = np.r_[1.0, neg_above / n_neg]
+    i = int(np.argmin(np.abs(fnr - fpr)))
+    return float((fnr[i] + fpr[i]) / 2)
+
+
 def threshold_for_fpr(y_true, y_score, max_fpr: float) -> float:
     """Pass calibration data, not test data. A threshold chosen on the test set
     makes the test FPR look better than it is.
@@ -178,10 +197,12 @@ def evaluate(
         "fpr": asdict(wilson_interval(c["fp"], n_neg, confidence)),
         "fnr": asdict(wilson_interval(c["fn"], n_pos, confidence)),
         "roc_auc": None,
+        "eer": None,
         "calibration": None,
     }
     if n_pos and n_neg:
         out["roc_auc"] = asdict(roc_auc_interval(y, s, confidence, n_boot, seed))
+        out["eer"] = eer(y, s)
     if ((s >= 0) & (s <= 1)).all():
         out["calibration"] = calibration_curve(y, s, n_bins)
     return out
