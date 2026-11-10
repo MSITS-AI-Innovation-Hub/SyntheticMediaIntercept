@@ -4,6 +4,7 @@ import pytest
 
 from deeptrace.benchmark.runner import dataset_fingerprint, load_manifest, main, run_benchmark
 from deeptrace.detectors import DummyDetector
+from deeptrace.hashing import sha256_file
 
 
 @pytest.fixture
@@ -80,6 +81,24 @@ def test_bad_label_rejected(tmp_path):
     m.write_text("path,label\nx.bin,maybe\n")
     with pytest.raises(ValueError, match="bad label"):
         load_manifest(m)
+
+
+def test_manifest_with_bom_loads(tmp_path):
+    # Excel's "CSV UTF-8" export starts the file with a byte-order mark.
+    m = tmp_path / "m.csv"
+    m.write_bytes("path,label\nx.bin,fake\n".encode("utf-8-sig"))
+    assert load_manifest(m) == [{"path": "x.bin", "label": 1}]
+
+
+def test_manifest_columns_cannot_overwrite_detector_output(tmp_path):
+    (tmp_path / "a.bin").write_bytes(b"a")
+    (tmp_path / "b.bin").write_bytes(b"b")
+    m = tmp_path / "m.csv"
+    m.write_text("path,label,score,sha256\na.bin,real,0.99,bogus\nb.bin,fake,0.01,bogus\n")
+    rec = run_benchmark(DummyDetector(), m, n_boot=10)
+    for it in rec["items"]:
+        assert it["score"] == DummyDetector().detect(tmp_path / it["path"]).score
+        assert it["sha256"] == sha256_file(tmp_path / it["path"])
 
 
 def test_cli_writes_run_file(dataset, tmp_path, capsys):
