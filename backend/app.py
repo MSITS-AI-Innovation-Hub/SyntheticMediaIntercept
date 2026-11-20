@@ -44,6 +44,16 @@ def parse_form(content_type: str, body: bytes) -> dict[str, tuple[str | None, by
     return fields
 
 
+def safe_filename(name: str | None) -> str:
+    """Last path component of a client-supplied filename.
+
+    Browsers send a bare name, but a crafted request can send a path
+    ("../x" or "/etc/x"), which would write outside the temp directory.
+    """
+    base = (name or "").replace("\x00", "").replace("\\", "/").rsplit("/", 1)[-1]
+    return base if base not in ("", ".", "..") else "upload"
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
@@ -74,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
         context = {k: form[k][1].decode("utf-8", errors="replace") for k in
                    CONTEXT_FIELDS if k in form and form[k][1]}
         with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp) / (filename or "upload")
+            tmp_path = Path(tmp) / safe_filename(filename)
             tmp_path.write_bytes(data)
             result = analyze(tmp_path, context, ROOT / "reports")
         body = json.dumps(result, indent=2).encode()
