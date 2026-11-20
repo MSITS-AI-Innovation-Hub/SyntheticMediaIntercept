@@ -10,10 +10,11 @@ processed in a temp directory and removed after analysis.
 """
 from __future__ import annotations
 
-import cgi
 import json
 import sys
 import tempfile
+from email.parser import BytesParser
+from email.policy import HTTP
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -22,6 +23,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from backend.pipeline import analyze  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+CONTEXT_FIELDS = ("claimed_source", "claimed_time", "claimed_conditions", "notes")
+
+
+def parse_form(content_type: str, body: bytes) -> dict[str, tuple[str | None, bytes]]:
+    """Parse multipart/form-data into {field: (filename, raw bytes)}.
+
+    The stdlib cgi module was removed in Python 3.13, so this uses the
+    email parser instead. File bytes come back exactly as uploaded.
+    """
+    message = BytesParser(policy=HTTP).parsebytes(
+        b"Content-Type: " + content_type.encode("latin-1") + b"\r\n\r\n" + body)
+    if not message.is_multipart():
+        raise ValueError("expected multipart/form-data")
+    fields = {}
+    for part in message.iter_parts():
+        name = part.get_param("name", header="content-disposition")
+        if name:
+            fields[name] = (part.get_filename(), part.get_payload(decode=True) or b"")
+    return fields
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -40,18 +60,22 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/analyze":
             self.send_error(404)
             return
-        form = cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                                environ={"REQUEST_METHOD": "POST"})
-        upload = form["media"] if "media" in form else None
-        if upload is None or not getattr(upload, "file", None):
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            form = parse_form(self.headers.get("Content-Type", ""),
+                              self.rfile.read(length))
+        except ValueError as exc:
+            self.send_error(400, str(exc))
+            return
+        filename, data = form.get("media", (None, b""))
+        if filename is None or not data:
             self.send_error(400, "no media file uploaded")
             return
-        context = {k: form[k].value for k in
-                   ("claimed_source", "claimed_time", "claimed_conditions", "notes")
-                   if k in form and form[k].value}
+        context = {k: form[k][1].decode("utf-8", errors="replace") for k in
+                   CONTEXT_FIELDS if k in form and form[k][1]}
         with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp) / (upload.filename or "upload")
-            tmp_path.write_bytes(upload.file.read())
+            tmp_path = Path(tmp) / (filename or "upload")
+            tmp_path.write_bytes(data)
             result = analyze(tmp_path, context, ROOT / "reports")
         body = json.dumps(result, indent=2).encode()
         self.send_response(200)
