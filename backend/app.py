@@ -6,13 +6,15 @@ root:  python -m backend.app   (listens on localhost:8000)
 
 This is a PoC interface for local / Hub-sandbox use, not a hardened
 multi-user service: no authentication, no rate limiting, uploads are
-processed in a temp directory and removed after analysis.
+capped at MAX_UPLOAD_BYTES, processed in a temp directory and removed
+after analysis. Errors come back as JSON {"error": ...}.
 """
 from __future__ import annotations
 
 import json
 import sys
 import tempfile
+import traceback
 from email.parser import BytesParser
 from email.policy import HTTP
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,6 +26,8 @@ from backend.pipeline import analyze  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT_FIELDS = ("claimed_source", "claimed_time", "claimed_conditions", "notes")
+# The whole request is held in memory while parsing, so cap it.
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 
 
 def parse_form(content_type: str, body: bytes) -> dict[str, tuple[str | None, bytes]]:
@@ -70,25 +74,48 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/analyze":
             self.send_error(404)
             return
-        length = int(self.headers.get("Content-Length", 0))
+        try:
+            length = int(self.headers["Content-Length"])
+        except (TypeError, ValueError):
+            self._send_json(411, {"error": "Content-Length header required"})
+            return
+        if length < 0:
+            self._send_json(400, {"error": "invalid Content-Length"})
+            return
+        if length > MAX_UPLOAD_BYTES:
+            # The body is never read, so the connection cannot be reused.
+            self.close_connection = True
+            self._send_json(413, {"error": f"upload is {length} bytes; "
+                                  f"limit is {MAX_UPLOAD_BYTES} bytes"})
+            return
         try:
             form = parse_form(self.headers.get("Content-Type", ""),
                               self.rfile.read(length))
         except ValueError as exc:
-            self.send_error(400, str(exc))
+            self._send_json(400, {"error": str(exc)})
             return
         filename, data = form.get("media", (None, b""))
         if filename is None or not data:
-            self.send_error(400, "no media file uploaded")
+            self._send_json(400, {"error": "no media file uploaded"})
             return
         context = {k: form[k][1].decode("utf-8", errors="replace") for k in
                    CONTEXT_FIELDS if k in form and form[k][1]}
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp) / safe_filename(filename)
-            tmp_path.write_bytes(data)
-            result = analyze(tmp_path, context, ROOT / "reports")
-        body = json.dumps(result, indent=2).encode()
-        self.send_response(200)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_path = Path(tmp) / safe_filename(filename)
+                tmp_path.write_bytes(data)
+                result = analyze(tmp_path, context, ROOT / "reports")
+        except Exception as exc:
+            # log_message is silenced, so the traceback goes to stderr here.
+            traceback.print_exc()
+            self._send_json(500, {"error": f"analysis failed: "
+                                  f"{type(exc).__name__}: {exc}"})
+            return
+        self._send_json(200, result)
+
+    def _send_json(self, status: int, payload: dict):
+        body = json.dumps(payload, indent=2).encode()
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
