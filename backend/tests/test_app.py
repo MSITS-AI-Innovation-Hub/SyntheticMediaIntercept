@@ -59,7 +59,12 @@ def post(port, fields, files=None):
 def raw_post(port, headers: str) -> str:
     with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
         s.sendall(f"POST /analyze HTTP/1.1\r\nHost: x\r\n{headers}\r\n".encode())
-        return s.recv(4096).decode()
+        # Headers and body can arrive in separate reads; the server closes
+        # the connection after these error responses.
+        chunks = []
+        while chunk := s.recv(4096):
+            chunks.append(chunk)
+        return b"".join(chunks).decode()
 
 
 def test_upload_bytes_and_context_reach_pipeline(server):
