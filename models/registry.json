@@ -47,8 +47,8 @@
       {
         "in_git": true,
         "path": "models/clip_ml_head.cfg.json",
-        "sha256": "7e68e80c215a2a805618f28ce3f388986b21fe8fd44c59f49c41557a9d0c493b",
-        "size_bytes": 900
+        "sha256": "159671480c7b618cf7397b9e826efdc11b20215eaf42ac578c12b6a5e73de2f1",
+        "size_bytes": 858
       }
     ],
     "status": "trained_ffpp_dfd_rtfs10k",
@@ -71,8 +71,8 @@
       {
         "in_git": true,
         "path": "models/effnet_b0_ffpp.platt.json",
-        "sha256": "8af1117e062e4286722cef6aa65564b672717bee8b43d7dc85271233456b3237",
-        "size_bytes": 1296
+        "sha256": "a979ff7b025f9b3a6d69900dfb6b9c4ff868f3c06871dcb8e101a367e2737396",
+        "size_bytes": 1246
       }
     ],
     "status": "trained_ffpp",

@@ -1,0 +1,3 @@
+# models/registry.json records the SHA-256 of these files. Without this,
+# Windows checkouts convert line endings and the hashes stop matching.
+models/** -text
