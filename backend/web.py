@@ -27,6 +27,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 
 from . import report_html
@@ -199,6 +200,12 @@ def logout():
     return r
 
 
+def _analyze_one(path: Path, ctx: dict) -> dict:
+    # One analysis at a time: the models are large and share one cache.
+    with _lock:
+        return analyze(path, ctx, REPORTS)
+
+
 @app.post("/analyze")
 async def analyze_upload(request: Request, media: UploadFile = File(...),
                          case_id: str = Form(""), requestor_name: str = Form(""),
@@ -234,8 +241,9 @@ async def analyze_upload(request: Request, media: UploadFile = File(...),
                     raise HTTPException(413, f"file larger than {MAX_BYTES // (1 << 20)} MB")
                 fh.write(chunk)
         _audit("upload_received", user=user, size_bytes=size, ext=ext)
-        with _lock:
-            result = analyze(path, ctx, REPORTS)
+        # analyze() is blocking; on the event loop it would stall every other
+        # request (sign-in, report pages, health checks) until it finished.
+        result = await run_in_threadpool(_analyze_one, path, ctx)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     rid = Path(result["files"]["report_json"]).parent.name
