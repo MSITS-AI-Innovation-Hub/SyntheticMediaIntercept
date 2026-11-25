@@ -19,7 +19,7 @@ decision-support aid. It is not courtroom-ready and has not been validated for f
 ## Line-by-line checklist
 | Requirement (topic) | Report v3.0 behaviour | Status |
 |---|---|---|
-| Unique case/item identification | case_id, item_id fields; NOT_PROVIDED if absent | Implemented |
+| Unique case/item identification | case_id field (NOT_PROVIDED if absent); the item is identified by file name and SHA-256 in section 5.3. There is no separate item ID field. | Implemented (case); item by hash |
 | Hash of original (SHA-256) | computed at ingest, recorded in audit trail | Implemented |
 | Working copy created and hashed; abort on mismatch | pipeline creates copy, re-hashes, aborts on mismatch | Implemented |
 | Report integrity (hash of report) | `report_json_sha256` written to audit trail | Implemented |
@@ -36,5 +36,7 @@ decision-support aid. It is not courtroom-ready and has not been validated for f
 
 ## Still to do before this row can be marked Met
 1. Generate a real report from a test clip and check each field above against the actual JSON (not just the code).
-2. Add a unit test that fails if a required field is missing or if `incomplete_required_fields` is not populated.
+2. Partly done (2026-11-25): `backend/tests/test_report_html.py` builds reports through the real report, scoring and
+   consistency modules and checks that missing examiner fields are listed in `incomplete_required_fields`. A test that
+   every row above is present in the JSON is still to write.
 3. Have a qualified forensic examiner (DPS or the Hub's contact) review the format. I cannot do this.
