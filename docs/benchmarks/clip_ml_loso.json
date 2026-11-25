@@ -1,0 +1,198 @@
+{
+  "script": "scripts/clip_ml_loso.py",
+  "generated_utc": "2026-11-25T22:38:53+00:00",
+  "git_commit": "09954b962ec3012a0aebbb306d081846d66780c7",
+  "features_file": "data/processed/clip_feats_ml.npz",
+  "features_sha256": "ce3220b1d5a14e910c62533a9fdbe0f58a1afce835fc9e41ca3f7374c1995989",
+  "versions": {
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "python": "3.13.3"
+  },
+  "method": "video score = mean crop logit; layer subset and C chosen by val AUC on the other sources; val-chosen threshold = val real FPR <= 10%; 'fixed_0_5' uses logit > 0",
+  "results": [
+    {
+      "held_out": "FF++",
+      "development_data": false,
+      "train_sources": [
+        "DFD",
+        "RTFS-10k"
+      ],
+      "chosen_layers": "L16",
+      "layer_indices": [
+        2
+      ],
+      "C": 1000,
+      "val_auc": 0.9891555555555556,
+      "n_videos": 1400,
+      "auc": 0.7800693877551019,
+      "fixed_0_5": {
+        "threshold": 0.0,
+        "n_real": 700,
+        "n_fake": 700,
+        "accuracy": 0.6528571428571428,
+        "false_positives": 31,
+        "fpr": 0.04428571428571428,
+        "fpr_wilson95": [
+          0.03137186385222552,
+          0.06217418400854317
+        ],
+        "true_positives": 245,
+        "tpr": 0.35
+      },
+      "val_chosen_threshold": {
+        "threshold": -0.9714655876159667,
+        "n_real": 700,
+        "n_fake": 700,
+        "accuracy": 0.665,
+        "false_positives": 55,
+        "fpr": 0.07857142857142857,
+        "fpr_wilson95": [
+          0.060860552716034924,
+          0.1008826576881242
+        ],
+        "true_positives": 286,
+        "tpr": 0.4085714285714286
+      }
+    },
+    {
+      "held_out": "DFD",
+      "development_data": false,
+      "train_sources": [
+        "FF++",
+        "RTFS-10k"
+      ],
+      "chosen_layers": "L12+16+20",
+      "layer_indices": [
+        1,
+        2,
+        3
+      ],
+      "C": 100,
+      "val_auc": 0.9902,
+      "n_videos": 500,
+      "auc": 0.9294399999999999,
+      "fixed_0_5": {
+        "threshold": 0.0,
+        "n_real": 250,
+        "n_fake": 250,
+        "accuracy": 0.844,
+        "false_positives": 13,
+        "fpr": 0.052,
+        "fpr_wilson95": [
+          0.03063736169809375,
+          0.0869225654375688
+        ],
+        "true_positives": 185,
+        "tpr": 0.74
+      },
+      "val_chosen_threshold": {
+        "threshold": -0.8766716122627257,
+        "n_real": 250,
+        "n_fake": 250,
+        "accuracy": 0.846,
+        "false_positives": 29,
+        "fpr": 0.116,
+        "fpr_wilson95": [
+          0.08199108127964577,
+          0.161631713408065
+        ],
+        "true_positives": 202,
+        "tpr": 0.808
+      }
+    },
+    {
+      "held_out": "RTFS-10k",
+      "development_data": false,
+      "train_sources": [
+        "FF++",
+        "DFD"
+      ],
+      "chosen_layers": "L12+16+20",
+      "layer_indices": [
+        1,
+        2,
+        3
+      ],
+      "C": 100,
+      "val_auc": 0.9628,
+      "n_videos": 2400,
+      "auc": 0.9095777777777778,
+      "fixed_0_5": {
+        "threshold": 0.0,
+        "n_real": 1200,
+        "n_fake": 1200,
+        "accuracy": 0.8229166666666666,
+        "false_positives": 148,
+        "fpr": 0.12333333333333334,
+        "fpr_wilson95": [
+          0.10592146882822956,
+          0.14314917302365526
+        ],
+        "true_positives": 923,
+        "tpr": 0.7691666666666667
+      },
+      "val_chosen_threshold": {
+        "threshold": -0.7608569860458373,
+        "n_real": 1200,
+        "n_fake": 1200,
+        "accuracy": 0.82,
+        "false_positives": 251,
+        "fpr": 0.20916666666666667,
+        "fpr_wilson95": [
+          0.18710076942861154,
+          0.2330887305853438
+        ],
+        "true_positives": 1019,
+        "tpr": 0.8491666666666666
+      }
+    },
+    {
+      "held_out": "SDFVD",
+      "development_data": true,
+      "train_sources": [
+        "FF++",
+        "DFD",
+        "RTFS-10k"
+      ],
+      "chosen_layers": "L12+16+20",
+      "layer_indices": [
+        1,
+        2,
+        3
+      ],
+      "C": 1000,
+      "val_auc": 0.983312,
+      "n_videos": 106,
+      "auc": 0.9661801352794589,
+      "fixed_0_5": {
+        "threshold": 0.0,
+        "n_real": 53,
+        "n_fake": 53,
+        "accuracy": 0.9150943396226415,
+        "false_positives": 3,
+        "fpr": 0.05660377358490566,
+        "fpr_wilson95": [
+          0.019436308927314183,
+          0.15370448936126319
+        ],
+        "true_positives": 47,
+        "tpr": 0.8867924528301887
+      },
+      "val_chosen_threshold": {
+        "threshold": -1.0591369867324827,
+        "n_real": 53,
+        "n_fake": 53,
+        "accuracy": 0.9056603773584906,
+        "false_positives": 6,
+        "fpr": 0.11320754716981132,
+        "fpr_wilson95": [
+          0.052929589110686695,
+          0.22576770301339144
+        ],
+        "true_positives": 49,
+        "tpr": 0.9245283018867925
+      }
+    }
+  ]
+}

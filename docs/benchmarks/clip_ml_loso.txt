@@ -1,0 +1,18 @@
+
+held-out FF++ | train DFD+RTFS-10k | chosen L16 C=1000 (val AUC 0.989) | n=1400
+  AUC 0.780 | fixed 0.5: acc 0.653 FPR 0.044 [0.031,0.062] TPR 0.350
+           | val thr: acc 0.665 FPR 0.079 [0.061,0.101] TPR 0.409
+
+held-out DFD | train FF+++RTFS-10k | chosen L12+16+20 C=100 (val AUC 0.990) | n=500
+  AUC 0.929 | fixed 0.5: acc 0.844 FPR 0.052 [0.031,0.087] TPR 0.740
+           | val thr: acc 0.846 FPR 0.116 [0.082,0.162] TPR 0.808
+
+held-out RTFS-10k | train FF+++DFD | chosen L12+16+20 C=100 (val AUC 0.963) | n=2400
+  AUC 0.910 | fixed 0.5: acc 0.823 FPR 0.123 [0.106,0.143] TPR 0.769
+           | val thr: acc 0.820 FPR 0.209 [0.187,0.233] TPR 0.849
+
+held-out SDFVD | train FF+++DFD+RTFS-10k | chosen L12+16+20 C=1000 (val AUC 0.983) | n=106
+  AUC 0.966 | fixed 0.5: acc 0.915 FPR 0.057 [0.019,0.154] TPR 0.887
+           | val thr: acc 0.906 FPR 0.113 [0.053,0.226] TPR 0.925
+
+wrote docs/benchmarks/clip_ml_loso.json
