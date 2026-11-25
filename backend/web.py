@@ -5,7 +5,7 @@ Environment:
   DEEPTRACE_SESSION_SECRET   random string for signing session cookies (required)
   DEEPTRACE_REPORTS          report directory (default ./reports)
   DEEPTRACE_MAX_MB           max upload size, default 200
-  DEEPTRACE_RETENTION_HOURS  reports older than this are deleted, default 24
+  DEEPTRACE_RETENTION_HOURS  demo mode only: reports older than this are deleted, default 24
   DEEPTRACE_DEMO             "1" shows the no-real-case-media banner and deletes the working copy
   DEEPTRACE_COOKIE_SECURE    "0" only for local http testing; default "1"
   DEEPTRACE_ORIGIN_SECRET    if set, requests must carry a matching X-Origin-Verify header (CloudFront)
@@ -119,6 +119,10 @@ def _audit(event: str, **fields) -> None:
 
 
 def _purge() -> None:
+    """Demo mode only. Outside it reports and audit logs are case records,
+    and deleting them is an examiner's decision, not a timer's."""
+    if not DEMO:
+        return
     now = time.time()
     for d in REPORTS.glob("*"):
         if d.is_dir() and ID_RE.match(d.name) and now - d.stat().st_mtime > RETENTION_S:
