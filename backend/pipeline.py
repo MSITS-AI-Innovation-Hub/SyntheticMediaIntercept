@@ -43,6 +43,21 @@ def _video_module(work: Path, audit) -> dict:
     return video_mod.analyze_video(work, audit)
 
 
+def _audio_module(work: Path, audit) -> dict:
+    """Selected model: wav2vec2 XLS-R with the ASVspoof head (DEEPTRACE_AUDIO=w2v2,
+    default) or baseline (heuristic). If the model cannot run (no torch, missing
+    weights) the pipeline records why and uses the heuristic, which scoring
+    then keeps out of the headline result. A file with no audible audio is
+    the model's own result (no score), not a reason to fall back."""
+    if os.environ.get("DEEPTRACE_AUDIO", "w2v2") == "w2v2":
+        try:
+            from . import audio_trained
+            return audio_trained.analyze_audio_trained(work, audit)
+        except Exception as exc:
+            audit.record("audio_fallback", model="w2v2", reason=f"{type(exc).__name__}: {exc}")
+    return audio_mod.analyze_audio(work, audit)
+
+
 def analyze(path: str | Path, officer_context: dict | None = None,
             reports_root: str | Path = "reports") -> dict:
     path = Path(path)
@@ -67,7 +82,7 @@ def analyze(path: str | Path, officer_context: dict | None = None,
     has_audio = record["media"].get("has_audio")
     video = _video_module(work, audit) if has_video else \
         {"module": "video", "segments": [], "note": "no video stream"}
-    audio = audio_mod.analyze_audio(work, audit) if has_audio else \
+    audio = _audio_module(work, audit) if has_audio else \
         {"module": "audio_baseline", "segments": [], "note": "no audio stream"}
     confidence = scoring_mod.score(video, audio)
     consistency = consistency_mod.check(record["officer_context"], record["media"])
