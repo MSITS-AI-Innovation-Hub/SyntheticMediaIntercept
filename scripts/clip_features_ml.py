@@ -7,7 +7,9 @@ from transformers import CLIPModel
 sys.path.insert(0, "scripts")
 from deeptrace_face import FaceCropper
 dev = "cuda"; LAYERS = (8, 12, 16, 20, 24)
-model = CLIPModel.from_pretrained("openai/clip-vit-large-patch14", torch_dtype=torch.float16).to(dev).eval()
+model = CLIPModel.from_pretrained("openai/clip-vit-large-patch14",
+                                  revision="32bd64288804d66eefd0ccbe215aa642df71cc41",  # pinned
+                                  torch_dtype=torch.float16).to(dev).eval()
 MEAN = np.array([0.48145466, 0.4578275, 0.40821073], np.float32); STD = np.array([0.26862954, 0.26130258, 0.27577711], np.float32)
 def prep(bgr):
     x = cv2.cvtColor(cv2.resize(bgr, (224, 224), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB).astype(np.float32) / 255

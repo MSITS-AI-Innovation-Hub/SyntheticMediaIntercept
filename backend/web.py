@@ -5,7 +5,7 @@ Environment:
   DEEPTRACE_SESSION_SECRET   random string for signing session cookies (required)
   DEEPTRACE_REPORTS          report directory (default ./reports)
   DEEPTRACE_MAX_MB           max upload size, default 200
-  DEEPTRACE_RETENTION_HOURS  reports older than this are deleted, default 24
+  DEEPTRACE_RETENTION_HOURS  demo mode only: reports older than this are deleted, default 24
   DEEPTRACE_DEMO             "1" shows the no-real-case-media banner and deletes the working copy
   DEEPTRACE_COOKIE_SECURE    "0" only for local http testing; default "1"
   DEEPTRACE_ORIGIN_SECRET    if set, requests must carry a matching X-Origin-Verify header (CloudFront)
@@ -15,6 +15,7 @@ malware scanning. See docs/aws-deployment-design.md for what a DPS deployment wo
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import hmac
 import html
@@ -27,6 +28,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 
 from . import report_html
@@ -46,6 +48,7 @@ CONTEXT_FIELDS = ("case_id", "requestor_name", "requestor_organization", "reques
 ID_RE = re.compile(r"^[0-9a-f]{12}$")
 _lock = threading.Lock()
 _fails: dict[str, list[float]] = {}
+_fails_lock = threading.Lock()  # /login is a sync route, so it runs on several threads
 app = FastAPI(title="DeepTrace", docs_url=None, redoc_url=None, openapi_url=None)
 ORIGIN_SECRET = os.environ.get("DEEPTRACE_ORIGIN_SECRET", "")
 
@@ -116,6 +119,10 @@ def _audit(event: str, **fields) -> None:
 
 
 def _purge() -> None:
+    """Demo mode only. Outside it reports and audit logs are case records,
+    and deleting them is an examiner's decision, not a timer's."""
+    if not DEMO:
+        return
     now = time.time()
     for d in REPORTS.glob("*"):
         if d.is_dir() and ID_RE.match(d.name) and now - d.stat().st_mtime > RETENTION_S:
@@ -170,19 +177,45 @@ def index(request: Request):
                  "<button>Analyse</button></form><form method='post' action='/logout'><button>Sign out</button></form>")
 
 
+def _client_ip(request: Request) -> str:
+    """The viewer's address, for rate limiting and the audit log.
+
+    Behind CloudFront every request arrives from an edge address, which
+    would put many viewers in one rate-limit bucket. CloudFront appends
+    the viewer address as the last X-Forwarded-For entry (earlier entries
+    are whatever the client sent). That is trusted only when the origin
+    secret proves the request came through CloudFront; the middleware has
+    already rejected any request without it.
+    """
+    if ORIGIN_SECRET:
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+        if forwarded:
+            return forwarded
+    return request.client.host if request.client else "?"
+
+
+@functools.lru_cache(maxsize=1)
+def _dummy_hash() -> str:
+    # Unknown users are checked against this, at the default cost, so the
+    # response time does not reveal which usernames exist.
+    return hash_password(os.urandom(16).hex())
+
+
 @app.post("/login")
 def login(request: Request, username: str = Form(...), password: str = Form(...)):
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     now = time.time()
-    recent = [t for t in _fails.get(ip, []) if now - t < 900]
+    with _fails_lock:
+        recent = [t for t in _fails.get(ip, []) if now - t < 900]
     if len(recent) >= 5:
         _audit("login_blocked_rate_limit", ip=ip)
         raise HTTPException(429, "too many attempts; wait 15 minutes")
     users = json.loads(os.environ.get("DEEPTRACE_USERS", "{}"))
     stored = users.get(username)
-    ok = _check_pw(password, stored) if stored else _check_pw(password, "pbkdf2$1$00$00")
+    ok = _check_pw(password, stored or _dummy_hash())
     if not (stored and ok):
-        _fails[ip] = recent + [now]
+        with _fails_lock:
+            _fails[ip] = [t for t in _fails.get(ip, []) if now - t < 900] + [now]
         _audit("login_failed", ip=ip, username=username[:40])
         return _login_form("Sign-in failed.")
     _audit("login_ok", ip=ip, username=username)
@@ -197,6 +230,12 @@ def logout():
     r = RedirectResponse("/", status_code=303)
     r.delete_cookie("dt_session")
     return r
+
+
+def _analyze_one(path: Path, ctx: dict) -> dict:
+    # One analysis at a time: the models are large and share one cache.
+    with _lock:
+        return analyze(path, ctx, REPORTS)
 
 
 @app.post("/analyze")
@@ -234,8 +273,9 @@ async def analyze_upload(request: Request, media: UploadFile = File(...),
                     raise HTTPException(413, f"file larger than {MAX_BYTES // (1 << 20)} MB")
                 fh.write(chunk)
         _audit("upload_received", user=user, size_bytes=size, ext=ext)
-        with _lock:
-            result = analyze(path, ctx, REPORTS)
+        # analyze() is blocking; on the event loop it would stall every other
+        # request (sign-in, report pages, health checks) until it finished.
+        result = await run_in_threadpool(_analyze_one, path, ctx)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     rid = Path(result["files"]["report_json"]).parent.name

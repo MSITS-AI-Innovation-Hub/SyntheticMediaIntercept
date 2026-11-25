@@ -1,0 +1,76 @@
+{
+ "model": "facebook/wav2vec2-xls-r-300m frozen, layer 6 hidden states, mean+std pooled, logistic head",
+ "backbone": "facebook/wav2vec2-xls-r-300m",
+ "backbone_revision": "1a640f32ac3e39899438a2931f9924c02f080a54",
+ "layer_ids": [
+  6
+ ],
+ "clip_seconds": 4,
+ "sample_rate": 16000,
+ "weight_decay": 0.0001,
+ "fitted_on": "ASVspoof 2019 LA train; layer and regularisation chosen on LA dev",
+ "source": {
+  "s3_key": "audio/audio_model_scores.npz",
+  "sha256": "2e768e51a0e9b7a25a718f91de8c3f4c5f3cf8724b204e9220b3c15b5444b57c",
+  "metrics_file": "audio/audio_model.json",
+  "script": "scripts/audio_asvspoof.py fit"
+ },
+ "dev_fpr10_threshold": 0.003665300086140633,
+ "dev_fpr10_threshold_note": "Not used as an inconclusive band: 0.0037 marks 10% of ASVspoof dev bona fide speech, and on other recordings it would mark most files.",
+ "results_fixed_0_5": {
+  "ASVspoof 2019 LA dev": {
+   "n": 24844,
+   "accuracy": 0.9998,
+   "accuracy_ci95": [
+    0.9996,
+    0.9999
+   ],
+   "fpr": 0.0016,
+   "fpr_ci95": [
+    0.0006,
+    0.004
+   ],
+   "tpr": 1.0,
+   "eer": 0.0001
+  },
+  "ASVspoof 2019 LA eval (attacks A07-A19 unseen in training)": {
+   "n": 71237,
+   "accuracy": 0.9974,
+   "accuracy_ci95": [
+    0.997,
+    0.9977
+   ],
+   "fpr": 0.0016,
+   "fpr_ci95": [
+    0.0009,
+    0.0028
+   ],
+   "tpr": 0.9973,
+   "eer": 0.0019
+  }
+ },
+ "results_note": "Recomputed with deeptrace.benchmark.metrics from the stored scores; head reproduces the stored scores to 1e-5.",
+ "out_of_domain_check_fixed_0_5": {
+  "label": "small sanity check, not a validation",
+  "date": "2026-11-25",
+  "real": "73 LibriSpeech clips (hf-internal-testing/librispeech_asr_dummy, validation split): read audiobook speech, different corpus and microphones from ASVspoof",
+  "synthetic": "24 clips from macOS `say` (8 voices x 3 sentences); older concatenative/neural TTS, easier than modern voice cloning",
+  "n": 97,
+  "accuracy": 0.9588,
+  "accuracy_ci95": [
+   0.8987,
+   0.9838
+  ],
+  "fpr": 0.0548,
+  "fpr_ci95": [
+   0.0215,
+   0.1326
+  ],
+  "tpr": 1.0,
+  "tpr_ci95": [
+   0.862,
+   1.0
+  ],
+  "not_tested": "body-cam, phone-call or noisy field audio; modern voice-cloning systems"
+ }
+}

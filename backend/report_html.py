@@ -21,9 +21,14 @@ BANDS = {
 }
 CALIBRATION_TEXT = {
     "platt_scaled_val_only": "Trained model, calibrated on validation data only",
+    "logistic_head_asvspoof_train": "Trained model, logistic head fitted on ASVspoof 2019 training data",
     "uncalibrated_poc_score": "Heuristic baseline, uncalibrated and not validated",
 }
-HEURISTIC_MODULES = {"video_baseline", "audio_baseline"}
+MODULE_TEXT = {
+    "video_clip": "trained face model", "video_trained": "trained face model (CNN)",
+    "video_baseline": "heuristic frame check", "audio_w2v2": "trained voice model",
+    "audio_baseline": "heuristic spectrum check",
+}
 SECTION_TITLES = {
     "5.1_general": "5.1 General", "5.2_request": "5.2 Request", "5.3_items": "5.3 Items examined",
     "5.4_results_and_details": "5.4 Results and details",
@@ -34,6 +39,7 @@ VALIDATION_SETS = (
     ("in_distribution_test_sets_fixed_0_5", "Test sets from sources the model was trained on"),
     ("unseen_source_leave_one_out_fixed_0_5", "Sources the model never saw in training"),
 )
+AUDIO_SETS = "audio_test_sets_fixed_0_5"
 MAX_FINDINGS = 50
 
 CSS = """
@@ -144,16 +150,48 @@ def _warnings(report: dict) -> list[str]:
     out = []
     used = [m for m in report.get("modules_used", []) if m]
     if "video_baseline" in used and report["file"]["media"].get("has_video"):
-        out.append("The trained video model could not score this file, so the video score comes from the "
-                   "heuristic baseline, which has not been shown to detect manipulation. Do not rely on it.")
-    heuristic = [name for name, status in (conf.get("module_calibration") or {}).items()
-                 if status.startswith("uncalibrated")]
-    if heuristic and len(conf.get("breakdown", {})) > 1:
-        out.append(f"The overall score averages a trained model with a heuristic "
-                   f"{' and '.join(heuristic)} score. The heuristic part is not validated and can move "
-                   f"the result in either direction; read the per-module scores below.")
+        excluded = "video" in conf.get("excluded_from_headline", [])
+        out.append("The trained video model could not score this file (for example, no face was found), so "
+                   "the video was only checked by a heuristic that has not been shown to detect manipulation. "
+                   + ("Its score did not affect the result." if excluded else "Do not rely on it."))
+    if "excluded_from_headline" in conf:
+        for name in conf["excluded_from_headline"]:
+            if name != "video" or "video_baseline" not in used:
+                out.append(f"The {name} was only checked by a heuristic that has not been validated. "
+                           "Its score is listed below but did not affect the result.")
+        if conf.get("overall_score") is not None and conf.get("calibration_status") == "uncalibrated_poc_score":
+            out.append("No trained model could score this file. The result comes from heuristic checks "
+                       "that have not been shown to detect manipulation. Do not rely on it.")
+    else:
+        # Reports written before scoring kept heuristics out of the headline.
+        heuristic = [name for name, status in (conf.get("module_calibration") or {}).items()
+                     if status.startswith("uncalibrated")]
+        if heuristic and len(conf.get("breakdown", {})) > 1:
+            out.append(f"The overall score averages a trained model with a heuristic "
+                       f"{' and '.join(heuristic)} score. The heuristic part is not validated and can move "
+                       f"the result in either direction; read the per-module scores below.")
     out += [f"Note from the analysis: {n}" for n in report.get("notes", [])]
     return out
+
+
+def _basis(report: dict) -> str:
+    """Which modules set the result, in words."""
+    names = dict(zip(("video", "audio"), report.get("modules_used") or []))
+    head = report["confidence"].get("headline_modules")
+    if not head:
+        return ""
+    parts = [f"{n} ({MODULE_TEXT.get(names.get(n), names.get(n) or 'unknown model')})" for n in head]
+    return f"<p class='small'>Result based on: {_e(', '.join(parts))}.</p>"
+
+
+def _coverage(report: dict) -> str:
+    c = (report.get("coverage") or {}).get("audio")
+    if not c:
+        return ""
+    skipped = c.get("windows_skipped_silent", 0)
+    return (f"<p class='small'>Audio coverage: {_count(c['windows_scored'], 'window')} of 4 s scored "
+            f"({c['seconds_scored']} s of {c['duration_seconds']} s, spread across the file)"
+            + (f"; {_count(skipped, 'silent window')} skipped" if skipped else "") + ".</p>")
 
 
 def _tier1(report: dict) -> str:
@@ -169,6 +207,7 @@ def _tier1(report: dict) -> str:
         f'<span class="score">Score <b>{_num(score, 3)}</b> of 1.000</span></div>' if score is not None
         else "</div>",
         f"<p>{_e(BAND_TEXT.get(conf.get('decision_band'), ''))}</p>",
+        _basis(report),
     ]
     if score is not None:
         parts.append(_meter(score, conf.get("val_threshold_used_for_band")))
@@ -205,7 +244,7 @@ def _modules(report: dict) -> str:
             f"</table></div><p class='small'>Modules run: {used}. Overall score: "
             f"{_num(conf.get('overall_score'), 3)}. Decision band: {_e(conf.get('decision_band'))} "
             f"(validation threshold {_num(thr, 3) if thr is not None else 'none'}). "
-            f"{_e(conf.get('calibration_note'))}</p>")
+            f"{_e(conf.get('calibration_note'))}</p>" + _coverage(report))
 
 
 def _findings(report: dict) -> str:
@@ -223,37 +262,45 @@ def _findings(report: dict) -> str:
             f"<th>Score</th><th>Indicator</th></tr>{rows}</table></div>{more}")
 
 
+def _metrics_table(title: str, sets: dict) -> str:
+    """One validation table; each figure is marked against the 85% / 10% targets."""
+    has_auc = any(m.get("auc") is not None for m in sets.values())
+    rows = []
+    for name, m in sets.items():
+        acc, fpr = m.get("accuracy"), m.get("fpr")
+        acc_ok = "" if acc is None else (" <span class='pass'>meets</span>" if acc >= 0.85
+                                         else " <span class='miss'>misses</span>")
+        fpr_ok = "" if fpr is None else (" <span class='pass'>meets</span>" if fpr < 0.10
+                                         else " <span class='miss'>misses</span>")
+        auc = f"<td>{_num(m.get('auc'), 3)}</td>" if has_auc else ""
+        rows.append(f"<tr><td>{_e(name)}</td>{auc}"
+                    f"<td>{_pct(acc)}{_ci(m.get('accuracy_ci95'))}{acc_ok}</td>"
+                    f"<td>{_pct(fpr)}{_ci(m.get('fpr_ci95'))}{fpr_ok}</td></tr>")
+    return (f"<div class='keep'><p><b>{_e(title)}</b></p><div class='scroll'><table><tr>"
+            f"<th>Test set</th>{'<th>AUC</th>' if has_auc else ''}<th>Accuracy (95% CI)</th>"
+            f"<th>False-positive rate (95% CI)</th></tr>{''.join(rows)}</table></div></div>")
+
+
 def _validation(report: dict) -> str:
     v = report.get("validation_summary") or {}
-    if not any(isinstance(v.get(key), dict) for key, _ in VALIDATION_SETS):
+    audio = v.get(AUDIO_SETS)
+    if not any(isinstance(v.get(key), dict) for key, _ in VALIDATION_SETS) and not isinstance(audio, dict):
         note = v.get("note") or "No validation summary is bundled with this build."
         return f"<h3>Known error rates</h3><p>{_e(note)}</p>"
     targets = v.get("targets", {})
     parts = ["<h3>Known error rates</h3>",
-             f"<p class='small'>Model: {_e(v.get('model'))}. Status: {_e(v.get('status'))}. "
-             f"Targets: accuracy {_e(targets.get('accuracy'))}, false-positive rate "
-             f"{_e(targets.get('false_positive_rate'))}. Fixed threshold 0.5.</p>"]
-    for key, title in VALIDATION_SETS:
-        sets = v.get(key)
-        if not isinstance(sets, dict):
-            continue
-        has_auc = any(m.get("auc") is not None for m in sets.values())
-        rows = []
-        for name, m in sets.items():
-            acc, fpr = m.get("accuracy"), m.get("fpr")
-            acc_ok = "" if acc is None else (" <span class='pass'>meets</span>" if acc >= 0.85
-                                             else " <span class='miss'>misses</span>")
-            fpr_ok = "" if fpr is None else (" <span class='pass'>meets</span>" if fpr < 0.10
-                                             else " <span class='miss'>misses</span>")
-            auc = f"<td>{_num(m.get('auc'), 3)}</td>" if has_auc else ""
-            rows.append(f"<tr><td>{_e(name)}</td>{auc}"
-                        f"<td>{_pct(acc)}{_ci(m.get('accuracy_ci95'))}{acc_ok}</td>"
-                        f"<td>{_pct(fpr)}{_ci(m.get('fpr_ci95'))}{fpr_ok}</td></tr>")
-        parts.append(f"<div class='keep'><p><b>{_e(title)}</b></p><div class='scroll'><table><tr>"
-                     f"<th>Test set</th>{'<th>AUC</th>' if has_auc else ''}<th>Accuracy (95% CI)</th>"
-                     f"<th>False-positive rate (95% CI)</th></tr>{''.join(rows)}</table></div></div>")
+             f"<p class='small'>Status: {_e(v.get('status'))}. Targets: accuracy "
+             f"{_e(targets.get('accuracy'))}, false-positive rate {_e(targets.get('false_positive_rate'))}. "
+             "Fixed threshold 0.5.</p>",
+             f"<p class='small'>Video model: {_e(v.get('model'))}.</p>"]
+    parts += [_metrics_table(title, v[key]) for key, title in VALIDATION_SETS if isinstance(v.get(key), dict)]
     if v.get("conclusion"):
         parts.append(f"<div class='callout info'>{_e(v['conclusion'])}</div>")
+    if isinstance(audio, dict):
+        parts += [f"<p class='small'>Audio model: {_e(v.get('audio_model'))}.</p>",
+                  _metrics_table("Audio model test sets", audio)]
+        if v.get("audio_conclusion"):
+            parts.append(f"<div class='callout info'>{_e(v['audio_conclusion'])}</div>")
     return "".join(parts)
 
 

@@ -19,22 +19,52 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 - `docs/` — standards notes, design docs
 - `data/` — datasets (never commit real case media; `data/raw` is git-ignored except the placeholder)
 
-## Quickstart (Weeks 1-4 built)
+## Quickstart
 
-Requirements: Python 3.12, `pip install -r requirements.txt`, and system
-ffmpeg / ffprobe.
+Requirements: Python 3.12+, system ffmpeg / ffprobe, and from the repo root:
+
+```bash
+pip install -e 'backend[dev]'                        # core, web service, tests
+pip install torch transformers opencv-python timm    # trained models (optional)
+```
+
+Without the optional packages the pipeline still runs, on the heuristic
+baselines, and every report says so.
 
 ```bash
 python -m backend.cli /path/to/media.mp4
-python -m backend.app   # web upload at http://localhost:8000
-python tests/test_pipeline.py
+
+# Web service (sign-in required) at http://localhost:8000
+export DEEPTRACE_USERS="{\"analyst\": \"$(python -m backend.app --hash)\"}"
+export DEEPTRACE_SESSION_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export DEEPTRACE_COOKIE_SECURE=0     # local http only
+python -m backend.app
+
+(cd backend && pytest) && python tests/test_pipeline.py && python tests/test_web.py
 ```
 
-Each run writes `reports/<sha256[:12]>/report.json`, `report.md`
-(two-tier: plain-language summary, then technical detail), and
-`audit.jsonl` (SHA-256 ingest hash plus every processing step).
-Week-by-week status, including what is deliberately not done yet, is in
-docs/week1-4-status.md.
+Each run writes `reports/<sha256[:12]>/report.json`, `report.md` and
+`report.html` (two tiers: a plain-language summary for investigators, then
+the technical detail for analysts), plus `audit.jsonl` (SHA-256 at ingest,
+the hash-verified working copy, every processing step and model version).
+Re-analysing a file keeps the earlier report under `previous/`.
+
+## Models and known error rates
+
+| Stream | Model | Weights |
+|---|---|---|
+| Video | Frozen CLIP ViT-L/14 face-crop features + logistic head, Platt scaled | `models/clip_ml_head.npz` |
+| Audio | Frozen wav2vec2 XLS-R 300M (layer 6) + logistic head, ASVspoof 2019 LA | `models/audio_w2v2_head.npz` |
+
+Pretrained backbones are pinned to exact Hugging Face revisions and listed
+in `models/registry.json`. If a trained model cannot run, the pipeline falls
+back to the heuristic baseline and records why; heuristic scores never set
+the result when a trained model scored the file.
+
+Measured error rates, with 95% confidence intervals and the sources the
+models never saw, are in `docs/benchmarks/validation_summary.json` and in
+every report. The methodology and the full history are in
+`docs/week5-status.md`; Weeks 1-4 are in `docs/week1-4-status.md`.
 
 ## Targets
 
