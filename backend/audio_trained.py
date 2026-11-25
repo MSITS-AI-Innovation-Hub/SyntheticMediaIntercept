@@ -11,6 +11,11 @@ it, and near-silent windows are skipped. The file score is the sigmoid of
 the mean window logit, as the video model averages frame decision values.
 The head has only been tested on ASVspoof read speech; its error rates on
 body-cam or phone audio are unknown.
+
+MP3 audio is a known failure: in a codec check on 30 real LibriSpeech
+clips the model flagged 0% as WAV or 128k AAC but 67% as 128k MP3 and 60%
+as 64k MP3 (ASVspoof training audio is uncompressed). For MP3 sources the
+result is marked unreliable, so scoring keeps it out of the headline.
 """
 from __future__ import annotations
 
@@ -24,6 +29,7 @@ import numpy as np
 from scipy.io import wavfile
 
 from . import audio as audio_mod
+from . import ingest as ingest_mod
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -35,6 +41,10 @@ MAX_WINDOWS = 16
 BATCH = 4
 SILENCE_STD = 1e-3  # raw waveform std on a -1..1 scale; below this a window is treated as silence
 _cache: dict = {}
+UNRELIABLE_CODECS = {
+    "mp3": ("MP3 audio: in a codec check the model flagged 60-67% of real speech encoded as MP3 "
+            "(0% as WAV or AAC)"),
+}
 
 
 def _sha(path: Path) -> str:
@@ -120,6 +130,9 @@ def analyze_audio_trained(path: Path, audit) -> dict:
     coverage = {"duration_seconds": round(len(x) / SR, 2), "windows_scored": len(wins),
                 "windows_skipped_silent": silent, "seconds_scored": len(wins) * CROP // SR}
     m = info()
+    codec = ingest_mod.probe(path).get("audio_codec")
+    if codec in UNRELIABLE_CODECS:
+        m["unreliable"] = UNRELIABLE_CODECS[codec]
     if not wins:
         audit.record("audio_analysis", model_version=m["name"], **coverage)
         return {"module": "audio_w2v2", "segments": [], "model": m, "coverage": coverage,
@@ -131,6 +144,7 @@ def analyze_audio_trained(path: Path, audit) -> dict:
             for (t, _), p in zip(wins, probs)]
     score = float(_sigmoid(z.mean()))
     audit.record("audio_analysis", model_version=m["name"], head_sha256=m["head_sha256"],
-                 backbone_revision=m["backbone_revision"], audio_score=round(score, 4), **coverage)
+                 backbone_revision=m["backbone_revision"], audio_score=round(score, 4),
+                 source_audio_codec=codec, unreliable=m.get("unreliable"), **coverage)
     return {"module": "audio_w2v2", "segments": segs, "audio_score": score, "model": m,
             "coverage": coverage}

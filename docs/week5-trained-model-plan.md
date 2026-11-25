@@ -1,5 +1,7 @@
 # Week 5 plan: smallest trained replacement for the video baseline (executed 2026-11-21; results in week5-status.md, section 3)
 
+> **Historical document.** Kept as written on 2026-11-21. For the current state see the README, `docs/week5-status.md` and `docs/proposal-gap-audit.md`.
+
 Why: the heuristic baseline scored AUC 0.604 / EER 0.462 on the FF++ c23 subset (docs/week5-status.md). A learned frame classifier on face crops is the smallest change that can plausibly do better. FF++ is a well-studied dataset where learned image classifiers do far better in-distribution; expect lower numbers with this small subset and worse on generators not in FF++. Nothing below is measured on this machine yet.
 
 ## Model

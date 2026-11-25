@@ -32,3 +32,5 @@ jobs:
         run: python -m pytest -q -rs
       - name: Pipeline smoke test
         run: python tests/test_pipeline.py
+      - name: Web service end-to-end test (sign-in, upload, report, audit)
+        run: python tests/test_web.py

@@ -1,26 +1,31 @@
 {
-  "status": "interim_2026-11-24_not_frozen",
+  "status": "interim_2026-11-25_not_frozen",
   "label": "measured",
   "model": "frozen CLIP ViT-L/14 layers 12/16/20 + logistic head (clip-ml-head)",
+  "independent_test_sets_fixed_0_5": {
+    "Celeb-DF v2 official test (n=518: 178 real, 340 fake; never used for training, selection or calibration)": {"auc": 0.822, "accuracy": 0.730, "accuracy_ci95": [0.690, 0.766], "fpr": 0.702, "fpr_ci95": [0.631, 0.765]}
+  },
   "in_distribution_test_sets_fixed_0_5": {
     "FF++ c23 (n=104)": {"accuracy": 0.933, "accuracy_ci95": [0.868, 0.967], "fpr": 0.038, "fpr_ci95": [0.011, 0.130]},
     "DFD actor split (n=104)": {"accuracy": 0.962, "accuracy_ci95": [0.905, 0.985], "fpr": 0.019, "fpr_ci95": [0.003, 0.101]},
     "RTFS-10k test (n=200)": {"accuracy": 0.935, "accuracy_ci95": [0.892, 0.962], "fpr": 0.090, "fpr_ci95": [0.048, 0.162]}
   },
   "unseen_source_leave_one_out_fixed_0_5": {
-    "FF++ held out": {"auc": 0.780, "accuracy": 0.653, "fpr": 0.044},
-    "DFD held out": {"auc": 0.929, "accuracy": 0.844, "fpr": 0.052},
-    "RTFS-10k held out": {"auc": 0.910, "accuracy": 0.823, "fpr": 0.123},
-    "SDFVD (development data, n=106)": {"auc": 0.966, "accuracy": 0.906, "fpr": 0.075, "fpr_ci95": [0.030, 0.179]}
+    "FF++ held out (n=1,400)": {"auc": 0.780, "accuracy": 0.653, "accuracy_ci95": [0.628, 0.677], "fpr": 0.044, "fpr_ci95": [0.031, 0.062]},
+    "DFD held out (n=500)": {"auc": 0.929, "accuracy": 0.844, "accuracy_ci95": [0.810, 0.873], "fpr": 0.052, "fpr_ci95": [0.031, 0.087]},
+    "RTFS-10k held out (n=2,400)": {"auc": 0.910, "accuracy": 0.823, "accuracy_ci95": [0.807, 0.838], "fpr": 0.123, "fpr_ci95": [0.106, 0.143]},
+    "SDFVD, deployed model (development data, n=106)": {"auc": 0.966, "accuracy": 0.906, "accuracy_ci95": [0.835, 0.948], "fpr": 0.075, "fpr_ci95": [0.030, 0.179]}
   },
   "targets": {"accuracy": ">= 0.85", "false_positive_rate": "< 0.10"},
-  "conclusion": "Targets are met as point estimates on sources the model was trained on. They are not demonstrated on independent footage: held-out FF++ and RTFS-10k miss them and no fresh independent set has been tested. FPR confidence intervals on the small test sets reach or exceed 10%.",
-  "source": "docs/week5-status.md section 9",
+  "conclusion": "Targets are met as point estimates only on sources the model was trained on, and the FPR confidence intervals on those small sets reach or exceed 10%. On footage from sources it never saw they are not met: held-out FF++ and RTFS-10k miss them, and on the independent Celeb-DF v2 test the model flags 70% of real videos (FPR 0.702, 95% CI 0.631-0.765) while still ranking fakes above reals (AUC 0.822). A score at or above 0.5 on footage unlike the training data is therefore weak evidence on its own.",
+  "source": "docs/week5-status.md section 9; Celeb-DF v2: docs/benchmarks/runs/ca4b7509-4f13-4d17-8add-60017ece7bae.json; leave-one-source-out: docs/benchmarks/clip_ml_loso.json",
   "audio_model": "frozen wav2vec2 XLS-R 300M layer 6, mean+std pooled, logistic head (w2v2-asvspoof-head)",
   "audio_test_sets_fixed_0_5": {
     "ASVspoof 2019 LA eval, attacks unseen in training (n=71,237)": {"accuracy": 0.9974, "accuracy_ci95": [0.9970, 0.9977], "fpr": 0.0016, "fpr_ci95": [0.0009, 0.0028]},
-    "Out-of-domain check: LibriSpeech speech vs macOS text-to-speech (n=97)": {"accuracy": 0.9588, "accuracy_ci95": [0.8987, 0.9838], "fpr": 0.0548, "fpr_ci95": [0.0215, 0.1326]}
+    "Out-of-domain check: LibriSpeech speech vs macOS text-to-speech (n=97)": {"accuracy": 0.9588, "accuracy_ci95": [0.8987, 0.9838], "fpr": 0.0548, "fpr_ci95": [0.0215, 0.1326]},
+    "Codec check: the same kind of clips re-encoded as 128k MP3 (n=42)": {"accuracy": 0.524, "accuracy_ci95": [0.377, 0.666], "fpr": 0.667, "fpr_ci95": [0.488, 0.808]},
+    "Codec check: re-encoded as WAV or 128k AAC (n=42 each)": {"accuracy": 1.0, "accuracy_ci95": [0.916, 1.0], "fpr": 0.0, "fpr_ci95": [0.0, 0.114]}
   },
-  "audio_conclusion": "Targets are met on ASVspoof 2019 LA, including attack types not seen in training, and as point estimates in one small out-of-domain check whose false-positive interval still reaches 13%. Not tested on body-cam, phone or noisy audio, or on modern voice cloning.",
+  "audio_conclusion": "Targets are met on ASVspoof 2019 LA, including attack types not seen in training, and as point estimates in one small out-of-domain check whose false-positive interval still reaches 13%. On MP3 audio the model flags most real speech (67% at 128k), so MP3 sources are marked unreliable and cannot set or flag the result. Not tested on body-cam, phone or noisy audio, or on modern voice cloning.",
   "audio_source": "models/audio_w2v2_head.cfg.json"
 }

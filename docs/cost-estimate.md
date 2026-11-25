@@ -2,8 +2,11 @@
 
 All figures below are **projected** from AWS public on-demand list prices for us-east-1 as I understand them
 (verify against the AWS pricing page before quoting externally). Real prototype spend is **not yet measured**:
-Cost Explorer and Budgets are blocked by the organisation policy, so the actual number must be read from the
-Billing console (see "Prototype spend" below).
+the Users permission set cannot read Cost Explorer or Budgets, and under the Admins permission set Cost
+Explorer reports $0 for this account (spend appears to be tracked by the Hub's billing account), so the actual
+number must be read from the Billing console or asked of the Hub (see "Prototype spend" below). A budget,
+`deeptrace-credits`, emails alerts at $100 and $500 of actual spend and $800 forecast per month (gross of
+credits; created 2026-11-25); it only fires if this account's spend is visible to Budgets.
 
 ## Assumed DPS usage (assumption, to be replaced with DPS numbers)
 - 20 authorised users, ~200 media items/month (about 10 per working day), average 2 minutes of video or audio.
@@ -31,7 +34,7 @@ Billing console (see "Prototype spend" below).
   compute line by about 60%), no always-on GPU.
 
 ## Prototype spend (to be filled from billing, NOT estimated here)
-Work so far used: multiple g5.xlarge training/feature runs (one at a time), one audio g5 run (rerunning now),
+Work so far used: multiple g5.xlarge training/feature runs (one at a time), one audio g5 run (finished 2026-11-25),
 the demo c6i.xlarge since 2026-11-24, CloudFront, S3 (crops and artifacts), SSM. Read the actual total from the
 Billing console > Bills / Cost Explorer under the account owner's login; I cannot read it with the current IAM
 permissions and will not bypass that restriction.

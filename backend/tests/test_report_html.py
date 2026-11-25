@@ -129,6 +129,24 @@ def test_validation_table_marks_targets(monkeypatch):
     assert "Audio model test sets" not in page
 
 
+def test_independent_result_leads_and_is_explained_in_tier1():
+    page = report_html.render_page(build(clip_video(0.7), NONE))
+    tables = page.index("Known error rates")
+    assert page.index("Independent test set", tables) < page.index("Test sets from sources", tables)
+    assert "Celeb-DF v2 official test" in page
+    assert "70.2% (63.1% to 76.5%) <span class='miss'>misses</span>" in page
+    assert "the video model wrongly flagged 70.2% of real videos" in page
+
+
+def test_independent_video_note_only_when_video_set_the_result():
+    audio_only = {"module": "audio_w2v2", "audio_score": 0.9,
+                  "segments": [{"segment_seconds": [0, 4], "anomaly_score": 0.9, "anomaly_types": []}],
+                  "model": {"val_threshold": None, "calibration": "logistic_head_asvspoof_train"}}
+    empty = {"module": "video", "segments": [], "note": "no video stream"}
+    page = report_html.render_page(build(empty, audio_only, has_video=False, has_audio=True))
+    assert "the video model wrongly flagged" not in page
+
+
 def test_bundled_summary_includes_the_audio_model():
     page = report_html.render_page(build(clip_video(0.2), NONE))
     assert "Audio model test sets" in page
@@ -161,3 +179,15 @@ def test_web_report_route_serves_html(monkeypatch, tmp_path):
     assert "Tier 1: summary for investigators" in r.text
     assert "script-src" not in r.headers["content-security-policy"]
     assert r.headers["x-frame-options"] == "DENY"
+
+
+def test_unreliable_audio_is_explained_and_cannot_flag():
+    a = {"module": "audio_w2v2", "audio_score": 0.95,
+         "segments": [{"segment_seconds": [0, 4], "anomaly_score": 0.95, "anomaly_types": []}],
+         "model": {"val_threshold": None, "calibration": "logistic_head_asvspoof_train",
+                   "unreliable": "MP3 audio: flags most real speech"}}
+    empty = {"module": "video", "segments": [], "note": "no video stream"}
+    page = report_html.render_page(build(empty, a, has_video=False, has_audio=True))
+    assert ">Inconclusive<" in page
+    assert "not reliable for it (MP3 audio: flags most real speech)" in page
+    assert "cannot be flagged" in page

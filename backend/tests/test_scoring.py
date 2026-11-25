@@ -83,3 +83,24 @@ def test_no_module_scored():
     assert r["overall_score"] is None
     assert r["decision_band"] == "no_score"
     assert r["headline_modules"] == []
+
+
+def unreliable_audio(score):
+    a = audio(score)
+    a["model"]["unreliable"] = "MP3 audio: flags most real speech"
+    return a
+
+
+def test_unreliable_audio_never_changes_the_verdict_on_video():
+    for audio_score in (0.05, 0.95):
+        r = scoring.score(video(0.10), unreliable_audio(audio_score))
+        assert (r["overall_score"], r["decision_band"]) == (0.10, "not_flagged")
+        assert r["excluded_from_headline"] == ["audio"]
+        assert r["module_note"] == {"audio": "MP3 audio: flags most real speech"}
+
+
+def test_unreliable_audio_alone_cannot_flag():
+    high = scoring.score(NONE, unreliable_audio(0.95))
+    assert high["decision_band"] == "inconclusive"
+    assert high["calibration_status"] == "trained_model_unreliable_for_input"
+    assert scoring.score(NONE, unreliable_audio(0.10))["decision_band"] == "not_flagged"

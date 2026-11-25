@@ -1,5 +1,7 @@
 # DeepTrace: Weeks 1-4 status
 
+> **Historical document.** Kept as written on 2026-10-27. For the current state see the README, `docs/week5-status.md` and `docs/proposal-gap-audit.md`.
+
 Source of the weekly structure: the Synthetic Media Intercept proposal
 (Sept 8, 2026), Section 6. Calendar dates in that proposal are stale
 (Sept-Oct); the structure is what this build follows. The Oct 14 DPS

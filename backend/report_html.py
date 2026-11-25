@@ -36,6 +36,7 @@ SECTION_TITLES = {
     "5.6_disposition": "5.6 Disposition", "5.7_authorization": "5.7 Authorization",
 }
 VALIDATION_SETS = (
+    ("independent_test_sets_fixed_0_5", "Independent test set (never used for training, selection or calibration)"),
     ("in_distribution_test_sets_fixed_0_5", "Test sets from sources the model was trained on"),
     ("unseen_source_leave_one_out_fixed_0_5", "Sources the model never saw in training"),
 )
@@ -155,10 +156,19 @@ def _warnings(report: dict) -> list[str]:
                    "the video was only checked by a heuristic that has not been shown to detect manipulation. "
                    + ("Its score did not affect the result." if excluded else "Do not rely on it."))
     if "excluded_from_headline" in conf:
+        notes = conf.get("module_note") or {}
         for name in conf["excluded_from_headline"]:
-            if name != "video" or "video_baseline" not in used:
+            if name in notes:
+                out.append(f"The {name} model is not reliable for this file ({notes[name]}). "
+                           "Its score is listed below but did not affect the result.")
+            elif name != "video" or "video_baseline" not in used:
                 out.append(f"The {name} was only checked by a heuristic that has not been validated. "
                            "Its score is listed below but did not affect the result.")
+        if conf.get("calibration_status") == "trained_model_unreliable_for_input":
+            for name in conf.get("headline_modules", []):
+                if name in notes:
+                    out.append(f"The only model that scored this file is not reliable for it ({notes[name]}). "
+                               "The result therefore cannot be flagged; at most it is inconclusive.")
         if conf.get("overall_score") is not None and conf.get("calibration_status") == "uncalibrated_poc_score":
             out.append("No trained model could score this file. The result comes from heuristic checks "
                        "that have not been shown to detect manipulation. Do not rely on it.")
@@ -194,6 +204,20 @@ def _coverage(report: dict) -> str:
             + (f"; {_count(skipped, 'silent window')} skipped" if skipped else "") + ".</p>")
 
 
+def _independent_note(report: dict) -> str:
+    """The video model's false-positive rate on independent footage, in plain words,
+    when the video model helped set this result."""
+    if "video" not in (report["confidence"].get("headline_modules") or []):
+        return ""
+    sets = (report.get("validation_summary") or {}).get("independent_test_sets_fixed_0_5") or {}
+    for name, m in sets.items():
+        if m.get("fpr") is not None:
+            return (f"<li>On an independent test set ({_e(name.split(' (')[0])}) the video model wrongly "
+                    f"flagged {_pct(m['fpr'])} of real videos. A flag on unfamiliar footage is weak evidence "
+                    "on its own.</li>")
+    return ""
+
+
 def _tier1(report: dict) -> str:
     conf, f = report["confidence"], report["file"]
     label, cls = BANDS.get(conf.get("decision_band"), BANDS["no_score"])
@@ -219,6 +243,7 @@ def _tier1(report: dict) -> str:
         f"<li>{_count(report.get('findings_count', 0), 'moment')} in the file crossed a flag threshold "
         f"(out of {_count(report.get('video_segments', 0), 'video segment')} and "
         f"{_count(report.get('audio_segments', 0), 'audio segment')} scored).</li>",
+        _independent_note(report),
         "<li>This report is unsigned and contains no examiner opinion.</li></ul>",
         "<h3>File examined</h3><dl>",
         f"<dt>File name</dt><dd>{_e(f.get('filename'))}</dd>",

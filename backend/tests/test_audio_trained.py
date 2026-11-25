@@ -125,3 +125,14 @@ def test_pipeline_heuristic_only_when_asked(monkeypatch):
     monkeypatch.setattr(pipeline.audio_mod, "analyze_audio",
                         lambda path, audit: {"module": "audio_baseline", "segments": []})
     assert pipeline._audio_module(Path("x.wav"), Audit())["module"] == "audio_baseline"
+
+
+@pytest.mark.parametrize("codec, unreliable", [("mp3", True), ("aac", False), ("pcm_s16le", False)])
+def test_mp3_sources_are_marked_unreliable(monkeypatch, codec, unreliable):
+    monkeypatch.setattr(at, "read_audio", lambda path: tone(4))
+    monkeypatch.setattr(at, "score_clips", lambda clips: np.array([2.0]))
+    monkeypatch.setattr(at.ingest_mod, "probe", lambda path: {"audio_codec": codec})
+    audit = Audit()
+    r = at.analyze_audio_trained(Path("x"), audit)
+    assert ("unreliable" in r["model"]) is unreliable
+    assert audit.events[-1][1]["source_audio_codec"] == codec

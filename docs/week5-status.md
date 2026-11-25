@@ -1,6 +1,6 @@
 # Week 5 status: benchmarking
 
-Status: heuristic baseline benchmarked on a real labeled video set (FaceForensics++ subset). It fails the PoC targets. All scores below are `uncalibrated_poc_score` values. No calibration map was fitted, and nothing here is a probability or is courtroom-ready.
+Status (updated 2026-11-25): sections are kept as recorded, in date order. Current position: the video model (frozen CLIP ViT-L/14 head, section 9) meets the 85% / 10% FPR targets as point estimates only on sources it was trained on; on the independent Celeb-DF v2 test (section 10) it flags 70% of real videos. The audio model (section 11) meets the targets on ASVspoof 2019 LA and in one small out-of-domain check. Nothing here is courtroom-ready or validated for forensic use. Section 1-2 figures are heuristic `uncalibrated_poc_score` values.
 
 ## 1. Smoke test (earlier, not a real benchmark)
 
@@ -287,3 +287,37 @@ Point estimates meet 85% accuracy and FPR below 10% at the fixed 0.5. The FPR co
 ### 9.3 What is not shown
 - Accuracy of 85% with FPR below 10% on a **fresh independent source** is not demonstrated. SDFVD is development data. LOSO results for FF++ and RTFS-10k miss the target. A truly independent set is still needed (see audit item 6).
 - No audio results yet (ASVspoof run in progress).
+
+## 10. Independent test: Celeb-DF v2 official test set (2026-11-25)
+
+Celeb-DF v2 was not used for training, layer or C selection, calibration or threshold choice; `docs/benchmarks/split_ids/disjointness_check.json` finds 0 paths or file names shared with any training or validation list. The section 9.2 configuration was run **once** (`scripts/run_clip_benchmark.py`; record `docs/benchmarks/runs/ca4b7509-4f13-4d17-8add-60017ece7bae.json`, output `runs/celebdf_clip.out`). Figures below were recomputed from the 518 per-video scores with `deeptrace.benchmark.metrics` and match the record.
+
+| Test set | n (real/fake) | Fixed 0.5: acc [95% CI] / TPR / FPR [95% CI] | Val threshold 0.297: acc / FPR [CI] | AUC [CI] / EER |
+|---|---|---|---|---|
+| Celeb-DF v2 official test | 178/340 | 0.730 [0.690, 0.766] / 0.956 / **0.702 [0.631, 0.765]** | 0.718 / 0.770 [0.703, 0.825] | 0.822 [0.784, 0.859] / 0.259 |
+
+Result: targets **not met**. The model still ranks most fakes above most reals (AUC 0.822), but at the fixed 0.5 it flags 125 of 178 real videos. The Platt map and threshold fitted on FF++/DFD/RTFS-10k validation videos do not transfer to Celeb-DF footage, so on unfamiliar footage a score at or above 0.5 is weak evidence on its own. No threshold was or will be tuned on this set; a different operating point would need its own validation data first.
+
+Reports now show this result first in their known-error-rates section and state it in plain words in Tier 1 whenever the video model set the result.
+
+## 11. Audio: ASVspoof 2019 LA and an out-of-domain check (2026-11-25)
+
+Model: frozen wav2vec2 XLS-R 300M, layer 6 hidden states mean+std pooled over 4 s clips, logistic head (`scripts/audio_asvspoof.py`); layer set and regularisation chosen on LA dev, the operating threshold on LA dev, and LA eval (attacks A07-A19, none seen in training) scored once. In the pipeline as `backend/audio_trained.py` with the head in `models/audio_w2v2_head.npz`; provenance and results in `models/audio_w2v2_head.cfg.json`. The head reproduces all 96,081 stored dev/eval scores to 1e-5; the figures below were recomputed with `deeptrace.benchmark.metrics`.
+
+| Test set | n (bona fide/spoof) | Fixed 0.5: acc [95% CI] / TPR / FPR [95% CI] | EER |
+|---|---|---|---|
+| ASVspoof 2019 LA eval | 7,355/63,882 | 0.9974 [0.9970, 0.9977] / 0.9973 / 0.0016 [0.0009, 0.0028] | 0.0019 |
+| Out-of-domain check (sanity check, not a validation) | 73/24 | 0.959 [0.899, 0.984] / 1.000 / 0.055 [0.022, 0.133] | n/a |
+
+The out-of-domain check used 73 LibriSpeech clips (read audiobook speech from a different corpus and microphones) and 24 macOS `say` text-to-speech clips. Not tested: body-cam, phone-call or noisy field audio, and modern voice-cloning systems. The dev threshold for 10% FPR (0.0037) is not used as an inconclusive band; it would mark most recordings outside ASVspoof.
+
+**Codec check (2026-11-25).** The same kind of clips (30 real LibriSpeech, 12 macOS TTS) re-encoded with ffmpeg; fixed 0.5:
+
+| Encoding | Real flagged (FPR) [95% CI] | Synthetic flagged (TPR) |
+|---|---|---|
+| WAV (PCM) | 0/30 (0.0%) [0.0, 11.4] | 12/12 |
+| AAC 128k | 0/30 (0.0%) [0.0, 11.4] | 12/12 |
+| MP3 128k | **20/30 (66.7%) [48.8, 80.8]** | 12/12 |
+| MP3 64k | **18/30 (60.0%) [42.3, 75.4]** | 12/12 |
+
+MP3 encoding alone makes the model flag most real speech; ASVspoof training audio is uncompressed FLAC. Until the head is retrained with codec-augmented audio, the pipeline marks MP3 sources unreliable (`backend/audio_trained.py`): the audio score is reported but does not set the result, and on its own it can reach "inconclusive" but never "flagged". `docs/format-matrix.md` shows the effect per container.
