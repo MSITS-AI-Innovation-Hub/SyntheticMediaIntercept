@@ -19,6 +19,29 @@ SR = 16000
 CROP = 4 * SR
 
 
+def prep_clip(x):
+    """One clip as the model saw it in training: mono, exactly CROP samples
+    (short clips tiled, long ones cut), zero mean and unit variance.
+    backend/audio_trained.py calls this too, so inference cannot drift."""
+    x = np.asarray(x, dtype=np.float32)
+    if x.ndim > 1:
+        x = x.mean(1)
+    if len(x) < CROP:
+        x = np.tile(x, math.ceil(CROP / max(len(x), 1)))
+    x = x[:CROP]
+    return (x - x.mean()) / (x.std() + 1e-7)
+
+
+def pool_layers(hidden_states, layers=LAYERS):
+    """Mean and std over time of each chosen layer, concatenated."""
+    import torch
+    f = []
+    for L in layers:
+        h = hidden_states[L].float()
+        f += [h.mean(1), h.std(1)]
+    return torch.cat(f, 1)
+
+
 def read_protocol(la, split):
     name = {"train": "train.trn", "dev": "dev.trl", "eval": "eval.trl"}[split]
     p = os.path.join(la, "ASVspoof2019_LA_cm_protocols", f"ASVspoof2019.LA.cm.{name}.txt")
@@ -44,13 +67,7 @@ def extract(a):
         def __getitem__(self, i):
             r = self.items[i]
             x, sr = sf.read(os.path.join(a.la, f"ASVspoof2019_LA_{r['split']}", "flac", r["utt"] + ".flac"), dtype="float32")
-            if x.ndim > 1:
-                x = x.mean(1)
-            if len(x) < CROP:
-                x = np.tile(x, math.ceil(CROP / max(len(x), 1)))
-            x = x[:CROP]
-            x = (x - x.mean()) / (x.std() + 1e-7)
-            return torch.from_numpy(x), i
+            return torch.from_numpy(prep_clip(x)), i
 
     out = {}
     for split in ("train", "dev", "eval"):
@@ -62,11 +79,7 @@ def extract(a):
         with torch.no_grad():
             for k, (x, idx) in enumerate(dl):
                 hs = model(x.to(dev).half(), output_hidden_states=True).hidden_states
-                f = []
-                for L in LAYERS:
-                    h = hs[L].float()
-                    f += [h.mean(1), h.std(1)]
-                feats[idx.numpy()] = torch.cat(f, 1).cpu().numpy().astype(np.float16)
+                feats[idx.numpy()] = pool_layers(hs).cpu().numpy().astype(np.float16)
                 if k % 100 == 0:
                     print(split, k * 32, len(rows), flush=True)
         out[f"{split}_x"] = feats
