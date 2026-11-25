@@ -29,6 +29,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 
+from . import report_html
 from .ingest import AuditLog
 from .pipeline import analyze
 
@@ -134,11 +135,14 @@ BANNER = ('<p class="banner"><b>Demonstration system.</b> Do not upload DPS data
           'reports are deleted after 24 hours.</p>')
 
 
+def _html(doc: str) -> HTMLResponse:
+    return HTMLResponse(doc, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                                      "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'",
+                                      "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"})
+
+
 def _page(body: str) -> HTMLResponse:
-    return HTMLResponse(PAGE.format(banner=BANNER if DEMO else "", body=body),
-                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
-                                 "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'",
-                                 "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"})
+    return _html(PAGE.format(banner=BANNER if DEMO else "", body=body))
 
 
 def _login_form(msg: str = "") -> HTMLResponse:
@@ -257,10 +261,8 @@ def report_json(request: Request, rid: str):
 
 @app.get("/report/{rid}", response_class=HTMLResponse)
 def report_view(request: Request, rid: str):
-    d = _require(request, rid)
-    md = (d / "report.md").read_text(encoding="utf-8")
-    return _page(f"<p><a href='/'>Analyse another file</a> | <a href='/report/{rid}.json'>JSON</a> | "
-                 f"<a href='/report/{rid}/audit'>audit log</a></p><pre>{html.escape(md)}</pre>")
+    report = json.loads((_require(request, rid) / "report.json").read_text())
+    return _html(report_html.render_page(report, rid, BANNER if DEMO else ""))
 
 
 @app.get("/report/{rid}/audit", response_class=PlainTextResponse)

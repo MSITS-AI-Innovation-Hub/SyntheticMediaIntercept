@@ -235,9 +235,12 @@ def to_markdown(report: dict) -> str:
 
 
 def write_report(report: dict, out_dir: Path) -> dict:
-    jp, mp = out_dir / "report.json", out_dir / "report.md"
+    from .report_html import render_page  # report_html imports this module
+
+    jp, mp, hp = out_dir / "report.json", out_dir / "report.md", out_dir / "report.html"
     jp.write_text(json.dumps(report, indent=2))
     mp.write_text(to_markdown(report), encoding="utf-8")
+    hp.write_text(render_page(report), encoding="utf-8")
     sha = hashlib.sha256(jp.read_bytes()).hexdigest()
-    return {"report_json": str(jp), "report_markdown": str(mp),
+    return {"report_json": str(jp), "report_markdown": str(mp), "report_html": str(hp),
             "audit_log": str(out_dir / "audit.jsonl"), "report_json_sha256": sha}

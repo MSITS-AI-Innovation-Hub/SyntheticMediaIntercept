@@ -1,0 +1,129 @@
+"""HTML report view (backend/report_html.py).
+
+Reports are built with the real report, scoring and consistency modules
+from stand-in module results, so no ffmpeg or model weights are needed.
+"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+# backend is imported from the repo root, like the baselines.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from backend import consistency, report, report_html, scoring  # noqa: E402
+
+SHA = "ab" * 32
+
+
+def clip_video(score):
+    return {"module": "video_clip", "video_score": score,
+            "segments": [{"segment_seconds": [1.0, 1.04], "anomaly_score": score,
+                          "anomaly_types": ["model_flags_face_as_synthetic"] if score >= 0.5 else []}],
+            "model": {"name": "clip-ml-head", "val_threshold": 0.2968,
+                      "calibration": "platt_scaled_val_only"}}
+
+
+def heuristic(module, score):
+    return {"module": module, "segments": [{"segment_seconds": [0, 1], "anomaly_score": score,
+                                            "anomaly_types": ["noise_like_spectrum"]}]}
+
+
+NONE = {"module": "audio_baseline", "segments": [], "note": "no audio stream"}
+
+
+def build(video, audio, context=None, has_video=True, has_audio=False):
+    media = {"has_video": has_video, "has_audio": has_audio, "duration_seconds": 4.0}
+    record = {"source_filename": "clip.mp4", "size_bytes": 1234, "sha256": SHA, "media": media,
+              "officer_context": context or {}, "model_versions": {},
+              "working_copy_sha256": SHA, "working_copy_matches_original": True}
+    return report.build_report(record, video, audio, scoring.score(video, audio),
+                               consistency.check(context or {}, media))
+
+
+def test_flagged_file_shows_band_score_and_custody():
+    page = report_html.render_page(build(clip_video(0.7), NONE), rid="0123456789ab")
+    assert ">Flagged<" in page
+    assert "<b>0.700</b>" in page  # same precision as the Tier 2 breakdown
+    assert page.count(SHA) >= 2  # original and working copy
+    assert "/report/0123456789ab/audit" in page
+    assert "averages a trained model" not in page
+
+
+def test_free_text_fields_are_escaped():
+    evil = "<script>alert(1)</script>"
+    page = report_html.render_page(build(clip_video(0.2), NONE,
+                                         {"case_id": evil, "notes": evil, "submitter": evil}))
+    assert "<script>" not in page
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page
+
+
+def test_mixed_trained_and_heuristic_score_is_called_out():
+    page = report_html.render_page(build(clip_video(0.1), heuristic("audio_baseline", 0.55),
+                                         has_audio=True))
+    assert "averages a trained model with a heuristic audio score" in page
+    assert "Heuristic baseline, uncalibrated and not validated" in page
+
+
+def test_video_fallback_to_heuristic_is_called_out():
+    page = report_html.render_page(build(heuristic("video_baseline", 0.6), NONE))
+    assert "could not score this file" in page
+
+
+def test_unscored_file_still_renders():
+    empty = {"module": "video", "segments": [], "note": "no video stream"}
+    page = report_html.render_page(build(empty, NONE, has_video=False))
+    assert ">No score<" in page
+    assert "No module produced a score." in page
+
+
+def test_missing_examiner_fields_are_listed():
+    page = report_html.render_page(build(clip_video(0.2), NONE, {"case_id": "DT-42"}))
+    assert "Not provided: examiner to complete" in page
+    assert "5.2_request.requestor" in page
+    assert "5.1_general.case_identifier" not in page
+    assert "DT-42" in page
+
+
+def test_validation_table_marks_targets(monkeypatch):
+    summary = {"model": "m", "status": "s", "targets": {"accuracy": ">= 0.85",
+                                                        "false_positive_rate": "< 0.10"},
+               "in_distribution_test_sets_fixed_0_5": {
+                   "A": {"accuracy": 0.93, "accuracy_ci95": [0.87, 0.97], "fpr": 0.04}},
+               "unseen_source_leave_one_out_fixed_0_5": {
+                   "B": {"auc": 0.78, "accuracy": 0.653, "fpr": 0.123}},
+               "conclusion": "Not shown on independent footage."}
+    monkeypatch.setattr(report, "_validation_summary", lambda: summary)
+    page = report_html.render_page(build(clip_video(0.2), NONE))
+    assert "93.0% (87.0% to 97.0%) <span class='pass'>meets</span>" in page
+    assert "65.3% <span class='miss'>misses</span>" in page
+    assert page.count("<th>AUC</th>") == 1  # only set B reports AUC
+    assert "Not shown on independent footage." in page
+
+
+def test_write_report_saves_html(tmp_path):
+    files = report.write_report(build(clip_video(0.7), NONE), tmp_path)
+    page = Path(files["report_html"]).read_text(encoding="utf-8")
+    assert page.startswith("<!doctype html>")
+    assert json.loads(Path(files["report_json"]).read_text())["confidence"]["overall_score"] == 0.7
+
+
+def test_web_report_route_serves_html(monkeypatch, tmp_path):
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from backend import web
+
+    rid = "0123456789ab"
+    (tmp_path / rid).mkdir()
+    (tmp_path / rid / "report.json").write_text(json.dumps(build(clip_video(0.7), NONE)))
+    monkeypatch.setattr(web, "REPORTS", tmp_path)
+    monkeypatch.setattr(web, "ORIGIN_SECRET", "")
+    monkeypatch.setattr(web, "_user_from", lambda request: "tester")
+    r = TestClient(web.app).get(f"/report/{rid}")
+    assert r.status_code == 200
+    assert "Tier 1: summary for investigators" in r.text
+    assert "script-src" not in r.headers["content-security-policy"]
+    assert r.headers["x-frame-options"] == "DENY"
