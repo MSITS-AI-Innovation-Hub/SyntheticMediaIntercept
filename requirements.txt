@@ -1,4 +1,5 @@
-numpy
-scipy
+# Dependencies are declared in backend/pyproject.toml; this installs them with the web service.
+# For development and tests use: pip install -e 'backend[dev]'
+# The trained models also need: torch transformers opencv-python timm
 # System dependency (not pip): ffmpeg + ffprobe, for probing and decoding media.
-# Python 3.11+; no web framework required (backend/app.py uses only the stdlib).
+-e ./backend[web]
