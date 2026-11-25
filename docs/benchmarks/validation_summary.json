@@ -15,5 +15,12 @@
   },
   "targets": {"accuracy": ">= 0.85", "false_positive_rate": "< 0.10"},
   "conclusion": "Targets are met as point estimates on sources the model was trained on. They are not demonstrated on independent footage: held-out FF++ and RTFS-10k miss them and no fresh independent set has been tested. FPR confidence intervals on the small test sets reach or exceed 10%.",
-  "source": "docs/week5-status.md section 9"
+  "source": "docs/week5-status.md section 9",
+  "audio_model": "frozen wav2vec2 XLS-R 300M layer 6, mean+std pooled, logistic head (w2v2-asvspoof-head)",
+  "audio_test_sets_fixed_0_5": {
+    "ASVspoof 2019 LA eval, attacks unseen in training (n=71,237)": {"accuracy": 0.9974, "accuracy_ci95": [0.9970, 0.9977], "fpr": 0.0016, "fpr_ci95": [0.0009, 0.0028]},
+    "Out-of-domain check: LibriSpeech speech vs macOS text-to-speech (n=97)": {"accuracy": 0.9588, "accuracy_ci95": [0.8987, 0.9838], "fpr": 0.0548, "fpr_ci95": [0.0215, 0.1326]}
+  },
+  "audio_conclusion": "Targets are met on ASVspoof 2019 LA, including attack types not seen in training, and as point estimates in one small out-of-domain check whose false-positive interval still reaches 13%. Not tested on body-cam, phone or noisy audio, or on modern voice cloning.",
+  "audio_source": "models/audio_w2v2_head.cfg.json"
 }

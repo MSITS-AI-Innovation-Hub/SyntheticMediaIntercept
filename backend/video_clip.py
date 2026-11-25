@@ -26,6 +26,9 @@ CFG = ROOT / "models" / "clip_ml_head.cfg.json"
 MEAN = np.array([0.48145466, 0.4578275, 0.40821073], np.float32)
 STD = np.array([0.26862954, 0.26130258, 0.27577711], np.float32)
 N_FRAMES = 16
+BACKBONE = "openai/clip-vit-large-patch14"
+# Pinned so a report can name the exact weights; this is the revision used in training.
+BACKBONE_REVISION = "32bd64288804d66eefd0ccbe215aa642df71cc41"
 _cache: dict = {}
 
 
@@ -45,7 +48,7 @@ def _load():
     from transformers import CLIPModel
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     dt = torch.float16 if dev == "cuda" else torch.float32
-    model = CLIPModel.from_pretrained("openai/clip-vit-large-patch14", torch_dtype=dt).to(dev).eval()
+    model = CLIPModel.from_pretrained(BACKBONE, revision=BACKBONE_REVISION, torch_dtype=dt).to(dev).eval()
     cfg = json.loads(CFG.read_text())
     head = np.load(HEAD)
     _cache["m"] = (model, cfg, head["w"], float(head["b"]), dev, dt, FaceCropper(size=256, margin=1.3))
@@ -54,7 +57,8 @@ def _load():
 
 def info() -> dict:
     cfg = json.loads(CFG.read_text())
-    return {"name": "clip-ml-head", "backbone": "openai/clip-vit-large-patch14 (frozen)",
+    return {"name": "clip-ml-head", "backbone": f"{BACKBONE} (frozen)",
+            "backbone_revision": BACKBONE_REVISION,
             "layers": cfg["layer_ids"], "head_sha256": _sha(HEAD),
             "val_threshold": cfg["threshold_val_fpr10"], "fitted_on": cfg["fitted_on"],
             "calibration": "platt_scaled_val_only"}

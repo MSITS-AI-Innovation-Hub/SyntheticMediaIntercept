@@ -3,11 +3,16 @@
 SWGDE 18-V-001 practice followed here: the original is hashed, a working
 copy is made and hashed, hashes must match, and all analysis runs on the
 working copy. The report file is hashed after it is written.
+
+Reports of the same file share reports/<sha256[:12]>/ and one audit log.
+Re-analysis moves the earlier report to previous/<time>/ rather than
+overwriting it: a report may already have been disclosed.
 """
 from __future__ import annotations
 
 import os
 import shutil
+import time
 from pathlib import Path
 
 from . import audio as audio_mod
@@ -43,6 +48,37 @@ def _video_module(work: Path, audit) -> dict:
     return video_mod.analyze_video(work, audit)
 
 
+def _archive_previous(out_dir: Path) -> Path | None:
+    """Move an earlier report of this file to previous/<time it was written>/."""
+    old = [out_dir / n for n in ("report.json", "report.md", "report.html") if (out_dir / n).exists()]
+    if not old:
+        return None
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(old[0].stat().st_mtime))
+    dest, n = out_dir / "previous" / stamp, 1
+    while dest.exists():
+        n += 1
+        dest = out_dir / "previous" / f"{stamp}-{n}"
+    dest.mkdir(parents=True)
+    for p in old:
+        p.rename(dest / p.name)
+    return dest
+
+
+def _audio_module(work: Path, audit) -> dict:
+    """Selected model: wav2vec2 XLS-R with the ASVspoof head (DEEPTRACE_AUDIO=w2v2,
+    default) or baseline (heuristic). If the model cannot run (no torch, missing
+    weights) the pipeline records why and uses the heuristic, which scoring
+    then keeps out of the headline result. A file with no audible audio is
+    the model's own result (no score), not a reason to fall back."""
+    if os.environ.get("DEEPTRACE_AUDIO", "w2v2") == "w2v2":
+        try:
+            from . import audio_trained
+            return audio_trained.analyze_audio_trained(work, audit)
+        except Exception as exc:
+            audit.record("audio_fallback", model="w2v2", reason=f"{type(exc).__name__}: {exc}")
+    return audio_mod.analyze_audio(work, audit)
+
+
 def analyze(path: str | Path, officer_context: dict | None = None,
             reports_root: str | Path = "reports") -> dict:
     path = Path(path)
@@ -67,11 +103,14 @@ def analyze(path: str | Path, officer_context: dict | None = None,
     has_audio = record["media"].get("has_audio")
     video = _video_module(work, audit) if has_video else \
         {"module": "video", "segments": [], "note": "no video stream"}
-    audio = audio_mod.analyze_audio(work, audit) if has_audio else \
+    audio = _audio_module(work, audit) if has_audio else \
         {"module": "audio_baseline", "segments": [], "note": "no audio stream"}
     confidence = scoring_mod.score(video, audio)
     consistency = consistency_mod.check(record["officer_context"], record["media"])
     report = report_mod.build_report(record, video, audio, confidence, consistency)
+    archived = _archive_previous(out_dir)
+    if archived:
+        audit.record("previous_report_archived", moved_to=str(archived.relative_to(out_dir)))
     files = report_mod.write_report(report, out_dir)
     audit.record("report_generated", report_json_sha256=files["report_json_sha256"], **{
         k: v for k, v in files.items() if k != "report_json_sha256"})
