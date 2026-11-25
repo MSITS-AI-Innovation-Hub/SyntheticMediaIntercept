@@ -16,8 +16,9 @@ MODEL_VERSIONS = {
     "video_baseline": "video-baseline-0.1",
     "video_trained": "see modules in report (weights hash recorded in audit log)",
     "audio_baseline": "audio-baseline-0.1",
-    "scoring": "scoring-0.1",
-    "report": "report-2.0",
+    "audio_trained": "see modules in report (head hash and backbone revision recorded in audit log)",
+    "scoring": "scoring-0.2",
+    "report": "report-3.0",
 }
 
 

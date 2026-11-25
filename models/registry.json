@@ -1,6 +1,6 @@
 {
   "audio_baseline": {
-    "replaces_with": "trained ASVspoof-style audio model (Week 5 refinement)",
+    "replaces_with": "audio_w2v2_head (in use since 2026-11-25; the heuristic remains the fallback)",
     "status": "poc_baseline_heuristic",
     "version": "audio-baseline-0.1"
   },
@@ -26,11 +26,13 @@
     "status": "third_party_pretrained"
   },
   "scoring": {
-    "calibration_status": "uncalibrated_poc_score",
-    "version": "scoring-0.1"
+    "calibration_status": "per module: platt_scaled_val_only (video), logistic_head_asvspoof_train (audio), uncalibrated_poc_score (heuristics)",
+    "previous": "scoring-0.1: mean of all module scores, one threshold for the average",
+    "rule": "trained modules set the headline (highest score, each banded against its own validation threshold); heuristic scores are reported but excluded when any trained module scored; heuristics-only files keep the mean",
+    "version": "scoring-0.2"
   },
   "video_baseline": {
-    "replaces_with": "trained video detection model (Week 5 refinement)",
+    "replaces_with": "video_clip_ml_head (default; the heuristic remains the fallback)",
     "status": "poc_baseline_heuristic",
     "version": "video-baseline-0.1"
   },
