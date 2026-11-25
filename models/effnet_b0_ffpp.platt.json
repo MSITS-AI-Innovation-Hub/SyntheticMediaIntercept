@@ -1,0 +1,51 @@
+{
+  "coef": 0.2787090539932251,
+  "intercept": 0.42574599385261536,
+  "fitted_on": "val split videos only",
+  "n_val_videos": 200,
+  "best_val_video_auc": 0.8426999999999999,
+  "epochs": 5,
+  "batch_size": 32,
+  "lr": 0.0001,
+  "amp": true,
+  "peak_vram_gb": 1.544158208,
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 1.3146670519434585,
+      "val_video_auc": 0.7757,
+      "val_frame_auc": 0.7302668450881613,
+      "secs": 292.0401394367218
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3769015166760735,
+      "val_video_auc": 0.8177999999999999,
+      "val_frame_auc": 0.7635185768261965,
+      "secs": 10.634417057037354
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1750440652103072,
+      "val_video_auc": 0.8374,
+      "val_frame_auc": 0.782802267002519,
+      "secs": 10.13553261756897
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.10853084323612783,
+      "val_video_auc": 0.8409,
+      "val_frame_auc": 0.7879691435768261,
+      "secs": 10.128744840621948
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.08363511038473603,
+      "val_video_auc": 0.8426999999999999,
+      "val_frame_auc": 0.7878613035264485,
+      "secs": 10.347992658615112
+    }
+  ],
+  "torch": "2.6.0+cu124",
+  "timm": "1.0.31"
+}

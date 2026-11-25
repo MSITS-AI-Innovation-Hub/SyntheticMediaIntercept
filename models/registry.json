@@ -1,1 +1,105 @@
-{"audio_baseline":{"replaces_with":"trained ASVspoof-style audio model (Week 5 refinement)","status":"poc_baseline_heuristic","version":"audio-baseline-0.1"},"audio_w2v2_head":{"backbone":"facebook/wav2vec2-xls-r-300m@1a640f32ac3e39899438a2931f9924c02f080a54","config":"models/audio_w2v2_head.cfg.json","head":"models/audio_w2v2_head.npz","head_sha256":"e2a1f7818ecd50522a0bc650c7443b733da5ff60c8243ae947d0bfe242ec9629","status":"trained_asvspoof2019_la","version":"w2v2-asvspoof-head-1"},"scoring":{"calibration_status":"uncalibrated_poc_score","version":"scoring-0.1"},"video_baseline":{"replaces_with":"trained video detection model (Week 5 refinement)","status":"poc_baseline_heuristic","version":"video-baseline-0.1"}}
+{
+  "audio_baseline": {
+    "replaces_with": "trained ASVspoof-style audio model (Week 5 refinement)",
+    "status": "poc_baseline_heuristic",
+    "version": "audio-baseline-0.1"
+  },
+  "audio_w2v2_head": {
+    "backbone": "facebook/wav2vec2-xls-r-300m@1a640f32ac3e39899438a2931f9924c02f080a54",
+    "config": "models/audio_w2v2_head.cfg.json",
+    "head": "models/audio_w2v2_head.npz",
+    "head_sha256": "e2a1f7818ecd50522a0bc650c7443b733da5ff60c8243ae947d0bfe242ec9629",
+    "status": "trained_asvspoof2019_la",
+    "version": "w2v2-asvspoof-head-1"
+  },
+  "face_detector_yunet": {
+    "files": [
+      {
+        "in_git": true,
+        "path": "models/face_detection_yunet_2023mar.onnx",
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "size_bytes": 232589
+      }
+    ],
+    "license": "MIT (OpenCV Zoo)",
+    "source": "OpenCV Zoo, face_detection_yunet_2023mar.onnx",
+    "status": "third_party_pretrained"
+  },
+  "scoring": {
+    "calibration_status": "uncalibrated_poc_score",
+    "version": "scoring-0.1"
+  },
+  "video_baseline": {
+    "replaces_with": "trained video detection model (Week 5 refinement)",
+    "status": "poc_baseline_heuristic",
+    "version": "video-baseline-0.1"
+  },
+  "video_clip_ml_head": {
+    "backbone": "openai/clip-vit-large-patch14@32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "evaluation_record": "docs/benchmarks/clip_ml_loso.json",
+    "files": [
+      {
+        "in_git": true,
+        "path": "models/clip_ml_head.npz",
+        "sha256": "aefc04461e74b2816b5b32768cb673c211727855dc579ab1f5a297d5d0461f80",
+        "size_bytes": 12782
+      },
+      {
+        "in_git": true,
+        "path": "models/clip_ml_head.cfg.json",
+        "sha256": "7e68e80c215a2a805618f28ce3f388986b21fe8fd44c59f49c41557a9d0c493b",
+        "size_bytes": 900
+      }
+    ],
+    "status": "trained_ffpp_dfd_rtfs10k",
+    "training_lists": "docs/benchmarks/split_ids/ (ffpp, dfd, rtfs10k train and val)"
+  },
+  "video_cnn_efficientnet_b0_ffpp": {
+    "arch": "efficientnet_b0",
+    "files": [
+      {
+        "in_git": false,
+        "path": "models/effnet_b0_ffpp.pt",
+        "s3": {
+          "matches_local": true,
+          "sha256_of_s3_copy": "dabd2ebe732b8fe520c04f37dce29e74580424215b6633f5bfa49bc24eff77f8",
+          "uri": "s3://deeptrace-123456789012-artifacts/week5-2026-11-21/models/effnet_b0_ffpp.pt"
+        },
+        "sha256": "dabd2ebe732b8fe520c04f37dce29e74580424215b6633f5bfa49bc24eff77f8",
+        "size_bytes": 16332054
+      },
+      {
+        "in_git": true,
+        "path": "models/effnet_b0_ffpp.platt.json",
+        "sha256": "8af1117e062e4286722cef6aa65564b672717bee8b43d7dc85271233456b3237",
+        "size_bytes": 1296
+      }
+    ],
+    "status": "trained_ffpp",
+    "training_lists": "docs/benchmarks/split_ids/ffpp_effnet_b0_train.txt and ffpp_effnet_b0_val.txt"
+  },
+  "video_cnn_efficientnet_b3_b3v2": {
+    "arch": "efficientnet_b3",
+    "files": [
+      {
+        "in_git": false,
+        "path": "models/mixed_b3v2.pt",
+        "s3": {
+          "matches_local": true,
+          "sha256_of_s3_copy": "2c93d8d1c8d93f15773e931b7290ef43300ed73a0f54ef732bff0bb142e2c8a3",
+          "uri": "s3://deeptrace-123456789012-artifacts/train/out2/mixed_b3v2.pt"
+        },
+        "sha256": "2c93d8d1c8d93f15773e931b7290ef43300ed73a0f54ef732bff0bb142e2c8a3",
+        "size_bytes": 43341628
+      },
+      {
+        "in_git": true,
+        "path": "models/mixed_b3v2.cfg.json",
+        "sha256": "97792213a6e6c3892fc085e8459919c48a97c685afbef0bd46e17b9d25864653",
+        "size_bytes": 4398
+      }
+    ],
+    "status": "trained_ffpp_dfd_rtfs10k",
+    "training_lists": "docs/benchmarks/split_ids/ (ffpp, dfd, rtfs10k train and val)"
+  }
+}
