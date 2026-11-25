@@ -49,6 +49,12 @@ def _validation_summary() -> dict:
 def _examination(record: dict, ctx: dict, confidence: dict, models: list) -> tuple[dict, list]:
     def f(key):
         return ctx.get(key) or NP
+    kind = confidence.get("module_kind", {})
+    video_step = {"trained": "Video: face crops scored by a trained image model",
+                  "heuristic": "Video: heuristic frame analysis (the trained model could not score this file)"
+                  }.get(kind.get("video"), "Video: not scored")
+    audio_step = {"trained": "Audio: 4 s windows scored by a trained speech model (wav2vec2 XLS-R, ASVspoof head)",
+                  "heuristic": "Audio: heuristic mel-spectrogram analysis"}.get(kind.get("audio"), "Audio: not scored")
     exam = {
         "5.1_general": {
             "title": "DeepTrace Synthetic Media Analysis Report (not a validated forensic examination)",
@@ -82,11 +88,10 @@ def _examination(record: dict, ctx: dict, confidence: dict, models: list) -> tup
                 "SHA-256 hash of the submitted file",
                 "Working copy created and hash verified identical to the original",
                 "Container and stream metadata read with ffprobe",
-                "Video: face crops scored by a trained image model" if record["media"].get("has_video") else
-                "Video: no video stream",
-                "Audio: heuristic mel-spectrogram analysis" if record["media"].get("has_audio") else
-                "Audio: no audio stream",
-                "Scores combined; decision band assigned; report hashed after writing"],
+                video_step if record["media"].get("has_video") else "Video: no video stream",
+                audio_step if record["media"].get("has_audio") else "Audio: no audio stream",
+                "Headline set by the trained modules (heuristics only when no trained module scored); "
+                "decision band assigned per module; report hashed after writing"],
             "data_recovered_or_extracted": "None. No data was recovered or extracted from the file.",
             "tools_and_versions": _tools(),
             "models": models,
@@ -136,6 +141,7 @@ def build_report(record: dict, video: dict, audio: dict,
                  "size_bytes": record["size_bytes"], "media": record["media"]},
         "model_versions": record["model_versions"],
         "modules_used": [video.get("module"), audio.get("module")],
+        "coverage": {k: r["coverage"] for k, r in (("video", video), ("audio", audio)) if r.get("coverage")},
         "confidence": confidence,
         "findings": findings,
         "findings_count": len(findings),
@@ -151,7 +157,11 @@ def build_report(record: dict, video: dict, audio: dict,
             "has been below the 85% / 10% FPR targets (see validation_summary).",
             "Platt scaling, where present, was fitted on validation data only.",
             "The face model only scores videos in which a face is detected.",
-            "Audio analysis, unless noted in modules_used, is a heuristic baseline.",
+            "The audio model was tested on ASVspoof 2019 LA and in one small out-of-domain check "
+            "(LibriSpeech speech vs macOS text-to-speech). Its error rates on body-cam, phone or noisy "
+            "audio, and on modern voice cloning, are unknown.",
+            "Heuristic module scores are reported for completeness but do not set the result when a "
+            "trained model scored the file.",
             "No DPS sample media was used to build or test this tool.",
             "Consistency checking is a prototype; it never invents a contradiction.",
             "Peer review by a comparably trained analyst (SWGDE 18-V-001 section 4.4.3.1) has not been done.",

@@ -59,11 +59,37 @@ def test_free_text_fields_are_escaped():
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page
 
 
-def test_mixed_trained_and_heuristic_score_is_called_out():
+def test_heuristic_audio_is_shown_but_kept_out_of_the_result():
     page = report_html.render_page(build(clip_video(0.1), heuristic("audio_baseline", 0.55),
                                          has_audio=True))
-    assert "averages a trained model with a heuristic audio score" in page
+    assert "The audio was only checked by a heuristic" in page
+    assert "did not affect the result" in page
+    assert ">Not flagged<" in page
     assert "Heuristic baseline, uncalibrated and not validated" in page
+    assert "Result based on: video (trained face model)." in page
+
+
+def test_reports_from_before_the_scoring_change_keep_their_warning():
+    r = build(clip_video(0.1), heuristic("audio_baseline", 0.55), has_audio=True)
+    for key in ("excluded_from_headline", "headline_modules", "module_kind"):
+        del r["confidence"][key]
+    assert "averages a trained model with a heuristic audio score" in report_html.render_page(r)
+
+
+def test_trained_audio_basis_and_coverage_are_shown():
+    a = {"module": "audio_w2v2", "audio_score": 0.97,
+         "segments": [{"segment_seconds": [0, 4], "anomaly_score": 0.97,
+                       "anomaly_types": ["model_flags_voice_as_synthetic"]}],
+         "model": {"name": "w2v2-asvspoof-head", "val_threshold": None,
+                   "calibration": "logistic_head_asvspoof_train"},
+         "coverage": {"duration_seconds": 312.0, "windows_scored": 16, "windows_skipped_silent": 2,
+                      "seconds_scored": 64}}
+    page = report_html.render_page(build(clip_video(0.1), a, has_audio=True))
+    assert ">Flagged<" in page
+    assert "Result based on: audio (trained voice model), video (trained face model)." in page
+    assert "16 windows of 4 s scored (64 s of 312.0 s, spread across the file); 2 silent windows skipped" in page
+    assert "logistic head fitted on ASVspoof 2019 training data" in page
+    assert "did not affect the result" not in page
 
 
 def test_video_fallback_to_heuristic_is_called_out():
@@ -100,6 +126,14 @@ def test_validation_table_marks_targets(monkeypatch):
     assert "65.3% <span class='miss'>misses</span>" in page
     assert page.count("<th>AUC</th>") == 1  # only set B reports AUC
     assert "Not shown on independent footage." in page
+    assert "Audio model test sets" not in page
+
+
+def test_bundled_summary_includes_the_audio_model():
+    page = report_html.render_page(build(clip_video(0.2), NONE))
+    assert "Audio model test sets" in page
+    assert "ASVspoof 2019 LA eval, attacks unseen in training (n=71,237)" in page
+    assert "99.7% (99.7% to 99.8%) <span class='pass'>meets</span>" in page
 
 
 def test_write_report_saves_html(tmp_path):
