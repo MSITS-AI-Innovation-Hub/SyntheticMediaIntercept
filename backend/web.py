@@ -15,6 +15,7 @@ malware scanning. See docs/aws-deployment-design.md for what a DPS deployment wo
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import hmac
 import html
@@ -47,6 +48,7 @@ CONTEXT_FIELDS = ("case_id", "requestor_name", "requestor_organization", "reques
 ID_RE = re.compile(r"^[0-9a-f]{12}$")
 _lock = threading.Lock()
 _fails: dict[str, list[float]] = {}
+_fails_lock = threading.Lock()  # /login is a sync route, so it runs on several threads
 app = FastAPI(title="DeepTrace", docs_url=None, redoc_url=None, openapi_url=None)
 ORIGIN_SECRET = os.environ.get("DEEPTRACE_ORIGIN_SECRET", "")
 
@@ -171,19 +173,45 @@ def index(request: Request):
                  "<button>Analyse</button></form><form method='post' action='/logout'><button>Sign out</button></form>")
 
 
+def _client_ip(request: Request) -> str:
+    """The viewer's address, for rate limiting and the audit log.
+
+    Behind CloudFront every request arrives from an edge address, which
+    would put many viewers in one rate-limit bucket. CloudFront appends
+    the viewer address as the last X-Forwarded-For entry (earlier entries
+    are whatever the client sent). That is trusted only when the origin
+    secret proves the request came through CloudFront; the middleware has
+    already rejected any request without it.
+    """
+    if ORIGIN_SECRET:
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+        if forwarded:
+            return forwarded
+    return request.client.host if request.client else "?"
+
+
+@functools.lru_cache(maxsize=1)
+def _dummy_hash() -> str:
+    # Unknown users are checked against this, at the default cost, so the
+    # response time does not reveal which usernames exist.
+    return hash_password(os.urandom(16).hex())
+
+
 @app.post("/login")
 def login(request: Request, username: str = Form(...), password: str = Form(...)):
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     now = time.time()
-    recent = [t for t in _fails.get(ip, []) if now - t < 900]
+    with _fails_lock:
+        recent = [t for t in _fails.get(ip, []) if now - t < 900]
     if len(recent) >= 5:
         _audit("login_blocked_rate_limit", ip=ip)
         raise HTTPException(429, "too many attempts; wait 15 minutes")
     users = json.loads(os.environ.get("DEEPTRACE_USERS", "{}"))
     stored = users.get(username)
-    ok = _check_pw(password, stored) if stored else _check_pw(password, "pbkdf2$1$00$00")
+    ok = _check_pw(password, stored or _dummy_hash())
     if not (stored and ok):
-        _fails[ip] = recent + [now]
+        with _fails_lock:
+            _fails[ip] = [t for t in _fails.get(ip, []) if now - t < 900] + [now]
         _audit("login_failed", ip=ip, username=username[:40])
         return _login_form("Sign-in failed.")
     _audit("login_ok", ip=ip, username=username)
