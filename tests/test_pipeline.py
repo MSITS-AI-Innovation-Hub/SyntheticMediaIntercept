@@ -25,12 +25,16 @@ def main():
                         "-shortest", str(mp4)], check=True)
         for media in (wav, mp4):
             result = analyze(media, {"claimed_source": "smoke test"}, tmp / "reports")
-            assert result["confidence"]["overall_score"] is not None
-            assert result["confidence"]["calibration_status"] == "uncalibrated_poc_score"
+            conf = result["confidence"]
+            assert conf["overall_score"] is not None
+            # Trained models run where torch and weights are installed; otherwise
+            # the heuristics run and the score must say it is uncalibrated.
+            trained = "trained" in conf["module_kind"].values()
+            assert (conf["calibration_status"] == "uncalibrated_poc_score") != trained
             assert Path(result["files"]["report_json"]).exists()
             assert Path(result["files"]["audit_log"]).exists()
-            print(f"{media.name}: score={result['confidence']['overall_score']} "
-                  f"findings={result['findings_count']}")
+            print(f"{media.name}: score={conf['overall_score']} band={conf['decision_band']} "
+                  f"modules={result['modules_used']} findings={result['findings_count']}")
     print("smoke test passed")
 
 

@@ -14,6 +14,7 @@ from pathlib import Path
 
 MODEL_VERSIONS = {
     "video_baseline": "video-baseline-0.1",
+    "video_trained": "see modules in report (weights hash recorded in audit log)",
     "audio_baseline": "audio-baseline-0.1",
     "scoring": "scoring-0.1",
     "report": "report-2.0",
@@ -50,6 +51,8 @@ def probe(path: Path) -> dict:
                              if s.get("codec_type") == "video"), None),
         "audio_codec": next((s.get("codec_name") for s in streams
                              if s.get("codec_type") == "audio"), None),
+    
+        "tags": {k.lower(): str(v) for k, v in {**data.get("format", {}).get("tags", {}), **next((s.get("tags", {}) for s in streams if s.get("codec_type") == "video"), {})}.items()},
     }
 
 
