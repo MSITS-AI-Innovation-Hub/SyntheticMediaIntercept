@@ -153,8 +153,8 @@ def build_report(record: dict, video: dict, audio: dict,
         "incomplete_required_fields": missing,
         "validation_summary": _validation_summary(),
         "limitations": [
-            "Scores are not validated on independent footage. Measured accuracy on unseen sources "
-            "has been below the 85% / 10% FPR targets (see validation_summary).",
+            "The video model misses the 85% / 10% FPR targets on footage unlike its training data: on "
+            "the independent Celeb-DF v2 test it flagged 70% of real videos (see validation_summary).",
             "Platt scaling, where present, was fitted on validation data only.",
             "The face model only scores videos in which a face is detected.",
             "The audio model was tested on ASVspoof 2019 LA and in one small out-of-domain check "
