@@ -1,0 +1,169 @@
+{
+  "generated_by": "scripts/export_split_ids.py",
+  "generated_utc": "2026-11-25T22:36:44+00:00",
+  "git_commit": "e9859d51b7ef121314286a859f7dc34791397cf1",
+  "source_files_sha256": {
+    "data/processed/mixed_faces/crops.csv": "2d8eef633870c99cd4ce9ba2e64e95cd47dcc9fc114a3c5208af2ba661d5dc9c",
+    "data/processed/ffpp_faces/crops.csv": "b26368d55e2f889bda0d00a508f16f4cdc774d190aab03646dd0ea0ee6e0bcbe",
+    "data/raw/ffpp_train/labels.csv": "1f72d1afeea2e7768a88cc704ca06967151511c5562852a39c9fb85529f39576",
+    "docs/benchmarks/ffpp_c23_subset_manifest.csv": "a0f400a12abde53e8c203ac7836fdbe1668ee06496dd9d77264a4333c4eaf628",
+    "data/raw/dfd_split/test_manifest.csv": "38b3a2a08c89ac31bad4392c3e3fedcae4fd895075ef4cd4d4bf1067430e7976",
+    "data/raw/rtfs/test_manifest.csv": "5cecc809fda20e4bdb886a50ad409c02769e3cb04686ea31c6d141066f7bfc14",
+    "data/raw/sdfvd/test_manifest.csv": "4ea0593c59d7f25471485adb44c83f28b4b3ec97c9eca5d5f2380b4f078a586e",
+    "data/raw/celebdf_v2/test_manifest.csv": "887857840817b0e160f24b12b2ad3616cfbc404d46a66a91afff43f31565ea0b"
+  },
+  "lists": {
+    "dfd_train.txt": {
+      "videos": 400,
+      "sha256": "4c88f76587e541680aa3d3f01fd3d5db7b64f14b816242a676beab296934fe05"
+    },
+    "dfd_val.txt": {
+      "videos": 100,
+      "sha256": "fa0b64bb93767ffe03a01afb865bdabba7a69b13517d07d867c45dda00ba7836"
+    },
+    "ffpp_train.txt": {
+      "videos": 1200,
+      "sha256": "a79fcefb9ca603d016edb87265b9718a3ec95422e8295a13b4185f35c23f83a5"
+    },
+    "ffpp_val.txt": {
+      "videos": 200,
+      "sha256": "7fb805986c72034fc56bb605b0e4490e7cd3482641ed82f58e877f8af1ef37e4"
+    },
+    "rtfs10k_train.txt": {
+      "videos": 2200,
+      "sha256": "2123e835b33568ed374ddb2d499b02c794ebec131d1c1b6bcec2597092044cc6"
+    },
+    "rtfs10k_val.txt": {
+      "videos": 200,
+      "sha256": "0b7df2d9657e253f283d71a27bfa836bddf62d4c259f411babb8e820b0de143d"
+    },
+    "ffpp_effnet_b0_train.txt": {
+      "videos": 600,
+      "sha256": "95292a48dab32ef6b9ae4ba2f28f79588a9331b6c9764d66d92444c86b22d4b8"
+    },
+    "ffpp_effnet_b0_val.txt": {
+      "videos": 200,
+      "sha256": "7fb805986c72034fc56bb605b0e4490e7cd3482641ed82f58e877f8af1ef37e4"
+    },
+    "ffpp_test.txt": {
+      "videos": 104,
+      "sha256": "d33ac3aa3185dd5434f3a5b68f5cd11f3207f44bf040ac5808bf58311b8f3e9b"
+    },
+    "dfd_test.txt": {
+      "videos": 104,
+      "sha256": "fee75bd6c9a4a49aa45d7a8f0d17202276b4f7e340a727fbe8fd1de0e927b0b9"
+    },
+    "rtfs10k_test.txt": {
+      "videos": 200,
+      "sha256": "2bd5d29225d52c172a721245453658243a792368577fc10d2998b5cf1d8d6d67"
+    },
+    "sdfvd_dev.txt": {
+      "videos": 106,
+      "sha256": "92f2f4659982ff7b1e3cdd1ce646f3e604aa782429887df121d3c142637c5718"
+    },
+    "celebdf_test.txt": {
+      "videos": 518,
+      "sha256": "dc44674279837abae67367c8ca38468dd2bfcb7bbfbf14e8485d01959b94e751"
+    }
+  },
+  "ffpp_train_val_videos_without_identity_record": [],
+  "checks": [
+    {
+      "test_set": "FF++",
+      "test_videos": 104,
+      "same_path_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "same_file_name_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "identity_unit": "source/target ID",
+      "test_identities": 52,
+      "train_val_identities": 700,
+      "identities_in_both": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    {
+      "test_set": "DFD",
+      "test_videos": 104,
+      "same_path_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "same_file_name_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "identity_unit": "actor",
+      "test_identities": 6,
+      "train_val_identities": 22,
+      "identities_in_both": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    {
+      "test_set": "RTFS-10k",
+      "test_videos": 200,
+      "same_path_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "same_file_name_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "identity_unit": "YouTube ID",
+      "test_identities": 90,
+      "train_val_identities": 1093,
+      "identities_in_both": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    {
+      "test_set": "SDFVD",
+      "test_videos": 106,
+      "same_path_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "same_file_name_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      }
+    },
+    {
+      "test_set": "CelebDF-v2",
+      "test_videos": 518,
+      "same_path_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      },
+      "same_file_name_in_any_train_or_val": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  ],
+  "clip_head_uses_same_lists": {
+    "checked": true,
+    "features_file_sha256": "ce3220b1d5a14e910c62533a9fdbe0f58a1afce835fc9e41ca3f7374c1995989",
+    "train_val_videos_in_features": 4300,
+    "train_val_videos_in_lists": 4300,
+    "identical": true,
+    "extra_in_features": [],
+    "missing_from_features": [],
+    "other_splits_in_features": [
+      [
+        "SDFVD",
+        "dev"
+      ]
+    ]
+  },
+  "verdict": "no overlap found"
+}

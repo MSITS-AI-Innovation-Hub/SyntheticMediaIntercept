@@ -1,0 +1,74 @@
++ cd /home/ubuntu
++ B=deeptrace-123456789012-artifacts
++ trap up EXIT
++ aws s3 cp s3://deeptrace-123456789012-artifacts/train/crops2.tar crops.tar --only-show-errors
++ aws s3 cp s3://deeptrace-123456789012-artifacts/train/code.tar code.tar --only-show-errors
++ mkdir -p repo/models repo/data/processed
++ tar xf crops.tar -C repo/data/processed
++ tar xf code.tar -C repo
++ '[' -f /opt/pytorch/bin/activate ']'
++ source /opt/pytorch/bin/activate
+++ deactivate nondestructive
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+++ '[' -n '' ']'
+++ unset VIRTUAL_ENV
+++ unset VIRTUAL_ENV_PROMPT
+++ '[' '!' nondestructive = nondestructive ']'
+++ '[' linux-gnu = cygwin ']'
+++ '[' linux-gnu = msys ']'
+++ export VIRTUAL_ENV=/opt/pytorch
+++ VIRTUAL_ENV=/opt/pytorch
+++ _OLD_VIRTUAL_PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+++ PATH=/opt/pytorch/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+++ export PATH
+++ '[' -n '' ']'
+++ '[' -z '' ']'
+++ _OLD_VIRTUAL_PS1=
+++ PS1='(pytorch) '
+++ export PS1
+++ VIRTUAL_ENV_PROMPT='(pytorch) '
+++ export VIRTUAL_ENV_PROMPT
+++ hash -r
+++ export DLAMI_SAVED_LD_LIBRARY_PATH=
+++ DLAMI_SAVED_LD_LIBRARY_PATH=
+++ export LD_LIBRARY_PATH=:/opt/pytorch/lib/
+++ LD_LIBRARY_PATH=:/opt/pytorch/lib/
+++ bash /opt/pytorch/bin/instance_type_validation
++ python -c 'import torch;print(torch.__version__, torch.cuda.is_available())'
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+2.6.0+cu126 True
++ pip install -q timm scikit-learn opencv-python-headless
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+numba 0.63.1 requires numpy<2.4,>=1.22, but you have numpy 2.5.5 which is incompatible.
+captum 0.8.0 requires numpy<2.0, but you have numpy 2.5.5 which is incompatible.
+
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: pip install --upgrade pip
++ cd repo
++ python scripts/train_mixed.py --data data/processed/mixed_faces --arch efficientnet_b3 --epochs 12 --batch-size 32 --lr 1e-4 --workers 6 --out models/mixed_b3v2.pt
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+train cells (dataset,label):crops {('DFD', '0'): 1546, ('DFD', '1'): 1600, ('FF++', '0'): 4793, ('FF++', '1'): 4794, ('RTFS-10k', '0'): 8749, ('RTFS-10k', '1'): 8746} | val crops 3969
+/opt/pytorch/lib/python3.12/site-packages/torch/utils/data/dataloader.py:624: UserWarning: This DataLoader will create 6 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(
+/opt/pytorch/lib/python3.12/site-packages/torch/optim/lr_scheduler.py:227: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  warnings.warn(
+{'epoch': 1, 'train_loss': 0.6478248364287772, 'val_video_auc': 0.939984, 'per_source_val_auc': {np.str_('DFD'): 0.9504, np.str_('FF++'): 0.8781, np.str_('RTFS-10k'): 0.9817}, 'secs': 128.80515789985657, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 2, 'train_loss': 0.24343573714439967, 'val_video_auc': 0.968048, 'per_source_val_auc': {np.str_('DFD'): 0.9852, np.str_('FF++'): 0.9223, np.str_('RTFS-10k'): 0.9924}, 'secs': 84.45885753631592, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 3, 'train_loss': 0.16473247208745292, 'val_video_auc': 0.9766079999999999, 'per_source_val_auc': {np.str_('DFD'): 0.9792, np.str_('FF++'): 0.9476, np.str_('RTFS-10k'): 0.9961}, 'secs': 84.47962784767151, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 4, 'train_loss': 0.12422500491320725, 'val_video_auc': 0.972192, 'per_source_val_auc': {np.str_('DFD'): 0.978, np.str_('FF++'): 0.9402, np.str_('RTFS-10k'): 0.9961}, 'secs': 84.59357976913452, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 5, 'train_loss': 0.10353850091193686, 'val_video_auc': 0.97288, 'per_source_val_auc': {np.str_('DFD'): 0.9812, np.str_('FF++'): 0.9386, np.str_('RTFS-10k'): 0.996}, 'secs': 84.50856971740723, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 6, 'train_loss': 0.08052755178198089, 'val_video_auc': 0.97408, 'per_source_val_auc': {np.str_('DFD'): 0.9756, np.str_('FF++'): 0.9462, np.str_('RTFS-10k'): 0.9967}, 'secs': 84.58435440063477, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 7, 'train_loss': 0.06657833727355787, 'val_video_auc': 0.977456, 'per_source_val_auc': {np.str_('DFD'): 0.97, np.str_('FF++'): 0.9523, np.str_('RTFS-10k'): 0.9961}, 'secs': 84.52165746688843, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 8, 'train_loss': 0.05364507090736005, 'val_video_auc': 0.978032, 'per_source_val_auc': {np.str_('DFD'): 0.9704, np.str_('FF++'): 0.9543, np.str_('RTFS-10k'): 0.9984}, 'secs': 84.34549903869629, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 9, 'train_loss': 0.04206608811517941, 'val_video_auc': 0.9766560000000001, 'per_source_val_auc': {np.str_('DFD'): 0.9688, np.str_('FF++'): 0.9485, np.str_('RTFS-10k'): 0.9978}, 'secs': 84.64400601387024, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 10, 'train_loss': 0.03935077359133908, 'val_video_auc': 0.977744, 'per_source_val_auc': {np.str_('DFD'): 0.9756, np.str_('FF++'): 0.9494, np.str_('RTFS-10k'): 0.9984}, 'secs': 84.38649868965149, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 11, 'train_loss': 0.03493065687073252, 'val_video_auc': 0.9777440000000001, 'per_source_val_auc': {np.str_('DFD'): 0.974, np.str_('FF++'): 0.9501, np.str_('RTFS-10k'): 0.9982}, 'secs': 84.49554252624512, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+{'epoch': 12, 'train_loss': 0.03069672578869199, 'val_video_auc': 0.976672, 'per_source_val_auc': {np.str_('DFD'): 0.976, np.str_('FF++'): 0.9482, np.str_('RTFS-10k'): 0.998}, 'secs': 84.45359349250793, 'skipped_nonfinite': 0} peak_vram_gb=2.99
+saved models/mixed_b3v2.pt | val thr 0.3632 | val@thr {"pooled": {"fpr": 0.1, "tpr": 0.944, "accuracy": 0.922, "n": 500}, "DFD": {"fpr": 0.06, "tpr": 0.94, "accuracy": 0.94, "n": 100}, "FF++": {"fpr": 0.11, "tpr": 0.9, "accuracy": 0.895, "n": 200}, "RTFS-10k": {"fpr": 0.11, "tpr": 0.99, "accuracy": 0.94, "n": 200}}
++ shutdown -h now
++ up
++ aws s3 cp /var/log/train.log s3://deeptrace-123456789012-artifacts/train/out2/train_b3v2.log

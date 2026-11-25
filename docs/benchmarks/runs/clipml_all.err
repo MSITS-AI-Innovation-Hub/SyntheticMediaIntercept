@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "C:\Users\USER\Documents\syntheticmediaintercept\deeptrace\scripts\run_clip_benchmark.py", line 63, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\USER\Documents\syntheticmediaintercept\deeptrace\scripts\run_clip_benchmark.py", line 48, in main
+    rec = run_benchmark(det, a.manifest, threshold=0.5, dataset_name=a.dataset_name)
+  File "C:\Users\USER\Documents\syntheticmediaintercept\deeptrace\backend\deeptrace\benchmark\runner.py", line 107, 
+in run_benchmark
+    fingerprint, file_hashes = dataset_fingerprint(rows, root)
+                               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\USER\Documents\syntheticmediaintercept\deeptrace\backend\deeptrace\benchmark\runner.py", line 52, in 
+dataset_fingerprint
+    file_hashes = [sha256_file(root / r["path"]) for r in rows]
+                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\Documents\syntheticmediaintercept\deeptrace\backend\deeptrace\hashing.py", line 11, in 
+sha256_file
+    with open(path, "rb") as f:
+         ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 
+'docs\\benchmarks\\original_sequences\\youtube\\c23\\videos\\033.mp4'

@@ -1,0 +1,13 @@
+train/val crops 34197 | SDFVD crops 836
+  batch 0/274  2s
+  batch 25/274  37s
+  batch 50/274  72s
+  batch 75/274  107s
+  batch 100/274  142s
+  batch 125/274  178s
+  batch 150/274  214s
+  batch 175/274  250s
+  batch 200/274  286s
+  batch 225/274  322s
+  batch 250/274  358s
+saved (35033, 768)

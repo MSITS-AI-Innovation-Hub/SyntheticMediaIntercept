@@ -1,0 +1,1404 @@
+{
+  "schema_version": "benchmark-run/3",
+  "run_id": "baaa422b-0f1b-442e-8dcd-c86b334c6bb5",
+  "started_utc": "2026-11-24T19:01:06.410761+00:00",
+  "finished_utc": "2026-11-24T19:03:13.702927+00:00",
+  "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+  },
+  "dataset": {
+    "name": "dfd_actor_split_test",
+    "manifest": "data\\raw\\dfd_split\\test_manifest.csv",
+    "manifest_sha256": "38b3a2a08c89ac31bad4392c3e3fedcae4fd895075ef4cd4d4bf1067430e7976",
+    "fingerprint_sha256": "3c8fd5c7781cac502e6abec8b87ddb1b54b4db77e706251af6d806ea7b9521a5",
+    "n_items": 104,
+    "n_scored": 104,
+    "n_failed": 0
+  },
+  "config": {
+    "threshold": 0.5,
+    "seed": 0,
+    "n_boot": 2000
+  },
+  "environment": {
+    "deeptrace_version": "0.1.0",
+    "git_commit": "95c661fb1c0a9e6a466482df32d26ef5213634a5-dirty",
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.4"
+  },
+  "metrics": {
+    "n": 104,
+    "n_synthetic": 52,
+    "n_authentic": 52,
+    "threshold": 0.5,
+    "confusion": {
+      "tp": 49,
+      "fp": 1,
+      "tn": 51,
+      "fn": 3
+    },
+    "accuracy": {
+      "estimate": 0.9615384615384616,
+      "lower": 0.9052524862309445,
+      "upper": 0.9849431866560231,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "tpr": {
+      "estimate": 0.9423076923076923,
+      "lower": 0.8435748863103925,
+      "upper": 0.9801858278877293,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fpr": {
+      "estimate": 0.019230769230769232,
+      "lower": 0.0034028080709451597,
+      "upper": 0.10120511127892244,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fnr": {
+      "estimate": 0.057692307692307696,
+      "lower": 0.0198141721122706,
+      "upper": 0.15642511368960757,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "roc_auc": {
+      "estimate": 0.9881656804733728,
+      "lower": 0.971144600591716,
+      "upper": 0.9985207100591716,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "eer": 0.057692307692307696,
+    "calibration": {
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 40,
+          "mean_predicted": 0.016481669771746966,
+          "fraction_synthetic": 0.0,
+          "fraction_ci": [
+            0.0,
+            0.0876216011972866
+          ]
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 4,
+          "mean_predicted": 0.1294795274734497,
+          "fraction_synthetic": 0.25,
+          "fraction_ci": [
+            0.0455872608097006,
+            0.699358157417598
+          ]
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.30000000000000004,
+          "count": 6,
+          "mean_predicted": 0.25585178285837173,
+          "fraction_synthetic": 0.3333333333333333,
+          "fraction_ci": [
+            0.09677141110578047,
+            0.700006684861608
+          ]
+        },
+        {
+          "lower": 0.30000000000000004,
+          "upper": 0.4,
+          "count": 3,
+          "mean_predicted": 0.35739240050315857,
+          "fraction_synthetic": 0.0,
+          "fraction_ci": [
+            0.0,
+            0.5614970317550454
+          ]
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 1,
+          "mean_predicted": 0.4252113103866577,
+          "fraction_synthetic": 0.0,
+          "fraction_ci": [
+            0.0,
+            0.7934506856227626
+          ]
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6000000000000001,
+          "count": 1,
+          "mean_predicted": 0.5966621041297913,
+          "fraction_synthetic": 1.0,
+          "fraction_ci": [
+            0.20654931437723745,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.6000000000000001,
+          "upper": 0.7000000000000001,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.7000000000000001,
+          "upper": 0.8,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 4,
+          "mean_predicted": 0.8521299213171005,
+          "fraction_synthetic": 1.0,
+          "fraction_ci": [
+            0.5101091635454027,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 45,
+          "mean_predicted": 0.9891610238287184,
+          "fraction_synthetic": 0.9777777777777777,
+          "fraction_ci": [
+            0.8843331823158513,
+            0.9960664011171667
+          ]
+        }
+      ],
+      "ece": 0.044333565179001146,
+      "brier": 0.03765936543167493
+    }
+  },
+  "items": [
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__hugging_happy.mp4",
+      "sha256": "95e64235a4525acd8fef56a05f791db800f35a7858c976ebdae75f88225eb14e",
+      "label": 0,
+      "score": 0.004408187698572874
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__meeting_serious.mp4",
+      "sha256": "94dfb3e6fbd2ba35686bc1d2091bb5e3444f5f71afc6dbae8bfa85751ffc95b5",
+      "label": 0,
+      "score": 0.9422060251235962
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__outside_talking_still_laughing.mp4",
+      "sha256": "bf77934191dc58cc9126717ee49cd5ada66b5c8ec59c607666e3cfaee447c4a7",
+      "label": 0,
+      "score": 0.04820128530263901
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__podium_speech_happy.mp4",
+      "sha256": "b58412b5248bd699a6f8dec2e330812da9401660129978bd88189f9aacb05472",
+      "label": 0,
+      "score": 0.021316470578312874
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__secret_conversation.mp4",
+      "sha256": "c0b99ac94574ee1b2ef32f2873e7f921e58d140e30348e9cd6f3f7ef3949580a",
+      "label": 0,
+      "score": 0.3718317747116089
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__talking_angry_couch.mp4",
+      "sha256": "8ce21f8fca8cd64140124d91bb72d153c70a1444bf66e6a0d769ec8b3a2cec8a",
+      "label": 0,
+      "score": 0.4252113103866577
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__walk_down_hall_angry.mp4",
+      "sha256": "a5627b77ec8a61f79f9a843b84e97cf2e368ffe2acae195959428293ccf09c2b",
+      "label": 0,
+      "score": 0.015246323309838772
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__walking_and_outside_surprised.mp4",
+      "sha256": "0d379401fd1ca714addbaee41a54c094bf4596c1644203a73ad32e5af4599530",
+      "label": 0,
+      "score": 0.28799939155578613
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__walking_down_indoor_hall_disgust.mp4",
+      "sha256": "d317296806a1496cb2f0ab16e8986d870731a709023ece7611d770dbaf44445e",
+      "label": 0,
+      "score": 0.026391901075839996
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03",
+      "path": "original_sequences/actors/c23/videos/03__walking_outside_cafe_disgusted.mp4",
+      "sha256": "6a9ce78f7d9098d48a3fe1ee68476ec29814f0fd9b7f1b6af5c7640b71ccd9d8",
+      "label": 0,
+      "score": 0.2539774179458618
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__exit_phone_room.mp4",
+      "sha256": "1f811fb038ecff840acc43eb7b01394f67f4fe52c87f8943613a61bb7022bee0",
+      "label": 0,
+      "score": 0.024131370708346367
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__kitchen_pan.mp4",
+      "sha256": "e90a451fc635eaac0451ea0037e79b245232d729f793da330a14bf28fe1f9662",
+      "label": 0,
+      "score": 0.033956319093704224
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__kitchen_still.mp4",
+      "sha256": "539af18d45a3479fba9196d275f162c53ce812055424a67d91be52921dccfc41",
+      "label": 0,
+      "score": 0.030837230384349823
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__outside_talking_still_laughing.mp4",
+      "sha256": "eccb376aea007489b589c4f8aa9aa5375080a64a562056b39df370dfb10637ef",
+      "label": 0,
+      "score": 0.044260524213314056
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__podium_speech_happy.mp4",
+      "sha256": "5c3f0f409c42f3b5c38268e061e2dfbc0b1b482a6d9388a1f5606fee9490ddbd",
+      "label": 0,
+      "score": 0.07171440869569778
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__talking_against_wall.mp4",
+      "sha256": "25626daab57caf7ac11aa820dca846713f3d70f635cd3141f90ba3578188c652",
+      "label": 0,
+      "score": 0.2496548593044281
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__walk_down_hall_angry.mp4",
+      "sha256": "d5860cb184af5ba13821d981a0391e96c02253c7f7ee3460e7db82562c02c92a",
+      "label": 0,
+      "score": 0.010819557122886181
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08",
+      "path": "original_sequences/actors/c23/videos/08__walking_outside_cafe_disgusted.mp4",
+      "sha256": "fae57c1c43a6c1ee89c8ffbda3e9c30710281f250a4b3d0a3f48a12f39c5727e",
+      "label": 0,
+      "score": 0.21968688070774078
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__kitchen_pan.mp4",
+      "sha256": "3b93df1d268773e237ecd229b340dbedffc492f83efa069a245e061e01cb9db2",
+      "label": 0,
+      "score": 0.021079793572425842
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__kitchen_still.mp4",
+      "sha256": "4d877f2801ab5ac438bf1c99c6baa78a79b8e6f101d708dd9baaa05e38d62fe6",
+      "label": 0,
+      "score": 0.0036059580743312836
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__outside_talking_pan_laughing.mp4",
+      "sha256": "0d4eaf184c70fb106412b40fc226369d6059d137b023a3f487a2b84398f73d02",
+      "label": 0,
+      "score": 0.003565235296264291
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__outside_talking_still_laughing.mp4",
+      "sha256": "a251291e3659c3f0c6f2ea53b2cad9db1c291fb6cbec47b8fcf23f0561a26014",
+      "label": 0,
+      "score": 0.009753221645951271
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__secret_conversation.mp4",
+      "sha256": "fb147d50e66aa132a9907a8374facdaf2fa50bd18feba214ae672b0d1e53862c",
+      "label": 0,
+      "score": 0.00332439411431551
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__talking_against_wall.mp4",
+      "sha256": "e3b043bc209ee6125905fbe39adbcab0fb5b4d3317a7b52ba69ed38904edbdc4",
+      "label": 0,
+      "score": 0.00028335905517451465
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__talking_angry_couch.mp4",
+      "sha256": "f2c822c40ced709c86794a81418fdafcfa922ece107291f4f3eddbf74b714ebe",
+      "label": 0,
+      "score": 0.019206739962100983
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__walk_down_hall_angry.mp4",
+      "sha256": "678b993e17d80c9de901eeb6771dddf4658310cf77c90258488460cf3d3fd827",
+      "label": 0,
+      "score": 0.0041113486513495445
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__walking_down_indoor_hall_disgust.mp4",
+      "sha256": "2fee34be474522005c82fdb0bad3c7b2b5484176177de9a62c0e75e661121846",
+      "label": 0,
+      "score": 0.0032246217597275972
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13",
+      "path": "original_sequences/actors/c23/videos/13__walking_down_street_outside_angry.mp4",
+      "sha256": "ba141bc5ee032bf35e124bb2d497728f32f810e6ce9bee015527b229e9e1a192",
+      "label": 0,
+      "score": 0.009150688536465168
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__exit_phone_room.mp4",
+      "sha256": "69f0386ac2421b76471cb05d42775632500aeb8c540b34cf905f6c3a39490b4e",
+      "label": 0,
+      "score": 0.0046440428122878075
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__kitchen_pan.mp4",
+      "sha256": "d736589ad23d76f159e1d3d437f1026002402b4386b04c029a5804adf2663dcf",
+      "label": 0,
+      "score": 0.0015617618337273598
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__outside_talking_pan_laughing.mp4",
+      "sha256": "330171099250b5754d0bfeb6f3caefa25868cebedb288905cb71fa1b8142a8cb",
+      "label": 0,
+      "score": 0.01586518995463848
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__podium_speech_happy.mp4",
+      "sha256": "3dc001e204eb8ef48d93c9863ff26c097bc1226463a5ce2a05926b8cceb80512",
+      "label": 0,
+      "score": 0.02217021770775318
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__walk_down_hall_angry.mp4",
+      "sha256": "ad4ca6394a111c4d982be81e9353a179238862e3033602175eabe43063862875",
+      "label": 0,
+      "score": 0.0006002251175232232
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__walking_down_street_outside_angry.mp4",
+      "sha256": "442e7a00fcf6cb4170675aaab2f412ce2a931d2e6ee5ebc9d74e8c60256e1478",
+      "label": 0,
+      "score": 0.0017828623531386256
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18",
+      "path": "original_sequences/actors/c23/videos/18__walking_outside_cafe_disgusted.mp4",
+      "sha256": "95fc1d74298068bac308a891f02b429d1c548df9b2aae97345c4aa910cef7853",
+      "label": 0,
+      "score": 0.01123889535665512
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__hugging_happy.mp4",
+      "sha256": "db4a2f57ad7f2097e337a14b1f0c5b0dcd2eea091b6342093ca6f9f733447656",
+      "label": 0,
+      "score": 0.14142069220542908
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__kitchen_still.mp4",
+      "sha256": "317173535caf1f82a66f9a0df9a33541a2e4a326a4d75b83ee786463a22d1857",
+      "label": 0,
+      "score": 0.001660569105297327
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__podium_speech_happy.mp4",
+      "sha256": "bd4623b0042104f0041d543baa8625d69551f2d65dd7b085674ff69c8438fd78",
+      "label": 0,
+      "score": 0.02254897728562355
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__secret_conversation.mp4",
+      "sha256": "1d9635abbb1c579dbaaed46951bb880cd7b3954fda3a5d7fd2f9db1812ba5cac",
+      "label": 0,
+      "score": 0.015494261868298054
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__talking_angry_couch.mp4",
+      "sha256": "7ca5f0f0b2ff580be178af304fe04318fbbebb775460620cf441854fc99d5ac2",
+      "label": 0,
+      "score": 0.02494793012738228
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__walk_down_hall_angry.mp4",
+      "sha256": "506963e059685e0aabc5ce546656c66d3b52b540e84c27f299ecf9d7d644df7b",
+      "label": 0,
+      "score": 0.007776289246976376
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__walking_and_outside_surprised.mp4",
+      "sha256": "4848d9f4d22cc615b3d095fb402848f9b7bab497431fa4deb3b8a98f0972e431",
+      "label": 0,
+      "score": 0.3286953568458557
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__walking_down_indoor_hall_disgust.mp4",
+      "sha256": "5b0e0fda71011476901b82772ec63c204594c6b892fb5e38cc67de59e2f695ba",
+      "label": 0,
+      "score": 0.0009959939634427428
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "23",
+      "path": "original_sequences/actors/c23/videos/23__walking_down_street_outside_angry.mp4",
+      "sha256": "20f8df675062c500dbb1f0d7bfc1491252fce6f424a76d49a0a6a3bb8280e250",
+      "label": 0,
+      "score": 0.003448428586125374
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__exit_phone_room.mp4",
+      "sha256": "6858231346ea2fbae3cae34f2fc583346f91955a6103014d66658fccad84bdbf",
+      "label": 0,
+      "score": 0.005340983159840107
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__kitchen_pan.mp4",
+      "sha256": "b7cc85eff088222cc0bfc5c18810562546e30c4fdb7a927e4cfd7a432f0b8c40",
+      "label": 0,
+      "score": 0.14177140593528748
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__kitchen_still.mp4",
+      "sha256": "8921135858ef1f37b5ae8563b9a285a98e047f84c5d4a6c975083f2299ea2619",
+      "label": 0,
+      "score": 0.10973756015300751
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__outside_talking_still_laughing.mp4",
+      "sha256": "200c66c21ca0f6dd225915962d32cba0f288081ab625e7c369e8cb35b8908408",
+      "label": 0,
+      "score": 0.3716500699520111
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__secret_conversation.mp4",
+      "sha256": "3e64d937660ca47f36f84e6b92bd49774b0e2bb83bc317730abf955b028c826a",
+      "label": 0,
+      "score": 0.0011535019148141146
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__talking_angry_couch.mp4",
+      "sha256": "c70cb9b244a1de8afcb0508223d7b8181eb85d4f807b645689f0f76c8caf55f5",
+      "label": 0,
+      "score": 0.002467990154400468
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__walk_down_hall_angry.mp4",
+      "sha256": "968782cb4de8143f5035b8f68ada4586fbac17614cb2e0b06beedee1e070a7a6",
+      "label": 0,
+      "score": 0.06791993975639343
+    },
+    {
+      "method": "dfd_original",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28",
+      "path": "original_sequences/actors/c23/videos/28__walking_down_street_outside_angry.mp4",
+      "sha256": "9110b61777f2b6543c123369581bbb32bbe9d7a8ac10667e93cd1d5ee70d39bb",
+      "label": 0,
+      "score": 0.03905979171395302
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__exit_phone_room__GBYWJW06.mp4",
+      "sha256": "b664eb92cc83172c420b33a9039053aedb649f3f8b7568639ca869b33ecd8eed",
+      "label": 1,
+      "score": 0.9999974966049194
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__hugging_happy__GBYWJW06.mp4",
+      "sha256": "96e8bb6a80bd3fd17410b74088706bc86ecfb68c70cf29568d06ac5b06f456e4",
+      "label": 1,
+      "score": 0.9999998807907104
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__kitchen_still__T3MZOI8X.mp4",
+      "sha256": "8a60deab89b499bd9b08395b9ac354f4e25b15315bbbe8c2fb747c2a0662770e",
+      "label": 1,
+      "score": 1.0
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__meeting_serious__T3MZOI8X.mp4",
+      "sha256": "29363423f315081ada7730063eba61b04fefc0ff8bbc5231ae42440af6abb847",
+      "label": 1,
+      "score": 0.9346244931221008
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__secret_conversation__GBYWJW06.mp4",
+      "sha256": "11ff78d4818520ac18a8bf7a130f20b322b12b645003c2e6a07e1b87185cfd47",
+      "label": 1,
+      "score": 0.8626524806022644
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__talking_against_wall__GBYWJW06.mp4",
+      "sha256": "5ac8ce5b9de8cf2671293648a0b2a3732fa6575df6768727c97b0c594ba803d6",
+      "label": 1,
+      "score": 1.0
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_13__walking_down_indoor_hall_disgust__GBYWJW06.mp4",
+      "sha256": "3615aba2404062d78b67fb541584f7b38667eb6d4d2fb962998a725d4b80853e",
+      "label": 1,
+      "score": 0.12498845160007477
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__exit_phone_room__22UBC0BS.mp4",
+      "sha256": "79c18d6817ab28b9fa896cccc07e9dcb9fa84ee8ad17c1e49f781eaeade54ea3",
+      "label": 1,
+      "score": 0.9998624324798584
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__exit_phone_room__N72YE748.mp4",
+      "sha256": "27a5e66ddaab8ac6c60f845e2488b7c1264bc31d6bf9a6f1ab38283c6a7ad03f",
+      "label": 1,
+      "score": 0.9997112154960632
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__kitchen_pan__22UBC0BS.mp4",
+      "sha256": "587a7e1042988276ea2ee64b47a101410220be2e05ed18bb3866ea501fa9b8ec",
+      "label": 1,
+      "score": 0.9999992847442627
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__meeting_serious__N72YE748.mp4",
+      "sha256": "6cf327dc611d63b0e96beaf202569fac72994352b3487654f032c7c0f81871be",
+      "label": 1,
+      "score": 0.9511988162994385
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__outside_talking_pan_laughing__32DBR8L4.mp4",
+      "sha256": "a32fa3ea5c968c3b6613cbcee92075ddc91ab1f05ce6bcc9dae0758bcee98dfa",
+      "label": 1,
+      "score": 0.8250517249107361
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__podium_speech_happy__22UBC0BS.mp4",
+      "sha256": "e8af61657006c289221b851f6262d26610e8fea253f33e29a242b4e3906ffd7c",
+      "label": 1,
+      "score": 0.9996358156204224
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__secret_conversation__32DBR8L4.mp4",
+      "sha256": "744a3027fc9bf74b70ab8471dc31fd4d01baace78749b53d3225f43bb931780c",
+      "label": 1,
+      "score": 0.2343442738056183
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__talking_angry_couch__22UBC0BS.mp4",
+      "sha256": "a4901bd050d9297bea0adbcac6ecd296e00ffb433afab3ee9cb4c0728757cd02",
+      "label": 1,
+      "score": 0.9999997615814209
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__walking_and_outside_surprised__22UBC0BS.mp4",
+      "sha256": "7595e5f590452cca403e52bdde9eed0f521a73b1f3acb532a5e639ccb3d13141",
+      "label": 1,
+      "score": 0.9942718744277954
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__walking_down_indoor_hall_disgust__UEC1BI8E.mp4",
+      "sha256": "4feeced1ccbc57b006afcf998b2ed349cb7680d58b21a287dc140a9d34cf88dd",
+      "label": 1,
+      "score": 0.2894478738307953
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__walking_down_street_outside_angry__22UBC0BS.mp4",
+      "sha256": "c1a43ae05ebb632e2c4ebe8e6a1487443319795f5252b3f232b96d561811687a",
+      "label": 1,
+      "score": 0.8947405815124512
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "03_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/03_18__walking_outside_cafe_disgusted__UEC1BI8E.mp4",
+      "sha256": "b96108daf56c7efe172b0a6dd426a68230eb77fe536a4bdae1e4c7a2b3c8a5b3",
+      "label": 1,
+      "score": 0.9874651432037354
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__exit_phone_room__LVT0XNQG.mp4",
+      "sha256": "f97f7606470e37d2709296b09ae1fe04d065520a3a540745732d91d7bb2353b8",
+      "label": 1,
+      "score": 0.9406585693359375
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__kitchen_pan__LVT0XNQG.mp4",
+      "sha256": "d6bbe67eb81720142237a885f8f88c477c301c857c82921907dd1275c9682e46",
+      "label": 1,
+      "score": 0.9982011318206787
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__outside_talking_pan_laughing__8BC35RFU.mp4",
+      "sha256": "6215cda669102ca1d9d38e6bd00141ef0e140eead136010e0149996b469c38e4",
+      "label": 1,
+      "score": 0.9947721362113953
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__outside_talking_still_laughing__8BC35RFU.mp4",
+      "sha256": "6cec2581b56a4d2726589554d26731c50df9a8c5f45095823aa8ef93f2c2c2c8",
+      "label": 1,
+      "score": 0.9997943043708801
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__podium_speech_happy__HIOU8Z8I.mp4",
+      "sha256": "c9bb785be70a99518ebb4885696272cccd5e56ff6af8444c2645cd4bcbf69b4a",
+      "label": 1,
+      "score": 0.9993187189102173
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__walk_down_hall_angry__GGCUYQA4.mp4",
+      "sha256": "577478822bea6d7fc6c0a3ce95b2a63f6b709e9456b447ef70dc957f1ef61568",
+      "label": 1,
+      "score": 0.9995719790458679
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "08_28",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/08_28__walking_outside_cafe_disgusted__GQN9WHLD.mp4",
+      "sha256": "c3ed655c47b101204da9fb068c257116e751eb9162286d6419b1ddd7dda10b7d",
+      "label": 1,
+      "score": 0.9733750224113464
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_03__exit_phone_room__T3MZOI8X.mp4",
+      "sha256": "c7b7d03927ecb43f72e944877fb1ab23fe2c4dbb80c34845b3f97f70de2aa827",
+      "label": 1,
+      "score": 0.9990429282188416
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_03__kitchen_pan__GBYWJW06.mp4",
+      "sha256": "5392eaf8ce356aabb66ca4e0d836adbf23ff2c2da2b6cb04ac280a317b87bd7f",
+      "label": 1,
+      "score": 0.9999973773956299
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_03__secret_conversation__GBYWJW06.mp4",
+      "sha256": "b53bf7eaeca58ad34599316131c7e0718984f93b6faf6d993197f205dc08c3e8",
+      "label": 1,
+      "score": 0.999970555305481
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_03__talking_against_wall__GBYWJW06.mp4",
+      "sha256": "bfaceb0ec091991e5f3a2b57b67224dc00c390bcba506a506eda893622410165",
+      "label": 1,
+      "score": 0.9999998807907104
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_03__walking_down_indoor_hall_disgust__GBYWJW06.mp4",
+      "sha256": "32026224a4f7b17d3e3ef44d84d5a5f7a2eac464e3a7844c95f6ce773051ce30",
+      "label": 1,
+      "score": 0.9997621178627014
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_18__exit_phone_room__3II4T6H5.mp4",
+      "sha256": "1a91e0e3bc694dae762b55ffc0fb124aa0c4f9d2cdfab0201beb98bc879e833b",
+      "label": 1,
+      "score": 0.9999973773956299
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "13_18",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/13_18__walking_outside_cafe_disgusted__3II4T6H5.mp4",
+      "sha256": "da142d198d9f27d8135158ea7b5b2481fb3d6d3c2e7b93b2c7f49521070389ea",
+      "label": 1,
+      "score": 0.9992120265960693
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__exit_phone_room__22UBC0BS.mp4",
+      "sha256": "5bb79e3cfb770c606003cd658fa51fe4584adb81de4a3d42a1bca5a4bef4cbff",
+      "label": 1,
+      "score": 0.9999158382415771
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__exit_phone_room__N72YE748.mp4",
+      "sha256": "ada3b99af7202e03ca1f1f384d3950668bb3a3923a617777256c341ad0357525",
+      "label": 1,
+      "score": 0.9999958276748657
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__kitchen_still__22UBC0BS.mp4",
+      "sha256": "42d47c64069b57eef975261e15b798030569183d32ba11562c8b44fb3af5a14a",
+      "label": 1,
+      "score": 0.9999988079071045
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__outside_talking_pan_laughing__32DBR8L4.mp4",
+      "sha256": "f3db25e03e44be168c2c8dd3c679d8dcea415d7cf71b55c9c10933b5fd3e5f35",
+      "label": 1,
+      "score": 0.9903019070625305
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__outside_talking_pan_laughing__8HNSXOBW.mp4",
+      "sha256": "9f40bd5d1209219899f691e04ec20f70c00afb13b115fdbcb37ba75962ca999f",
+      "label": 1,
+      "score": 0.9447553157806396
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__podium_speech_happy__UEC1BI8E.mp4",
+      "sha256": "c812e4358fba3d33c8a03c9e6872d0247cab3ed5c57c66886e105be5e1a62a36",
+      "label": 1,
+      "score": 0.9777597784996033
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__walk_down_hall_angry__22UBC0BS.mp4",
+      "sha256": "c253f7673ba6d3668dec19a554ea50f2a05e15d1cc254a002ab17f9c76fe3b75",
+      "label": 1,
+      "score": 0.9997655749320984
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__walking_down_street_outside_angry__22UBC0BS.mp4",
+      "sha256": "c6cf156707deb47cb9540529f2b731457833b7010c283a5dfbc5f1eca9cbc227",
+      "label": 1,
+      "score": 0.9999549388885498
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_03",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_03__walking_outside_cafe_disgusted__22UBC0BS.mp4",
+      "sha256": "89deb35f9182cadfa007b9541257aed4d0319d886ab23338746bffb7da0d55a6",
+      "label": 1,
+      "score": 0.8260748982429504
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "18_13",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/18_13__outside_talking_still_laughing__3II4T6H5.mp4",
+      "sha256": "487539f7c77d2e3c1c52e3341159cf01075bd590000e9a136c2d9470d355bdba",
+      "label": 1,
+      "score": 0.9984052777290344
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__exit_phone_room__KXO8S7OP.mp4",
+      "sha256": "c12d5db3235f0787c36f7ce2c937e2e333d65ac78988a863bf28b3d45a7f91f1",
+      "label": 1,
+      "score": 0.935707688331604
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__kitchen_pan__8BC35RFU.mp4",
+      "sha256": "c88eedf2115409b16b83bf4e2166cdb37292011fcc57c2a6ac5e739b4a89fe18",
+      "label": 1,
+      "score": 0.9687110781669617
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__kitchen_pan__GQN9WHLD.mp4",
+      "sha256": "c09a3b85d19a639106060a0190b361a72f0c6421c948a30395ce3b16f9c25974",
+      "label": 1,
+      "score": 0.9912794232368469
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__kitchen_still__HIOU8Z8I.mp4",
+      "sha256": "a03548ea047e4c02ef54c44a4e1d5a85934616cb1a1f8d2b9e3c8ebe1134b044",
+      "label": 1,
+      "score": 0.9998377561569214
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__outside_talking_pan_laughing__GGCUYQA4.mp4",
+      "sha256": "678a78c19786429f2e3b91f5e5774dcd83dd1d70303c03413508604455506a83",
+      "label": 1,
+      "score": 0.9999984502792358
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__podium_speech_happy__5DCAESDA.mp4",
+      "sha256": "15bf99fe35b2bca467b5b9238427bf9cce142b5225597f129073dc42c6653320",
+      "label": 1,
+      "score": 0.997998058795929
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__podium_speech_happy__KXO8S7OP.mp4",
+      "sha256": "6a34dc6769da859775e86f5f1024c2bd6bcfc2731873c7b25b5afe8cf7205fdd",
+      "label": 1,
+      "score": 0.9952174425125122
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__talking_angry_couch__KXO8S7OP.mp4",
+      "sha256": "60d495e7284e487fe2eabfd3761f9a4bfbf26c302b8f3fcc6d581fba2705ed72",
+      "label": 1,
+      "score": 0.5966621041297913
+    },
+    {
+      "method": "DeepFakeDetection",
+      "dataset": "DFD",
+      "split": "test",
+      "group": "28_08",
+      "path": "manipulated_sequences/DeepFakeDetection/c23/videos/28_08__walking_outside_cafe_disgusted__8BC35RFU.mp4",
+      "sha256": "c947c8d4dbeedb4c4bb42e32f9192673fe74222c0428eff4d7551684d31a9dd9",
+      "label": 1,
+      "score": 0.999996542930603
+    }
+  ],
+  "failures": [],
+  "metrics_at_val_threshold": {
+    "threshold": 0.2967541575283386,
+    "chosen_on": "pooled validation videos (FPR <= 10%)",
+    "n": 104,
+    "n_synthetic": 52,
+    "n_authentic": 52,
+    "confusion": {
+      "tp": 49,
+      "fp": 5,
+      "tn": 47,
+      "fn": 3
+    },
+    "accuracy": {
+      "estimate": 0.9230769230769231,
+      "lower": 0.8555044538374418,
+      "upper": 0.960508246308945,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "tpr": {
+      "estimate": 0.9423076923076923,
+      "lower": 0.8435748863103925,
+      "upper": 0.9801858278877293,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fpr": {
+      "estimate": 0.09615384615384616,
+      "lower": 0.04177435105257249,
+      "upper": 0.20609630120131628,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fnr": {
+      "estimate": 0.057692307692307696,
+      "lower": 0.0198141721122706,
+      "upper": 0.15642511368960757,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "roc_auc": {
+      "estimate": 0.9881656804733728,
+      "lower": 0.971144600591716,
+      "upper": 0.9985207100591716,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "eer": 0.057692307692307696,
+    "calibration": {
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 40,
+          "mean_predicted": 0.016481669771746966,
+          "fraction_synthetic": 0.0,
+          "fraction_ci": [
+            0.0,
+            0.0876216011972866
+          ]
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 4,
+          "mean_predicted": 0.1294795274734497,
+          "fraction_synthetic": 0.25,
+          "fraction_ci": [
+            0.0455872608097006,
+            0.699358157417598
+          ]
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.30000000000000004,
+          "count": 6,
+          "mean_predicted": 0.25585178285837173,
+          "fraction_synthetic": 0.3333333333333333,
+          "fraction_ci": [
+            0.09677141110578047,
+            0.700006684861608
+          ]
+        },
+        {
+          "lower": 0.30000000000000004,
+          "upper": 0.4,
+          "count": 3,
+          "mean_predicted": 0.35739240050315857,
+          "fraction_synthetic": 0.0,
+          "fraction_ci": [
+            0.0,
+            0.5614970317550454
+          ]
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 1,
+          "mean_predicted": 0.4252113103866577,
+          "fraction_synthetic": 0.0,
+          "fraction_ci": [
+            0.0,
+            0.7934506856227626
+          ]
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6000000000000001,
+          "count": 1,
+          "mean_predicted": 0.5966621041297913,
+          "fraction_synthetic": 1.0,
+          "fraction_ci": [
+            0.20654931437723745,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.6000000000000001,
+          "upper": 0.7000000000000001,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.7000000000000001,
+          "upper": 0.8,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 4,
+          "mean_predicted": 0.8521299213171005,
+          "fraction_synthetic": 1.0,
+          "fraction_ci": [
+            0.5101091635454027,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 45,
+          "mean_predicted": 0.9891610238287184,
+          "fraction_synthetic": 0.9777777777777777,
+          "fraction_ci": [
+            0.8843331823158513,
+            0.9960664011171667
+          ]
+        }
+      ],
+      "ece": 0.044333565179001146,
+      "brier": 0.03765936543167493
+    }
+  }
+}
