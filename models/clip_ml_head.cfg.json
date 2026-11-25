@@ -1,0 +1,43 @@
+{
+ "model": "openai/clip-vit-large-patch14 frozen, CLS tokens (layer_norm) + logistic head",
+ "layer_ids": [
+  12,
+  16,
+  20
+ ],
+ "subset": "L12+16+20",
+ "C": 1000,
+ "platt_coef": 0.9402789380940155,
+ "platt_intercept": 0.13308170930326726,
+ "threshold_val_fpr10": 0.2967541575283386,
+ "fitted_on": "pooled val videos of FF++, DFD, RTFS-10k only",
+ "best_val_video_auc": 0.983312,
+ "n_val_videos": 500,
+ "val_at_threshold": {
+  "FF++": {
+   "n": 200,
+   "fpr": 0.13,
+   "tpr": 0.92,
+   "accuracy": 0.895
+  },
+  "DFD": {
+   "n": 100,
+   "fpr": 0.04,
+   "tpr": 0.92,
+   "accuracy": 0.94
+  },
+  "RTFS-10k": {
+   "n": 200,
+   "fpr": 0.1,
+   "tpr": 1.0,
+   "accuracy": 0.95
+  },
+  "pooled": {
+   "n": 500,
+   "fpr": 0.1,
+   "tpr": 0.952,
+   "accuracy": 0.926
+  }
+ },
+ "feature_scaling": "each layer block L2-normalised, concatenated, divided by sqrt(n_layers)"
+}
