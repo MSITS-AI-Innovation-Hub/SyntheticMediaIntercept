@@ -57,7 +57,8 @@ def extract(a):
     import torch, soundfile as sf
     from transformers import AutoModel
     dev = "cuda"
-    model = AutoModel.from_pretrained("facebook/wav2vec2-xls-r-300m").to(dev).half().eval()
+    model = AutoModel.from_pretrained("facebook/wav2vec2-xls-r-300m",
+                                      revision="1a640f32ac3e39899438a2931f9924c02f080a54")  # pinned.to(dev).half().eval()
 
     class DS(torch.utils.data.Dataset):
         def __init__(self, items):
