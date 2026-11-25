@@ -1,0 +1,1 @@
+train cells (dataset,label):crops {('FF++', '0'): 2395, ('FF++', '1'): 2395, ('DFD', '0'): 1546, ('DFD', '1'): 1600, ('RTFS-10k', '0'): 3971, ('RTFS-10k', '1'): 3971} | val crops 3969

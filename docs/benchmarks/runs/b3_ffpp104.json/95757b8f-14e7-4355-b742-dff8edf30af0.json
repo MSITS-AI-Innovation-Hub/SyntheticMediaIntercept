@@ -1,0 +1,1612 @@
+{
+  "schema_version": "benchmark-run/3",
+  "run_id": "95757b8f-14e7-4355-b742-dff8edf30af0",
+  "started_utc": "2026-11-24T04:10:29.326780+00:00",
+  "finished_utc": "2026-11-24T04:11:22.343713+00:00",
+  "detector": {
+    "name": "efficientnet_b3-mixed",
+    "version": "weights-a5ff655a03a0+platt-val+yunet-8f",
+    "modality": "video"
+  },
+  "dataset": {
+    "name": "FF++ benchmark-104",
+    "manifest": "data\\raw\\ffpp_dl\\manifest.csv",
+    "manifest_sha256": "a0f400a12abde53e8c203ac7836fdbe1668ee06496dd9d77264a4333c4eaf628",
+    "fingerprint_sha256": "805b811af61090898c594f404a05d4e28b1fdc9ab93e61885e8afa9fbdcd28f2",
+    "n_items": 104,
+    "n_scored": 104,
+    "n_failed": 0
+  },
+  "config": {
+    "threshold": 0.5,
+    "seed": 0,
+    "n_boot": 2000
+  },
+  "environment": {
+    "deeptrace_version": "0.1.0",
+    "git_commit": "95c661fb1c0a9e6a466482df32d26ef5213634a5-dirty",
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.4"
+  },
+  "metrics": {
+    "n": 104,
+    "n_synthetic": 52,
+    "n_authentic": 52,
+    "threshold": 0.5,
+    "confusion": {
+      "tp": 39,
+      "fp": 5,
+      "tn": 47,
+      "fn": 13
+    },
+    "accuracy": {
+      "estimate": 0.8269230769230769,
+      "lower": 0.7429326899825907,
+      "upper": 0.8876225783123445,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "tpr": {
+      "estimate": 0.75,
+      "lower": 0.6179354205740265,
+      "upper": 0.8476684613640423,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fpr": {
+      "estimate": 0.09615384615384616,
+      "lower": 0.04177435105257249,
+      "upper": 0.20609630120131628,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fnr": {
+      "estimate": 0.25,
+      "lower": 0.15233153863595772,
+      "upper": 0.3820645794259734,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "roc_auc": {
+      "estimate": 0.8768491124260355,
+      "lower": 0.8058339497041421,
+      "upper": 0.9397466715976329,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "eer": 0.19230769230769232,
+    "calibration": {
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 30,
+          "mean_predicted": 0.028705905893972764,
+          "fraction_synthetic": 0.13333333333333333,
+          "fraction_ci": [
+            0.053096554840547455,
+            0.2968132668203629
+          ]
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 12,
+          "mean_predicted": 0.13158445991575718,
+          "fraction_synthetic": 0.25,
+          "fraction_ci": [
+            0.08894166839405476,
+            0.5323053349335656
+          ]
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.30000000000000004,
+          "count": 7,
+          "mean_predicted": 0.23225887545517512,
+          "fraction_synthetic": 0.2857142857142857,
+          "fraction_ci": [
+            0.08221892400405678,
+            0.6410655481673806
+          ]
+        },
+        {
+          "lower": 0.30000000000000004,
+          "upper": 0.4,
+          "count": 6,
+          "mean_predicted": 0.3345633347829183,
+          "fraction_synthetic": 0.5,
+          "fraction_ci": [
+            0.18761630648265054,
+            0.8123836935173494
+          ]
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 5,
+          "mean_predicted": 0.4615640640258789,
+          "fraction_synthetic": 0.2,
+          "fraction_ci": [
+            0.03622410863243014,
+            0.6244653702374745
+          ]
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6000000000000001,
+          "count": 2,
+          "mean_predicted": 0.5571089088916779,
+          "fraction_synthetic": 0.5,
+          "fraction_ci": [
+            0.09453120573423074,
+            0.9054687942657693
+          ]
+        },
+        {
+          "lower": 0.6000000000000001,
+          "upper": 0.7000000000000001,
+          "count": 6,
+          "mean_predicted": 0.6583222448825836,
+          "fraction_synthetic": 0.8333333333333334,
+          "fraction_ci": [
+            0.4364971778135299,
+            0.9699466302516934
+          ]
+        },
+        {
+          "lower": 0.7000000000000001,
+          "upper": 0.8,
+          "count": 3,
+          "mean_predicted": 0.7717063426971436,
+          "fraction_synthetic": 0.6666666666666666,
+          "fraction_ci": [
+            0.20765960080204782,
+            0.9385080552796038
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 4,
+          "mean_predicted": 0.8541669398546219,
+          "fraction_synthetic": 1.0,
+          "fraction_ci": [
+            0.5101091635454027,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 29,
+          "mean_predicted": 0.9615783074806477,
+          "fraction_synthetic": 0.9310344827586207,
+          "fraction_ci": [
+            0.7803541984972431,
+            0.9808787338305667
+          ]
+        }
+      ],
+      "ece": 0.09791292328400933,
+      "brier": 0.13879661679535404
+    }
+  },
+  "items": [
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "033",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/033.mp4",
+      "sha256": "8bcbba615749459ea1bea8cb548412c41c79e736d1bfee867ae3ac807a6a68d0",
+      "label": 0,
+      "score": 0.06523637473583221
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "035",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/035.mp4",
+      "sha256": "3b471f5d66c5770ff392a77b3fcbdc5742ebf237dc495c87794601b2b4786fef",
+      "label": 0,
+      "score": 0.4819820821285248
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "036",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/036.mp4",
+      "sha256": "e726e7fe0e2b1aaf41a78a90213a9589e7d62bb6b3cf264877cbb76e6822fb61",
+      "label": 0,
+      "score": 0.1092502549290657
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "044",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/044.mp4",
+      "sha256": "857e23d019710056735364516584910d9dca9e50e762e4feb588a184a7e7ee75",
+      "label": 0,
+      "score": 0.47400903701782227
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "055",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/055.mp4",
+      "sha256": "d8afc8269819f1b18bb7d5557d68a0c1b349e6faaf6f1992040f4c2029d730ed",
+      "label": 0,
+      "score": 0.9140608906745911
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "062",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/062.mp4",
+      "sha256": "4d9ebfb7266436d6d28d1a27306c3af1a8bd5f1a5283b9b9f50bb34daf3e339e",
+      "label": 0,
+      "score": 0.21052147448062897
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "066",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/066.mp4",
+      "sha256": "7073047aeda08ff7ab7dc1b2d3a848c539d185249b84faf6962bdcabaa75fed6",
+      "label": 0,
+      "score": 0.4554833769798279
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "097",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/097.mp4",
+      "sha256": "c80a4a2c3994eb59b5e53cf6529de1c4d43fa56d88b1779a7dfbba525ed96eec",
+      "label": 0,
+      "score": 0.15157561004161835
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "107",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/107.mp4",
+      "sha256": "67c53f3431d3538f9f4bdb979bac65aabc6a1d16c04c4e23ae84da91f32b5ce9",
+      "label": 0,
+      "score": 0.544494092464447
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "109",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/109.mp4",
+      "sha256": "a596d81a2b212525380818dd3cc1bfe9e35d46d025e9e8674013a0abdb31dc38",
+      "label": 0,
+      "score": 0.20488330721855164
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "134",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/134.mp4",
+      "sha256": "5ddfe35c640d45f19c82401f51d831015efba31fbe5c3efaa0a34bd716ee2a21",
+      "label": 0,
+      "score": 0.32652372121810913
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "147",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/147.mp4",
+      "sha256": "1086a9988c98c52d286c1ba2d44f6677cb8b21043ebcfd2dfb1bc5280b79d683",
+      "label": 0,
+      "score": 0.002643668558448553
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "159",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/159.mp4",
+      "sha256": "3da2d7b21d3aa03b69df2c01d0db03bf7b5a32190e5b6c8a57834b78b7743439",
+      "label": 0,
+      "score": 0.008008386939764023
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "175",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/175.mp4",
+      "sha256": "5f01e7f847156b709aa39a26aaa27ed71b3ac7085b5583ed52760e8b6475fc96",
+      "label": 0,
+      "score": 0.03164209797978401
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "183",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/183.mp4",
+      "sha256": "4d0c3fc078a64cbb25282188720b4f13079fe7cee013f6842bf9f77acd8dd03f",
+      "label": 0,
+      "score": 0.06071478873491287
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "192",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/192.mp4",
+      "sha256": "241fbb6e45173b3382450e0ea1b15a1eda9b8855692fe7a336fecfe00df3e94b",
+      "label": 0,
+      "score": 0.01743774488568306
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "210",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/210.mp4",
+      "sha256": "740c4fd20e72a2a3e4e39b3ddef4496632e6c496d825cebfe46e3f0b29794059",
+      "label": 0,
+      "score": 0.17289742827415466
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "241",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/241.mp4",
+      "sha256": "5bc7c2850df64d7fd5f5a9ddc378bc20aefea25a0b8754578d1384aa71e3378e",
+      "label": 0,
+      "score": 0.03114774078130722
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "252",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/252.mp4",
+      "sha256": "0c13a876b857254cbef7a86b42774b0f7af2aa4a1dc54f331153f83338bebb9d",
+      "label": 0,
+      "score": 0.19195057451725006
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "253",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/253.mp4",
+      "sha256": "cc77fa32fae7b16264f942ae6184677d72997d541f423407ab15cff838120df7",
+      "label": 0,
+      "score": 0.017086045816540718
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "263",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/263.mp4",
+      "sha256": "138e2a0fd3c69bebb125fea4e877edb781a43692e92f77946e73d16094601e12",
+      "label": 0,
+      "score": 0.10616762191057205
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "266",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/266.mp4",
+      "sha256": "619ba3aaa5550547908f74222adda972d0e25f0804d6b5449268f4d22a030ed9",
+      "label": 0,
+      "score": 0.08801951259374619
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "272",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/272.mp4",
+      "sha256": "fc631dfe61eb0c15d78909dd8d3b3cde85713bb85ff38d17d8f16d6120e4d48f",
+      "label": 0,
+      "score": 0.21668711304664612
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "284",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/284.mp4",
+      "sha256": "dc9103fc33b97a889a7407a70a179b175081e2b6e3f2d8d5b873b67dd64bafdb",
+      "label": 0,
+      "score": 0.023920636624097824
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "288",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/288.mp4",
+      "sha256": "9f2df048070a11f406f55126483adfbe876b899130a73a2ff51fcda454bdcbb8",
+      "label": 0,
+      "score": 0.030918778851628304
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "321",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/321.mp4",
+      "sha256": "bb57903e0de0cf14f9c41d6c82d2f487e0640227f4b92259d15e8c494e5aa5bf",
+      "label": 0,
+      "score": 0.14312949776649475
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "339",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/339.mp4",
+      "sha256": "bc9be03b93c240f49682590176e239794a4f9966d2a28573664578a1df5ed9c0",
+      "label": 0,
+      "score": 0.013921394012868404
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "392",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/392.mp4",
+      "sha256": "abd7212658ba94336a77ab29df88ac4d774e02981dec6160c55c4a392ff71451",
+      "label": 0,
+      "score": 0.0012995041906833649
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "396",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/396.mp4",
+      "sha256": "67ce3b8e6a252254504b6eb4b963cfc3b72a8c9ec8e8cd44031b3feb6cfc0e66",
+      "label": 0,
+      "score": 0.7734880447387695
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "469",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/469.mp4",
+      "sha256": "6b00075e6c572dc58cfd8da42329d7f081b048aa3e3ec480c5f8d355e0d20fdd",
+      "label": 0,
+      "score": 0.02653331495821476
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "481",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/481.mp4",
+      "sha256": "69702e5eda053f48ed18a8a7ee3a7cb18df0190965ccc7fc5c9550dc4e5c4251",
+      "label": 0,
+      "score": 0.0027670483104884624
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "529",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/529.mp4",
+      "sha256": "ea21aac2cb97cd6f03debfdbb02966e72a8c203e8d88c61fd8ae1255f911e55a",
+      "label": 0,
+      "score": 0.2042471021413803
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "585",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/585.mp4",
+      "sha256": "0bec823c4ffd8e72102ab953a522a224f694b7ab7194d6e8b7c74a8e878a05ab",
+      "label": 0,
+      "score": 0.025532929226756096
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "599",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/599.mp4",
+      "sha256": "c63c031c230aa867167bfcade14570ea282e0cce0c96640351403825cd2eb2cf",
+      "label": 0,
+      "score": 0.11350300908088684
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "607",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/607.mp4",
+      "sha256": "10618c6ab3b77338b586e68803f7eb02283bde60b53b01b391284db139dc20f8",
+      "label": 0,
+      "score": 0.054816845804452896
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "633",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/633.mp4",
+      "sha256": "1fba813f83ebe2d7ecabc439675992e6bc2ee52f1d537034994fba565d264114",
+      "label": 0,
+      "score": 0.11501585692167282
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "644",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/644.mp4",
+      "sha256": "2f68cab77fa96b1b0024da665c96f4829d61fe05fd56aebbee19286647913d51",
+      "label": 0,
+      "score": 0.3221662640571594
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "648",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/648.mp4",
+      "sha256": "515597590deddb27f27553d52db7dc6333dfa5274d84dca5705af68eb8280490",
+      "label": 0,
+      "score": 0.04468834027647972
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "654",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/654.mp4",
+      "sha256": "3ddfb6dc9d96d8df6805b37c8c31b2b324e05d0faa2358f214f8c6830329e168",
+      "label": 0,
+      "score": 0.4045525789260864
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "657",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/657.mp4",
+      "sha256": "41f7244587257e4eb0eba176432c132d023ce5c74cc9e7ea0ffca2f872e91405",
+      "label": 0,
+      "score": 0.00926983542740345
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "672",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/672.mp4",
+      "sha256": "7c35f8eeec5b813a4c5edd108cb964a478a50123a6b2d9e5bee23e48bb957bd7",
+      "label": 0,
+      "score": 0.12670229375362396
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "683",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/683.mp4",
+      "sha256": "6cfdbdcaa41ce79c55aa53ba6b67a692cca239683e00be58336e53aa6062e70d",
+      "label": 0,
+      "score": 0.07858069986104965
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "712",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/712.mp4",
+      "sha256": "17e6048bd69437afa9a536a1e9268ed72775cab3603e9c0f34e748a4102b1c11",
+      "label": 0,
+      "score": 0.01358229760080576
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "716",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/716.mp4",
+      "sha256": "52caf0bc46b32a03cb20f8167921cfc4c1ef11c328514ffee1095648c5abc25e",
+      "label": 0,
+      "score": 0.6428297162055969
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "720",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/720.mp4",
+      "sha256": "ca461ec7d53196c7fc0346e0267a349d28551ace8de1e922a54383af4ef4c36c",
+      "label": 0,
+      "score": 0.9295405745506287
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "811",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/811.mp4",
+      "sha256": "8d308dba47d5d1274ae584d36961f236d057986564861d376e1b27bee83ed67e",
+      "label": 0,
+      "score": 0.3360169231891632
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "828",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/828.mp4",
+      "sha256": "2ba2b2de04324108ab8a1fe8d8b0e1763c5d4957a8b28b4370564c4655ba1614",
+      "label": 0,
+      "score": 0.050106585025787354
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "830",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/830.mp4",
+      "sha256": "d0e4c9b3e94fbf8148c45a1b6c8f84b723c35c1267ad7e410165b834bffe2ac3",
+      "label": 0,
+      "score": 0.28380879759788513
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "866",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/866.mp4",
+      "sha256": "d4338ae702ba08a4d4ed5f9263537cfff46139808b99ba1da7180525ad689b3d",
+      "label": 0,
+      "score": 0.0012012870283797383
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "878",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/878.mp4",
+      "sha256": "e75674299ceb2e7b80bf1725a365204a0c02f36316d56d12a43fbdee35c74ff5",
+      "label": 0,
+      "score": 0.024283647537231445
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "917",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/917.mp4",
+      "sha256": "882a5a2cabc6c8820604b1d36e9061e3c490b7167f19d2ae14274b3b7e680585",
+      "label": 0,
+      "score": 0.0024372809566557407
+    },
+    {
+      "method": "original",
+      "target_id": "",
+      "source_id": "920",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "original_sequences/youtube/c23/videos/920.mp4",
+      "sha256": "68f828ab4c63721d47b594832b2abd7da1803b238758e0ab881e93bbc5d70b8e",
+      "label": 0,
+      "score": 0.016187364235520363
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "033",
+      "source_id": "097",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/033_097.mp4",
+      "sha256": "e17e10ffbd57ffd6c2e36fdc10ac6c8922181f4d528ef9f055d73bc03f26e278",
+      "label": 1,
+      "score": 0.9851068258285522
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "097",
+      "source_id": "033",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/097_033.mp4",
+      "sha256": "6901068c04cb695b378a01818215ea880d937ea7ec9711a58f96a8461cd70dde",
+      "label": 1,
+      "score": 0.8904011249542236
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "183",
+      "source_id": "253",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/183_253.mp4",
+      "sha256": "801b735096a538468b7741267b8abc99d1b6ef86714f579262348f2181890cd1",
+      "label": 1,
+      "score": 0.9913464188575745
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "210",
+      "source_id": "241",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/210_241.mp4",
+      "sha256": "b52eb14a9deb878d2cde3e4709d1a317bc36e7a1eb93e26d401a59a8f8de2847",
+      "label": 1,
+      "score": 0.9715275764465332
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "241",
+      "source_id": "210",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/241_210.mp4",
+      "sha256": "2f1c287f38b348d32b73e3e83a6b1dfd5b70afd2f870cb378dd64e6f38d28044",
+      "label": 1,
+      "score": 0.9956768155097961
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "252",
+      "source_id": "266",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/252_266.mp4",
+      "sha256": "5bb53a323be158b29a8628803fe864294f268ce546e05820d0daa60db2f281e4",
+      "label": 1,
+      "score": 0.9655025005340576
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "253",
+      "source_id": "183",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/253_183.mp4",
+      "sha256": "b136c9319c12c0add7d00656727848a9dca2df69af5d1314c84dc5c83023c8f9",
+      "label": 1,
+      "score": 0.9985206723213196
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "266",
+      "source_id": "252",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/266_252.mp4",
+      "sha256": "5ceac54a7562bd9ecf01e17d1cad72cd6801daf32528c7b9ad743e0e85983ff2",
+      "label": 1,
+      "score": 0.9778513312339783
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "339",
+      "source_id": "392",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/339_392.mp4",
+      "sha256": "705fda9c1a1facf32176d15143df9560b7e7c7406b4cbc962eff05ff087fb1fa",
+      "label": 1,
+      "score": 0.9995449185371399
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "392",
+      "source_id": "339",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/392_339.mp4",
+      "sha256": "1c8f8dcc061a443b616a9a5b874e29240e4d213b897cdcab21ec76f907897fe9",
+      "label": 1,
+      "score": 0.9702301621437073
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "469",
+      "source_id": "481",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/469_481.mp4",
+      "sha256": "80d4ed243ba3a66b3239823646d082de217c56aa227eef6da7342de25914f66c",
+      "label": 1,
+      "score": 0.004507545381784439
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "481",
+      "source_id": "469",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/481_469.mp4",
+      "sha256": "52670799d264cec0dc7904a1369e052b9cd51771ffd7cdc53de0c8868fa402b7",
+      "label": 1,
+      "score": 0.9666837453842163
+    },
+    {
+      "method": "Deepfakes",
+      "target_id": "585",
+      "source_id": "599",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Deepfakes/c23/videos/585_599.mp4",
+      "sha256": "b8212596e05bf0f8dd885305b10d61665fec13913de1f031bc13bb4bf84fcfa9",
+      "label": 1,
+      "score": 0.9998794794082642
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "033",
+      "source_id": "097",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/033_097.mp4",
+      "sha256": "39717d647ac1cd35c41359af261c14ed941983133532e6e72730a90bf8d52aeb",
+      "label": 1,
+      "score": 0.6804651021957397
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "097",
+      "source_id": "033",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/097_033.mp4",
+      "sha256": "2ba8300d137ef58bb8dbf928563aa9a38b4fe46cd05486d85ed299e47482ff39",
+      "label": 1,
+      "score": 0.9339407086372375
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "183",
+      "source_id": "253",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/183_253.mp4",
+      "sha256": "a4b4a6169dcbb9ff6a6791aff26bbd6fe9c1fce8902cfde22dd5ed8e18ed283c",
+      "label": 1,
+      "score": 0.6081186532974243
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "210",
+      "source_id": "241",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/210_241.mp4",
+      "sha256": "a6c973e85681258886d925b0770b4ccb68c49fed34beaf7ac2d9a0815825ec34",
+      "label": 1,
+      "score": 0.9803892970085144
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "241",
+      "source_id": "210",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/241_210.mp4",
+      "sha256": "8f4014db71b3078b6dfd11d487d639d86079a5ce917a2200ae116676f3d44449",
+      "label": 1,
+      "score": 0.9642951488494873
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "252",
+      "source_id": "266",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/252_266.mp4",
+      "sha256": "3bcf72f5ffb8b4b3819029769e3f7ed77d3a37864fde20dad46f4cda437eb510",
+      "label": 1,
+      "score": 0.9953563809394836
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "253",
+      "source_id": "183",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/253_183.mp4",
+      "sha256": "742e2235b5dfd4691c3e5e8de2df9033bdf0000c9dba121a31c105b9fa47be7d",
+      "label": 1,
+      "score": 0.8406148552894592
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "266",
+      "source_id": "252",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/266_252.mp4",
+      "sha256": "437123e8d5b6d23dcc36e07de0d91e1d9ec4682a55debcff8d2ff5fbac3e651d",
+      "label": 1,
+      "score": 0.8198662400245667
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "339",
+      "source_id": "392",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/339_392.mp4",
+      "sha256": "c7cd263726071cf9506428b0525325b4af5d3fc32004f3ba23cb648049e694da",
+      "label": 1,
+      "score": 0.5697237253189087
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "392",
+      "source_id": "339",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/392_339.mp4",
+      "sha256": "45f5fea0d6e15f248c42ed7684c53292704e0bd029df5cfeb0ebce71360a0cfa",
+      "label": 1,
+      "score": 0.9268378019332886
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "469",
+      "source_id": "481",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/469_481.mp4",
+      "sha256": "5231941a70ca61cab4a25b9f4e5568e0943e25e596370ba0e955f81c761945f2",
+      "label": 1,
+      "score": 0.995223343372345
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "481",
+      "source_id": "469",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/481_469.mp4",
+      "sha256": "40cda95eeb8906ec2bcbd11eccdb8b3c1375cf6a2f2d25f5689401585b2d6829",
+      "label": 1,
+      "score": 0.6610553860664368
+    },
+    {
+      "method": "Face2Face",
+      "target_id": "585",
+      "source_id": "599",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/Face2Face/c23/videos/585_599.mp4",
+      "sha256": "c32527c203b6361e22adb2546443c2c01a9e0af50f616fee9d4d8efd02d14c77",
+      "label": 1,
+      "score": 0.9160720109939575
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "033",
+      "source_id": "097",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/033_097.mp4",
+      "sha256": "55dfde7a367532cc0d133ac6869378dca7144254f63545187fe8c2b41b551def",
+      "label": 1,
+      "score": 0.9320957064628601
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "097",
+      "source_id": "033",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/097_033.mp4",
+      "sha256": "47da9c224cd7560c7859c34c8cf2d8fc7d6e626b1dc3a38b9850d70285cf83ec",
+      "label": 1,
+      "score": 0.9818119406700134
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "183",
+      "source_id": "253",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/183_253.mp4",
+      "sha256": "fc41f4a9fd46ba8d51d39a8e637fcba9d1779acf2821cc2866b84471161fc046",
+      "label": 1,
+      "score": 0.21540187299251556
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "210",
+      "source_id": "241",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/210_241.mp4",
+      "sha256": "b5ee78361a071dc56dd5574dd6916787f29dec1b29ac65f9b7d1d78dfea72451",
+      "label": 1,
+      "score": 0.9552835822105408
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "241",
+      "source_id": "210",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/241_210.mp4",
+      "sha256": "00379efd0fe0f7e08ca881568747c9a1a55e3f8dbf5860e9170fb4f48a81abea",
+      "label": 1,
+      "score": 0.33194872736930847
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "252",
+      "source_id": "266",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/252_266.mp4",
+      "sha256": "c8f0a291d7a1cddca02b5127abbaf3c5081bdef0708c0307ac1b53722ce8f441",
+      "label": 1,
+      "score": 0.865785539150238
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "253",
+      "source_id": "183",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/253_183.mp4",
+      "sha256": "3df4e5716254040384219e655b5879dcabdc08ca6122071e368d1716bb6cbf76",
+      "label": 1,
+      "score": 0.36456820368766785
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "266",
+      "source_id": "252",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/266_252.mp4",
+      "sha256": "08327ae2da8d7e87959841ebc2191eafb91280c944899ceeaaef9b0d4d598bb2",
+      "label": 1,
+      "score": 0.782926082611084
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "339",
+      "source_id": "392",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/339_392.mp4",
+      "sha256": "5c8d679fe658c83e858e903326cf95dd7c836861b918e4517cc696a9d6a52462",
+      "label": 1,
+      "score": 0.10142805427312851
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "392",
+      "source_id": "339",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/392_339.mp4",
+      "sha256": "02f7026cd1ffca0b94b47720d845aa65a393c980d8d8fe216e92aeda979ef4ea",
+      "label": 1,
+      "score": 0.13460944592952728
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "469",
+      "source_id": "481",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/469_481.mp4",
+      "sha256": "45743ce965148cdc817aa6b6d960fdf0288653f28245ae5b3c78dd03f82c86a1",
+      "label": 1,
+      "score": 0.11278387159109116
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "481",
+      "source_id": "469",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/481_469.mp4",
+      "sha256": "5a95b03038734242ab4ad35bbaa6dfaf4e21eaefee7c5903261c91537411e21b",
+      "label": 1,
+      "score": 0.9538240432739258
+    },
+    {
+      "method": "FaceSwap",
+      "target_id": "585",
+      "source_id": "599",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/FaceSwap/c23/videos/585_599.mp4",
+      "sha256": "410f443b4625d9293845a4d077d6ed74402abb1a7089728f2f89f0bd7f6f3b5b",
+      "label": 1,
+      "score": 0.6703089475631714
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "033",
+      "source_id": "097",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/033_097.mp4",
+      "sha256": "bd0054a1bf77ede0b12f1897d1ef577ef1363c7e891dedb5aa6dba56b6b0b91c",
+      "label": 1,
+      "score": 0.4917932450771332
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "097",
+      "source_id": "033",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/097_033.mp4",
+      "sha256": "42b43deef6df5e7f340fdab5dd1827a226a893108b979cd6a12284a522240bd0",
+      "label": 1,
+      "score": 0.9159473776817322
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "183",
+      "source_id": "253",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/183_253.mp4",
+      "sha256": "8767043b31b86a3cf898e53f922551776572f5637dc46fd3d6b5baad105dca2f",
+      "label": 1,
+      "score": 0.7587049007415771
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "210",
+      "source_id": "241",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/210_241.mp4",
+      "sha256": "6435af0de658eb8d81c21cd42e46cadb3467fa42019b0f126b2bdf371d61b9b5",
+      "label": 1,
+      "score": 0.9013051390647888
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "241",
+      "source_id": "210",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/241_210.mp4",
+      "sha256": "87338e675efafdae2e7953fe956f9ca6d0eb8a2eedcd01a537b48ced5f498b9c",
+      "label": 1,
+      "score": 0.9788428544998169
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "252",
+      "source_id": "266",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/252_266.mp4",
+      "sha256": "2f8c120d305fad82acd81668273dd7bfa77e3ac22bc39ffc5e3424679776d025",
+      "label": 1,
+      "score": 0.9802476167678833
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "253",
+      "source_id": "183",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/253_183.mp4",
+      "sha256": "18c4793976948dbb4daddc40ff5d255c8be143c72f6f08ed99379c22704c6d1f",
+      "label": 1,
+      "score": 0.3261561691761017
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "266",
+      "source_id": "252",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/266_252.mp4",
+      "sha256": "c1b5193800c1376be79c1fa68ea8eb6856b2e0d31fd932b540ff7a78a86f4c84",
+      "label": 1,
+      "score": 0.29026246070861816
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "339",
+      "source_id": "392",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/339_392.mp4",
+      "sha256": "4d3f0e3926d93c8ae4293677fb8e80f46b331f7b641eefa9acc0012eae9ffdf6",
+      "label": 1,
+      "score": 0.02325243316590786
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "392",
+      "source_id": "339",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/392_339.mp4",
+      "sha256": "2b2634f930890e610479e147dc1115e8b97ff3e65fb53ee444603fa99d04c4e1",
+      "label": 1,
+      "score": 0.0857381671667099
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "469",
+      "source_id": "481",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/469_481.mp4",
+      "sha256": "51117a24d13cd38c2dbcfb2454392536677d767785fec5688e163285f9517235",
+      "label": 1,
+      "score": 0.6871556639671326
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "481",
+      "source_id": "469",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/481_469.mp4",
+      "sha256": "c961ed337590318eed6a80c740604e35deaec70fe531177697f95a529f531f96",
+      "label": 1,
+      "score": 0.005694880150258541
+    },
+    {
+      "method": "NeuralTextures",
+      "target_id": "585",
+      "source_id": "599",
+      "dataset": "FaceForensics++",
+      "compression": "c23",
+      "selection": "sorted-filename-first-k; not the official split",
+      "path": "manipulated_sequences/NeuralTextures/c23/videos/585_599.mp4",
+      "sha256": "7e41364882d4255043bf6c7f7c4bcf4ed966559587b467c186ae79490d2471fe",
+      "label": 1,
+      "score": 0.9088260531425476
+    }
+  ],
+  "failures": [],
+  "metrics_at_val_threshold": {
+    "threshold": 0.48325228691101074,
+    "chosen_on": "pooled validation videos (FPR <= 10%)",
+    "n": 104,
+    "n_synthetic": 52,
+    "n_authentic": 52,
+    "confusion": {
+      "tp": 40,
+      "fp": 5,
+      "tn": 47,
+      "fn": 12
+    },
+    "accuracy": {
+      "estimate": 0.8365384615384616,
+      "lower": 0.7537363724335733,
+      "upper": 0.8953646390465073,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "tpr": {
+      "estimate": 0.7692307692307693,
+      "lower": 0.6386621744190017,
+      "upper": 0.8627573907450725,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fpr": {
+      "estimate": 0.09615384615384616,
+      "lower": 0.04177435105257249,
+      "upper": 0.20609630120131628,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "fnr": {
+      "estimate": 0.23076923076923078,
+      "lower": 0.13724260925492748,
+      "upper": 0.3613378255809983,
+      "confidence": 0.95,
+      "n": 52
+    },
+    "roc_auc": {
+      "estimate": 0.8768491124260355,
+      "lower": 0.8058339497041421,
+      "upper": 0.9397466715976329,
+      "confidence": 0.95,
+      "n": 104
+    },
+    "eer": 0.19230769230769232,
+    "calibration": {
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 30,
+          "mean_predicted": 0.028705905893972764,
+          "fraction_synthetic": 0.13333333333333333,
+          "fraction_ci": [
+            0.053096554840547455,
+            0.2968132668203629
+          ]
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 12,
+          "mean_predicted": 0.13158445991575718,
+          "fraction_synthetic": 0.25,
+          "fraction_ci": [
+            0.08894166839405476,
+            0.5323053349335656
+          ]
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.30000000000000004,
+          "count": 7,
+          "mean_predicted": 0.23225887545517512,
+          "fraction_synthetic": 0.2857142857142857,
+          "fraction_ci": [
+            0.08221892400405678,
+            0.6410655481673806
+          ]
+        },
+        {
+          "lower": 0.30000000000000004,
+          "upper": 0.4,
+          "count": 6,
+          "mean_predicted": 0.3345633347829183,
+          "fraction_synthetic": 0.5,
+          "fraction_ci": [
+            0.18761630648265054,
+            0.8123836935173494
+          ]
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 5,
+          "mean_predicted": 0.4615640640258789,
+          "fraction_synthetic": 0.2,
+          "fraction_ci": [
+            0.03622410863243014,
+            0.6244653702374745
+          ]
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6000000000000001,
+          "count": 2,
+          "mean_predicted": 0.5571089088916779,
+          "fraction_synthetic": 0.5,
+          "fraction_ci": [
+            0.09453120573423074,
+            0.9054687942657693
+          ]
+        },
+        {
+          "lower": 0.6000000000000001,
+          "upper": 0.7000000000000001,
+          "count": 6,
+          "mean_predicted": 0.6583222448825836,
+          "fraction_synthetic": 0.8333333333333334,
+          "fraction_ci": [
+            0.4364971778135299,
+            0.9699466302516934
+          ]
+        },
+        {
+          "lower": 0.7000000000000001,
+          "upper": 0.8,
+          "count": 3,
+          "mean_predicted": 0.7717063426971436,
+          "fraction_synthetic": 0.6666666666666666,
+          "fraction_ci": [
+            0.20765960080204782,
+            0.9385080552796038
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 4,
+          "mean_predicted": 0.8541669398546219,
+          "fraction_synthetic": 1.0,
+          "fraction_ci": [
+            0.5101091635454027,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 29,
+          "mean_predicted": 0.9615783074806477,
+          "fraction_synthetic": 0.9310344827586207,
+          "fraction_ci": [
+            0.7803541984972431,
+            0.9808787338305667
+          ]
+        }
+      ],
+      "ece": 0.09791292328400933,
+      "brier": 0.13879661679535404
+    }
+  }
+}

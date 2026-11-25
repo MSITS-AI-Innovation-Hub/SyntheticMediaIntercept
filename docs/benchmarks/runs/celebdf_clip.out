@@ -1,0 +1,10 @@
+run ca4b7509-4f13-4d17-8add-60017ece7bae | CelebDF-v2-official-test | scored 518 failed 0
+  [threshold 0.5] confusion {'tp': 325, 'fp': 125, 'tn': 53, 'fn': 15}
+    accuracy: 0.730 [0.690, 0.766]
+    tpr: 0.956 [0.928, 0.973]
+    fpr: 0.702 [0.631, 0.765]
+  [val threshold 0.297] confusion {'tp': 331, 'fp': 137, 'tn': 41, 'fn': 9}
+    accuracy: 0.718 [0.678, 0.755]
+    tpr: 0.974 [0.950, 0.986]
+    fpr: 0.770 [0.703, 0.825]
+    AUC 0.822 [0.784, 0.859] EER 0.259
