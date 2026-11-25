@@ -1,0 +1,19 @@
+{
+  "status": "interim_2026-11-24_not_frozen",
+  "label": "measured",
+  "model": "frozen CLIP ViT-L/14 layers 12/16/20 + logistic head (clip-ml-head)",
+  "in_distribution_test_sets_fixed_0_5": {
+    "FF++ c23 (n=104)": {"accuracy": 0.933, "accuracy_ci95": [0.868, 0.967], "fpr": 0.038, "fpr_ci95": [0.011, 0.130]},
+    "DFD actor split (n=104)": {"accuracy": 0.962, "accuracy_ci95": [0.905, 0.985], "fpr": 0.019, "fpr_ci95": [0.003, 0.101]},
+    "RTFS-10k test (n=200)": {"accuracy": 0.935, "accuracy_ci95": [0.892, 0.962], "fpr": 0.090, "fpr_ci95": [0.048, 0.162]}
+  },
+  "unseen_source_leave_one_out_fixed_0_5": {
+    "FF++ held out": {"auc": 0.780, "accuracy": 0.653, "fpr": 0.044},
+    "DFD held out": {"auc": 0.929, "accuracy": 0.844, "fpr": 0.052},
+    "RTFS-10k held out": {"auc": 0.910, "accuracy": 0.823, "fpr": 0.123},
+    "SDFVD (development data, n=106)": {"auc": 0.966, "accuracy": 0.906, "fpr": 0.075, "fpr_ci95": [0.030, 0.179]}
+  },
+  "targets": {"accuracy": ">= 0.85", "false_positive_rate": "< 0.10"},
+  "conclusion": "Targets are met as point estimates on sources the model was trained on. They are not demonstrated on independent footage: held-out FF++ and RTFS-10k miss them and no fresh independent set has been tested. FPR confidence intervals on the small test sets reach or exceed 10%.",
+  "source": "docs/week5-status.md section 9"
+}
