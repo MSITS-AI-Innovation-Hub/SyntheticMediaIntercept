@@ -179,3 +179,15 @@ def test_web_report_route_serves_html(monkeypatch, tmp_path):
     assert "Tier 1: summary for investigators" in r.text
     assert "script-src" not in r.headers["content-security-policy"]
     assert r.headers["x-frame-options"] == "DENY"
+
+
+def test_unreliable_audio_is_explained_and_cannot_flag():
+    a = {"module": "audio_w2v2", "audio_score": 0.95,
+         "segments": [{"segment_seconds": [0, 4], "anomaly_score": 0.95, "anomaly_types": []}],
+         "model": {"val_threshold": None, "calibration": "logistic_head_asvspoof_train",
+                   "unreliable": "MP3 audio: flags most real speech"}}
+    empty = {"module": "video", "segments": [], "note": "no video stream"}
+    page = report_html.render_page(build(empty, a, has_video=False, has_audio=True))
+    assert ">Inconclusive<" in page
+    assert "not reliable for it (MP3 audio: flags most real speech)" in page
+    assert "cannot be flagged" in page

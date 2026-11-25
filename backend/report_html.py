@@ -156,10 +156,19 @@ def _warnings(report: dict) -> list[str]:
                    "the video was only checked by a heuristic that has not been shown to detect manipulation. "
                    + ("Its score did not affect the result." if excluded else "Do not rely on it."))
     if "excluded_from_headline" in conf:
+        notes = conf.get("module_note") or {}
         for name in conf["excluded_from_headline"]:
-            if name != "video" or "video_baseline" not in used:
+            if name in notes:
+                out.append(f"The {name} model is not reliable for this file ({notes[name]}). "
+                           "Its score is listed below but did not affect the result.")
+            elif name != "video" or "video_baseline" not in used:
                 out.append(f"The {name} was only checked by a heuristic that has not been validated. "
                            "Its score is listed below but did not affect the result.")
+        if conf.get("calibration_status") == "trained_model_unreliable_for_input":
+            for name in conf.get("headline_modules", []):
+                if name in notes:
+                    out.append(f"The only model that scored this file is not reliable for it ({notes[name]}). "
+                               "The result therefore cannot be flagged; at most it is inconclusive.")
         if conf.get("overall_score") is not None and conf.get("calibration_status") == "uncalibrated_poc_score":
             out.append("No trained model could score this file. The result comes from heuristic checks "
                        "that have not been shown to detect manipulation. Do not rely on it.")

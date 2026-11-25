@@ -310,3 +310,14 @@ Model: frozen wav2vec2 XLS-R 300M, layer 6 hidden states mean+std pooled over 4 
 | Out-of-domain check (sanity check, not a validation) | 73/24 | 0.959 [0.899, 0.984] / 1.000 / 0.055 [0.022, 0.133] | n/a |
 
 The out-of-domain check used 73 LibriSpeech clips (read audiobook speech from a different corpus and microphones) and 24 macOS `say` text-to-speech clips. Not tested: body-cam, phone-call or noisy field audio, and modern voice-cloning systems. The dev threshold for 10% FPR (0.0037) is not used as an inconclusive band; it would mark most recordings outside ASVspoof.
+
+**Codec check (2026-11-25).** The same kind of clips (30 real LibriSpeech, 12 macOS TTS) re-encoded with ffmpeg; fixed 0.5:
+
+| Encoding | Real flagged (FPR) [95% CI] | Synthetic flagged (TPR) |
+|---|---|---|
+| WAV (PCM) | 0/30 (0.0%) [0.0, 11.4] | 12/12 |
+| AAC 128k | 0/30 (0.0%) [0.0, 11.4] | 12/12 |
+| MP3 128k | **20/30 (66.7%) [48.8, 80.8]** | 12/12 |
+| MP3 64k | **18/30 (60.0%) [42.3, 75.4]** | 12/12 |
+
+MP3 encoding alone makes the model flag most real speech; ASVspoof training audio is uncompressed FLAC. Until the head is retrained with codec-augmented audio, the pipeline marks MP3 sources unreliable (`backend/audio_trained.py`): the audio score is reported but does not set the result, and on its own it can reach "inconclusive" but never "flagged". `docs/format-matrix.md` shows the effect per container.

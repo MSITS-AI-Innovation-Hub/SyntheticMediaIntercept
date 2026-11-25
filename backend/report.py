@@ -159,7 +159,8 @@ def build_report(record: dict, video: dict, audio: dict,
             "The face model only scores videos in which a face is detected.",
             "The audio model was tested on ASVspoof 2019 LA and in one small out-of-domain check "
             "(LibriSpeech speech vs macOS text-to-speech). Its error rates on body-cam, phone or noisy "
-            "audio, and on modern voice cloning, are unknown.",
+            "audio, and on modern voice cloning, are unknown. On MP3 audio it flags most real speech "
+            "(60-67% in a codec check), so it does not set the result for MP3 files.",
             "Heuristic module scores are reported for completeness but do not set the result when a "
             "trained model scored the file.",
             "No DPS sample media was used to build or test this tool.",

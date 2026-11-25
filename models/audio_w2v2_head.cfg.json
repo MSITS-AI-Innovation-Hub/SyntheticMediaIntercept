@@ -72,5 +72,74 @@
    1.0
   ],
   "not_tested": "body-cam, phone-call or noisy field audio; modern voice-cloning systems"
+ },
+ "codec_check_fixed_0_5": {
+  "label": "small codec check, not a validation",
+  "date": "2026-11-25",
+  "clips": "30 real LibriSpeech clips and 12 macOS text-to-speech clips from the out-of-domain check, each re-encoded with ffmpeg",
+  "results": {
+   "wav": {
+    "n_real": 30,
+    "n_synthetic": 12,
+    "fpr": 0.0,
+    "fpr_ci95": [
+     0.0,
+     0.114
+    ],
+    "tpr": 1.0,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+     0.916,
+     1.0
+    ]
+   },
+   "aac_128k": {
+    "n_real": 30,
+    "n_synthetic": 12,
+    "fpr": 0.0,
+    "fpr_ci95": [
+     0.0,
+     0.114
+    ],
+    "tpr": 1.0,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+     0.916,
+     1.0
+    ]
+   },
+   "mp3_128k": {
+    "n_real": 30,
+    "n_synthetic": 12,
+    "fpr": 0.667,
+    "fpr_ci95": [
+     0.488,
+     0.808
+    ],
+    "tpr": 1.0,
+    "accuracy": 0.524,
+    "accuracy_ci95": [
+     0.377,
+     0.666
+    ]
+   },
+   "mp3_64k": {
+    "n_real": 30,
+    "n_synthetic": 12,
+    "fpr": 0.6,
+    "fpr_ci95": [
+     0.423,
+     0.754
+    ],
+    "tpr": 1.0,
+    "accuracy": 0.571,
+    "accuracy_ci95": [
+     0.422,
+     0.709
+    ]
+   }
+  },
+  "finding": "MP3 encoding makes the model flag most real speech; WAV and AAC do not. The pipeline marks MP3 sources unreliable (backend/audio_trained.py UNRELIABLE_CODECS).",
+  "fix": "retrain the head with codec-augmented training audio (MP3 at several bitrates) and re-run this check"
  }
 }

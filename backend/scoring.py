@@ -19,6 +19,12 @@ against its own validation threshold (documented, not tuned on test data):
   * any headline module >= its val_threshold  -> "inconclusive"
   * otherwise                                 -> "not_flagged"
 
+A trained model that is known to fail on this kind of input (its result
+carries model["unreliable"], e.g. the audio model on MP3) is treated like
+a heuristic: reported, kept out of the headline, and, when nothing more
+reliable scored the file, never able to produce "flagged" on its own;
+the band stops at "inconclusive".
+
 Calibration status is stated per module: the video model is Platt scaled
 on validation data only (`platt_scaled_val_only`), the audio model is a
 logistic head fitted on ASVspoof training data
@@ -39,14 +45,16 @@ def _module(result: dict) -> dict | None:
     for key in ("video_score", "audio_score"):
         if result.get(key) is not None:
             model = result.get("model", {})
-            return {"score": float(result[key]), "kind": "trained",
+            return {"score": float(result[key]),
+                    "kind": "unreliable" if model.get("unreliable") else "trained",
+                    "note": model.get("unreliable"),
                     "calibration": model.get("calibration", "platt_scaled_val_only"),
                     "val_threshold": model.get("val_threshold")}
     score = _mean(result["segments"])
     if score is None:
         return None
-    return {"score": score, "kind": "heuristic", "calibration": "uncalibrated_poc_score",
-            "val_threshold": None}
+    return {"score": score, "kind": "heuristic", "note": None,
+            "calibration": "uncalibrated_poc_score", "val_threshold": None}
 
 
 def _band(modules: list[dict]) -> str:
@@ -62,6 +70,10 @@ def _calibration(head: dict) -> tuple[str, str]:
     if statuses == {"platt_scaled_val_only"}:
         return "platt_scaled_val_only", ("Platt scaling was fitted on validation data only and has not "
                                          "been validated on independent footage. Not a probability of fakeness.")
+    if any(m["kind"] == "unreliable" for m in head.values()):
+        return "trained_model_unreliable_for_input", (
+            "No model that is reliable for this file scored it; see module_note. The result is "
+            "capped at inconclusive. Not a probability.")
     if all(m["kind"] == "trained" for m in head.values()):
         return "trained_models_val_only", ("Trained model scores, each calibrated only on its own "
                                            "training or validation data (see module_calibration). Not "
@@ -90,18 +102,26 @@ def score(video: dict, audio: dict) -> dict:
             top_segments.append({"module": module, **seg})
     top_segments.sort(key=lambda s: s["anomaly_score"], reverse=True)
     status, note = _calibration(head) if head else ("no_score", "No module produced a score.")
+    if trained:
+        band = _band(list(trained.values()))
+    elif head:
+        band = _band([{"score": overall, "val_threshold": None}])
+        if band == "flagged_at_fixed_0.5" and any(m["kind"] == "unreliable" for m in head.values()):
+            band = "inconclusive"
+    else:
+        band = "no_score"
     return {
         "overall_score": round(overall, 4) if overall is not None else None,
         "breakdown": {n: round(m["score"], 4) for n, m in modules.items()},
         "module_calibration": {n: m["calibration"] for n, m in modules.items()},
         "module_kind": {n: m["kind"] for n, m in modules.items()},
         "module_val_threshold": {n: m["val_threshold"] for n, m in modules.items()},
+        "module_note": {n: m["note"] for n, m in modules.items() if m["note"]},
         "headline_modules": sorted(head),
         "excluded_from_headline": sorted(set(modules) - set(head)),
         "calibration_status": status,
         "calibration_note": note,
-        "decision_band": (_band(list(trained.values())) if trained else
-                          _band([{"score": overall, "val_threshold": None}]) if head else "no_score"),
+        "decision_band": band,
         "val_threshold_used_for_band": head[top]["val_threshold"] if top else None,
         "top_segments": top_segments[:5],
     }
