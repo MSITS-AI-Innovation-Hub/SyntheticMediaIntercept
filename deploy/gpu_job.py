@@ -41,6 +41,7 @@ finish() {
   echo "$1" | aws s3 cp - "$P/status.txt"
   aws s3 cp /var/log/job.log "$P/log.txt"
   shutdown -h now
+  exit 0
 }
 mkdir -p /opt/job/repo /opt/job/out && cd /opt/job
 aws s3 cp "$P/code.tar.gz" . && tar -xzf code.tar.gz -C repo || finish failed_setup
@@ -106,7 +107,7 @@ def launch(a) -> None:
     subnet, sg = _network()
     ami = ssm.get_parameter(Name=AMI_PARAM)["Parameter"]["Value"]
     ud = (USERDATA.replace("__MAX_MIN__", str(int(a.max_hours * 60))).replace("__BUCKET__", bkt)
-          .replace("__PREFIX__", prefix).replace("__NAME__", a.name))
+          .replace("__PREFIX__", prefix.rstrip("/")).replace("__NAME__", a.name))
     r = ec2.run_instances(
         ImageId=ami, InstanceType=a.instance_type, MinCount=1, MaxCount=1, UserData=ud,
         IamInstanceProfile={"Name": NAME}, InstanceInitiatedShutdownBehavior="terminate",
