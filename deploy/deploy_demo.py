@@ -8,9 +8,15 @@ Architecture (see docs/aws-deployment-design.md):
   * Management is through SSM Session Manager (no inbound ports, no key pair).
   * Uploads are deleted after analysis, reports after 24 h. CloudTrail is the account's Control Tower trail.
 
-Usage: python deploy/deploy_demo.py up | update | down | status
+Usage: python deploy/deploy_demo.py up --user NAME --password-file FILE | update | status
+       python deploy/deploy_demo.py retire --instance ID --distribution ID | down
+  up creates a demo whose only login is NAME with the password in FILE (read, hashed, never
+    printed). Create FILE yourself, e.g. in a terminal:
+      read -s P && printf '%s' "$P" > ~/.deeptrace_demo_password && chmod 600 ~/.deeptrace_demo_password
   update ships the current code to the running demo (same instance, CloudFront address and
-  login), downloads the pinned models, restarts the service and runs a smoke test.
+    login), downloads the pinned models, restarts the service and runs a smoke test.
+  retire disables a named old CloudFront distribution and terminates a named old instance,
+    leaving everything else (including the current demo's settings) alone.
 Needs AWS profile `deeptrace` and the network file %TEMP%/net.txt ("vpc subnet sg"), subnet2.txt for a 2nd AZ.
 """
 import io, json, os, secrets, sys, tarfile, tempfile, time
@@ -75,7 +81,10 @@ open("/etc/deeptrace.env", "w").write(
     % (g("users"), g("session_secret"), g("origin_secret")))
 PY
 chmod 600 /etc/deeptrace.env
-HF_HOME=/opt/deeptrace/hf /opt/deeptrace/venv/bin/python -c "from transformers import CLIPModel; CLIPModel.from_pretrained('openai/clip-vit-large-patch14')"
+HF_HOME=/opt/deeptrace/hf /opt/deeptrace/venv/bin/python -c "
+from transformers import AutoModel, CLIPModel
+AutoModel.from_pretrained('facebook/wav2vec2-xls-r-300m', revision='1a640f32ac3e39899438a2931f9924c02f080a54')
+CLIPModel.from_pretrained('openai/clip-vit-large-patch14', revision='32bd64288804d66eefd0ccbe215aa642df71cc41')"
 chown -R deeptrace:deeptrace /opt/deeptrace /var/lib/deeptrace
 cat > /etc/systemd/system/deeptrace.service <<'UNIT'
 [Unit]
@@ -97,14 +106,21 @@ echo BOOTSTRAP_DONE
 """
 
 
-def up():
+def _network() -> tuple[str, list[str]]:
+    """The VPC and public subnets in every zone (the demo needs a public address)."""
+    subnets = [x for x in ec2.describe_subnets()["Subnets"] if x["MapPublicIpOnLaunch"]]
+    vpc = subnets[0]["VpcId"]
+    return vpc, [x["SubnetId"] for x in sorted(subnets, key=lambda x: x["AvailabilityZone"]) if x["VpcId"] == vpc]
+
+
+def up(user: str, password_file: str):
     from backend.web import hash_password
-    net = (TMP / "net.txt").read_text().split()
-    vpc = net[0]
-    subnets = [net[1]] + ([(TMP / "subnet2.txt").read_text().strip()] if (TMP / "subnet2.txt").exists() else [])
-    pw = secrets.token_urlsafe(16)
+    pw = Path(password_file).expanduser().read_text().strip()
+    if len(pw) < 12:
+        sys.exit("use a password of at least 12 characters")
+    vpc, subnets = _network()
     origin = secrets.token_urlsafe(32)
-    for n, v in (("users", json.dumps({"demo": hash_password(pw)})), ("session_secret", secrets.token_urlsafe(32)),
+    for n, v in (("users", json.dumps({user: hash_password(pw)})), ("session_secret", secrets.token_urlsafe(32)),
                  ("origin_secret", origin)):
         ssm.put_parameter(Name=f"/deeptrace/demo/{n}", Value=v, Type="SecureString", Overwrite=True)
     s3.put_object(Bucket=BUCKET, Key="demo/app.tar.gz", Body=build_tar(), ServerSideEncryption="AES256")
@@ -161,7 +177,7 @@ def up():
     d = cf.create_distribution(DistributionConfig=cfg)["Distribution"]
     save(distribution=d["Id"], domain=d["DomainName"])
     print("distribution", d["Id"], "https://" + d["DomainName"])
-    print("LOGIN user: demo   password:", pw)
+    print("login user:", user, "(password: the one in", password_file + "; not printed)")
     print("Bootstrap takes about 10 minutes; check with: python deploy/deploy_demo.py status")
 
 
@@ -197,10 +213,13 @@ echo UPDATE_DONE
 
 def update():
     """Ship the current code to the running demo; the address and login stay the same."""
-    inst = ec2.describe_instances(Filters=[{"Name": "tag:Name", "Values": [NAME]},
-                                           {"Name": "instance-state-name", "Values": ["running"]}])["Reservations"]
-    assert inst, "no running demo instance"
-    iid = inst[0]["Instances"][0]["InstanceId"]
+    running = [i["InstanceId"] for r in ec2.describe_instances(Filters=[
+        {"Name": "tag:Name", "Values": [NAME]}, {"Name": "instance-state-name", "Values": ["running"]}])["Reservations"]
+        for i in r["Instances"]]
+    iid = state().get("instance") if state().get("instance") in running else None
+    if iid is None:
+        assert len(running) == 1, f"running demo instances {running}: run from the machine that ran `up`"
+        iid = running[0]
     s3.put_object(Bucket=BUCKET, Key="demo/app.tar.gz", Body=build_tar(), ServerSideEncryption="AES256")
     cid = ssm.send_command(InstanceIds=[iid], DocumentName="AWS-RunShellScript", TimeoutSeconds=600,
                            Parameters={"commands": [UPDATE_SCRIPT.replace("__BUCKET__", BUCKET)],
@@ -227,6 +246,32 @@ def status():
         print("distribution status:", cf.get_distribution(Id=s["distribution"])["Distribution"]["Status"])
 
 
+def retire(instance: str, distribution: str):
+    """Take down one old demo by ID; the current demo's settings are untouched."""
+    cfg = cf.get_distribution_config(Id=distribution)
+    c = cfg["DistributionConfig"]
+    if c["Enabled"]:
+        c["Enabled"] = False
+        cf.update_distribution(Id=distribution, DistributionConfig=c, IfMatch=cfg["ETag"])
+        print("distribution", distribution, "disabled; it can be deleted once its status is Deployed")
+    elif cf.get_distribution(Id=distribution)["Distribution"]["Status"] == "Deployed":
+        cf.delete_distribution(Id=distribution, IfMatch=cf.get_distribution_config(Id=distribution)["ETag"])
+        print("distribution", distribution, "deleted")
+    else:
+        print("distribution", distribution, "still disabling; run retire again later to delete it")
+    inst = ec2.describe_instances(InstanceIds=[instance])["Reservations"][0]["Instances"][0]
+    if inst["State"]["Name"] != "terminated":
+        ec2.terminate_instances(InstanceIds=[instance])
+        ec2.get_waiter("instance_terminated").wait(InstanceIds=[instance])
+        print("instance", instance, "terminated")
+    for g in inst.get("SecurityGroups", []):
+        if g["GroupName"].startswith(f"{NAME}-sg-"):
+            try:
+                ec2.delete_security_group(GroupId=g["GroupId"]); print("security group", g["GroupId"], "deleted")
+            except Exception as e:
+                print("security group", g["GroupId"], "delete later:", str(e)[:100])
+
+
 def down():
     s = state()
     if s.get("distribution"):
@@ -250,4 +295,17 @@ def down():
 
 
 if __name__ == "__main__":
-    {"up": up, "update": update, "down": down, "status": status}[sys.argv[1]]()
+    import argparse
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("up"); p.add_argument("--user", required=True); p.add_argument("--password-file", required=True)
+    p = sub.add_parser("retire"); p.add_argument("--instance", required=True); p.add_argument("--distribution", required=True)
+    for name in ("update", "down", "status"):
+        sub.add_parser(name)
+    a = ap.parse_args()
+    if a.cmd == "up":
+        up(a.user, a.password_file)
+    elif a.cmd == "retire":
+        retire(a.instance, a.distribution)
+    else:
+        {"update": update, "down": down, "status": status}[a.cmd]()
