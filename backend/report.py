@@ -40,10 +40,15 @@ def _tools() -> dict:
 
 def _validation_summary() -> dict:
     p = REPO / "docs" / "benchmarks" / "validation_summary.json"
-    if p.exists():
-        return json.loads(p.read_text())
-    return {"status": "not_available",
-            "note": "No frozen validation summary is bundled with this build."}
+    if not p.exists():
+        return {"status": "not_available",
+                "note": "No frozen validation summary is bundled with this build."}
+    summary = json.loads(p.read_text())
+    # Results added after the freeze live in their own file, so the frozen one never changes.
+    later = REPO / "docs" / "benchmarks" / "post_freeze_results.json"
+    if later.exists():
+        summary["post_freeze"] = json.loads(later.read_text())
+    return summary
 
 
 def _examination(record: dict, ctx: dict, confidence: dict, models: list) -> tuple[dict, list]:

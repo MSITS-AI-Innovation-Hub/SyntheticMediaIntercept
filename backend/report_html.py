@@ -485,6 +485,28 @@ def _validation(report: dict) -> str:
                   _metrics_table("Audio model test sets", audio)]
         if v.get("audio_conclusion"):
             parts.append(f"<div class='callout info'>{_e(v['audio_conclusion'])}</div>")
+    parts.append(_post_freeze(v.get("post_freeze")))
+    return "".join(parts)
+
+
+POST_FREEZE_SECTIONS = (
+    ("video_robustness_fixed_0_5", "Video model under field conditions"),
+    ("audio_test_sets_fixed_0_5", "Audio model on further test sets"),
+    ("audio_field_conditions_fixed_0_5", "Audio model under field conditions"),
+)
+
+
+def _post_freeze(pf: dict | None) -> str:
+    """Results added after the freeze, as their own dated section."""
+    if not isinstance(pf, dict):
+        return ""
+    parts = [f"<h3>Added after the freeze ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>",
+             f"<p class='small'>{_e(pf.get('note'))}</p>"]
+    for key, title in POST_FREEZE_SECTIONS:
+        for label, rows in (pf.get(key) or {}).items():
+            parts.append(_metrics_table(f"{title}: {label}", rows))
+    for note in pf.get("conclusions", []):
+        parts.append(f"<div class='callout info'>{_e(note)}</div>")
     return "".join(parts)
 
 
