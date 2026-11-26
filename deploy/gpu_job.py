@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 S = boto3.Session(profile_name=os.environ.get("AWS_PROFILE", "deeptrace"), region_name="us-east-1")
 ec2, iam, s3, ssm = (S.client(x) for x in ("ec2", "iam", "s3", "ssm"))
 NAME = "deeptrace-gpu-job"
-AMI_PARAM = "/aws/service/deeplearning/ami/x86_64/oss-nvidia-driver-gpu-pytorch-2.7-ubuntu-22.04/latest/ami-id"
+AMI_PARAM = "/aws/service/deeplearning/ami/x86_64/oss-nvidia-driver-gpu-pytorch-2.14-ubuntu-26.04/latest/ami-id"
 
 
 def bucket() -> str:

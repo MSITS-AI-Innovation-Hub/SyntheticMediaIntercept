@@ -4,7 +4,12 @@
 # format matrix with SDFVD. Runs from the repo root on a Deep Learning AMI.
 # Outputs go to /opt/job/out, which the launcher uploads to S3.
 set -euxo pipefail
-PY=/opt/pytorch/bin/python
+# The AMI's PyTorch environment: the first python that imports torch with CUDA.
+PY=""
+for c in /opt/pytorch/bin/python /opt/conda/bin/python "$(command -v python3)"; do
+  if [ -x "$c" ] && "$c" -c "import torch; assert torch.cuda.is_available()" 2>/dev/null; then PY=$c; break; fi
+done
+test -n "$PY" || { echo "no python with CUDA torch found"; exit 1; }
 OUT=/opt/job/out
 WORK=/opt/job/work
 mkdir -p "$OUT" "$WORK"
