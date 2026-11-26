@@ -99,8 +99,9 @@ def header(user: str | None, active: str = "") -> str:
     nav = ""
     if user:
         links = (("new", "/", "New analysis"), ("reports", "/reports", "Reports"))
+        current = " aria-current='page'"
         nav = "<nav aria-label='Main'>" + "".join(
-            f"<a href='{href}'{' aria-current=\"page\"' if key == active else ''}>{label}</a>"
+            f"<a href='{href}'{current if key == active else ''}>{label}</a>"
             for key, href, label in links) + (
             f"<span class='small'>{_e(user)}</span><form method='post' action='/logout'>"
             "<button class='linkbtn'>Sign out</button></form></nav>")

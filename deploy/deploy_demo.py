@@ -168,8 +168,11 @@ def up():
 UPDATE_SCRIPT = r"""set -e
 cd /tmp
 /opt/deeptrace/venv/bin/python -c "import boto3; boto3.client('s3', region_name='us-east-1').download_file('__BUCKET__', 'demo/app.tar.gz', '/tmp/app.tar.gz')"
+# Stage and compile with the server's own Python before touching the running code.
+rm -rf /tmp/dt_new && mkdir /tmp/dt_new && tar xzf /tmp/app.tar.gz -C /tmp/dt_new
+/opt/deeptrace/venv/bin/python -m compileall -q /tmp/dt_new/backend /tmp/dt_new/scripts || { echo "COMPILE_FAILED: live code left as it was"; exit 1; }
 rm -rf /opt/deeptrace/backend /opt/deeptrace/models /opt/deeptrace/scripts /opt/deeptrace/docs
-tar xzf /tmp/app.tar.gz -C /opt/deeptrace
+cp -a /tmp/dt_new/. /opt/deeptrace/
 export HF_HOME=/opt/deeptrace/hf PYTHONPATH=/opt/deeptrace
 /opt/deeptrace/venv/bin/python -c "
 from transformers import AutoModel, CLIPModel
@@ -178,13 +181,16 @@ CLIPModel.from_pretrained('openai/clip-vit-large-patch14', revision='32bd6428880
 ffmpeg -v error -y -f lavfi -i 'sine=frequency=330:duration=6' /tmp/smoke.wav
 /opt/deeptrace/venv/bin/python -c "
 import tempfile
+from backend import web
 from backend.pipeline import analyze
 r = analyze('/tmp/smoke.wav', {}, tempfile.mkdtemp())
 assert r['modules_used'][1] == 'audio_w2v2', r['modules_used']
 print('SMOKE', r['modules_used'], r['confidence']['decision_band'], r['model_versions']['report'])"
 chown -R deeptrace:deeptrace /opt/deeptrace
+systemctl reset-failed deeptrace || true
 systemctl restart deeptrace
-for i in $(seq 1 30); do curl -sf localhost:8000/healthz && break; sleep 2; done
+for i in $(seq 1 60); do curl -sf localhost:8000/healthz >/dev/null && break; sleep 2; done
+curl -sf localhost:8000/healthz >/dev/null || { echo "HEALTHCHECK_FAILED"; journalctl -u deeptrace --no-pager -n 20; exit 1; }
 echo UPDATE_DONE
 """
 
