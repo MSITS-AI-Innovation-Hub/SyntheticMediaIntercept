@@ -8,10 +8,12 @@ Architecture (see docs/aws-deployment-design.md):
   * Management is through SSM Session Manager (no inbound ports, no key pair).
   * Uploads are deleted after analysis, reports after 24 h. CloudTrail is the account's Control Tower trail.
 
-Usage: python deploy/deploy_demo.py up   |   python deploy/deploy_demo.py down   |   python deploy/deploy_demo.py status
+Usage: python deploy/deploy_demo.py up | update | down | status
+  update ships the current code to the running demo (same instance, CloudFront address and
+  login), downloads the pinned models, restarts the service and runs a smoke test.
 Needs AWS profile `deeptrace` and the network file %TEMP%/net.txt ("vpc subnet sg"), subnet2.txt for a 2nd AZ.
 """
-import io, json, secrets, sys, tarfile, tempfile, time
+import io, json, os, secrets, sys, tarfile, tempfile, time
 from pathlib import Path
 import boto3
 
@@ -19,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 S = boto3.Session(profile_name="deeptrace", region_name="us-east-1")
 ec2, iam, ssm, s3, cf = (S.client(x) for x in ("ec2", "iam", "ssm", "s3", "cloudfront"))
-BUCKET = "deeptrace-123456789012-artifacts"
+BUCKET = os.environ.get("DEEPTRACE_ARTIFACTS_BUCKET") or \
+    f"deeptrace-{S.client('sts').get_caller_identity()['Account']}-artifacts"
 NAME = "deeptrace-demo"
 TMP = Path(tempfile.gettempdir())
 STATE = TMP / "deeptrace_demo_state.json"
@@ -35,8 +38,9 @@ def save(**kw):
 
 def build_tar():
     keep = ["backend", "models/clip_ml_head.npz", "models/clip_ml_head.cfg.json",
-            "models/face_detection_yunet_2023mar.onnx", "scripts/deeptrace_face.py", "scripts/dt_common.py",
-            "docs/benchmarks/validation_summary.json"]
+            "models/face_detection_yunet_2023mar.onnx", "models/audio_w2v2_head.npz",
+            "models/audio_w2v2_head.cfg.json", "models/registry.json", "scripts/deeptrace_face.py",
+            "scripts/dt_common.py", "scripts/audio_asvspoof.py", "docs/benchmarks/validation_summary.json"]
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as t:
         for k in keep:
@@ -161,6 +165,53 @@ def up():
     print("Bootstrap takes about 10 minutes; check with: python deploy/deploy_demo.py status")
 
 
+UPDATE_SCRIPT = r"""set -e
+cd /tmp
+/opt/deeptrace/venv/bin/python -c "import boto3; boto3.client('s3', region_name='us-east-1').download_file('__BUCKET__', 'demo/app.tar.gz', '/tmp/app.tar.gz')"
+rm -rf /opt/deeptrace/backend /opt/deeptrace/models /opt/deeptrace/scripts /opt/deeptrace/docs
+tar xzf /tmp/app.tar.gz -C /opt/deeptrace
+export HF_HOME=/opt/deeptrace/hf PYTHONPATH=/opt/deeptrace
+/opt/deeptrace/venv/bin/python -c "
+from transformers import AutoModel, CLIPModel
+AutoModel.from_pretrained('facebook/wav2vec2-xls-r-300m', revision='1a640f32ac3e39899438a2931f9924c02f080a54')
+CLIPModel.from_pretrained('openai/clip-vit-large-patch14', revision='32bd64288804d66eefd0ccbe215aa642df71cc41')"
+ffmpeg -v error -y -f lavfi -i 'sine=frequency=330:duration=6' /tmp/smoke.wav
+/opt/deeptrace/venv/bin/python -c "
+import tempfile
+from backend.pipeline import analyze
+r = analyze('/tmp/smoke.wav', {}, tempfile.mkdtemp())
+assert r['modules_used'][1] == 'audio_w2v2', r['modules_used']
+print('SMOKE', r['modules_used'], r['confidence']['decision_band'], r['model_versions']['report'])"
+chown -R deeptrace:deeptrace /opt/deeptrace
+systemctl restart deeptrace
+for i in $(seq 1 30); do curl -sf localhost:8000/healthz && break; sleep 2; done
+echo UPDATE_DONE
+"""
+
+
+def update():
+    """Ship the current code to the running demo; the address and login stay the same."""
+    inst = ec2.describe_instances(Filters=[{"Name": "tag:Name", "Values": [NAME]},
+                                           {"Name": "instance-state-name", "Values": ["running"]}])["Reservations"]
+    assert inst, "no running demo instance"
+    iid = inst[0]["Instances"][0]["InstanceId"]
+    s3.put_object(Bucket=BUCKET, Key="demo/app.tar.gz", Body=build_tar(), ServerSideEncryption="AES256")
+    cid = ssm.send_command(InstanceIds=[iid], DocumentName="AWS-RunShellScript", TimeoutSeconds=600,
+                           Parameters={"commands": [UPDATE_SCRIPT.replace("__BUCKET__", BUCKET)],
+                                       "executionTimeout": ["3600"]})["Command"]["CommandId"]
+    print("update sent to", iid, "command", cid)
+    while True:
+        time.sleep(15)
+        try:
+            r = ssm.get_command_invocation(CommandId=cid, InstanceId=iid)
+        except ssm.exceptions.InvocationDoesNotExist:
+            continue
+        if r["Status"] not in ("Pending", "InProgress", "Delayed"):
+            break
+    print(r["Status"])
+    print((r["StandardOutputContent"] + r["StandardErrorContent"])[-2500:])
+
+
 def status():
     s = state()
     print(json.dumps(s, indent=1))
@@ -193,4 +244,4 @@ def down():
 
 
 if __name__ == "__main__":
-    {"up": up, "down": down, "status": status}[sys.argv[1]]()
+    {"up": up, "update": update, "down": down, "status": status}[sys.argv[1]]()
