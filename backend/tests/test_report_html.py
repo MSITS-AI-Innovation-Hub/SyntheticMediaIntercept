@@ -150,8 +150,9 @@ def test_independent_video_note_only_when_video_set_the_result():
 def test_bundled_summary_includes_the_audio_model():
     page = report_html.render_page(build(clip_video(0.2), NONE))
     assert "Audio model test sets" in page
-    assert "ASVspoof 2019 LA eval, attacks unseen in training (n=71,237)" in page
+    assert "ASVspoof 2019 LA eval, as MP3 64k/128k (n=71,237)" in page
     assert "99.7% (99.7% to 99.8%) <span class='pass'>meets</span>" in page
+    assert "13.3% (5.3% to 29.7%) <span class='miss'>misses</span>" in page
 
 
 def test_write_report_saves_html(tmp_path):

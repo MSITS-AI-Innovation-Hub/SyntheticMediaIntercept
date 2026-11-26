@@ -321,3 +321,15 @@ The out-of-domain check used 73 LibriSpeech clips (read audiobook speech from a 
 | MP3 64k | **18/30 (60.0%) [42.3, 75.4]** | 12/12 |
 
 MP3 encoding alone makes the model flag most real speech; ASVspoof training audio is uncompressed FLAC. Until the head is retrained with codec-augmented audio, the pipeline marks MP3 sources unreliable (`backend/audio_trained.py`): the audio score is reported but does not set the result, and on its own it can reach "inconclusive" but never "flagged". `docs/format-matrix.md` shows the effect per container.
+
+**MP3-augmented refit (2026-11-26).** Following `docs/audio-codec-protocol.md` (written before the run), the head was refit on an AWS g5.xlarge (job `audio_codec-20261126T010536Z`, commit 1d44455) with an MP3 copy of every LA train and dev utterance; regularisation 1e-4 was chosen on dev (clean + MP3, EER 0.001); LA eval was scored once. The codec check ran through `backend/audio_trained.py` on the same instance (fp16) for both heads.
+
+| Fixed 0.5 | Previous head | MP3-augmented head |
+|---|---|---|
+| LA eval clean (n=71,237): acc / FPR [95% CI] | 0.9974 / 0.0016 [0.0009, 0.0028] | 0.9952 / 0.0027 [0.0018, 0.0042] |
+| LA eval as MP3 64k/128k (n=71,237): acc / FPR [CI] | not measured | 0.9973 / 0.0033 [0.0022, 0.0049] |
+| Codec check, real flagged as WAV / AAC / MP3 128k / MP3 64k (of 30) | 0 / 1 / 21 / 22 | 1 / 3 / 4 / 4 |
+| Codec check, synthetic flagged (of 12, every format) | 12 | 12 |
+
+Per protocol rule 6 the MP3 false-positive rate is now comparable to clean audio (LA eval 0.33% vs 0.27%; codec check 4/30 vs 1/30 and 3/30), so the MP3 "unreliable" rule was removed. The cost is a small rise in clean false positives on LA eval (0.16% to 0.27%). The previous head's figures on this GPU differ slightly from the earlier CPU run (MP3 21/30 and 22/30 vs 20/30 and 18/30), from fp16 vs fp32 and ffmpeg versions. Outside ASVspoof the evidence remains small: 3-13% of real clips flagged depending on format, with intervals reaching 17-30%.
+

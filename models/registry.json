@@ -8,9 +8,9 @@
     "backbone": "facebook/wav2vec2-xls-r-300m@1a640f32ac3e39899438a2931f9924c02f080a54",
     "config": "models/audio_w2v2_head.cfg.json",
     "head": "models/audio_w2v2_head.npz",
-    "head_sha256": "e2a1f7818ecd50522a0bc650c7443b733da5ff60c8243ae947d0bfe242ec9629",
-    "status": "trained_asvspoof2019_la",
-    "version": "w2v2-asvspoof-head-1"
+    "head_sha256": "119af2ef9e3db3789b3367adb81303f414f1012eb07d8ff2fdd61814f79ac747",
+    "status": "trained_asvspoof2019_la_mp3_augmented",
+    "version": "w2v2-asvspoof-head-2"
   },
   "face_detector_yunet": {
     "files": [
