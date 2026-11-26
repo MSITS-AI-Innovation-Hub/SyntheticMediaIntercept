@@ -7,11 +7,15 @@ frozen docs/benchmarks/validation_summary.json is never touched; the report adds
 this file as a separate, dated section.
 
   python scripts/summarize_postfreeze.py RUNS_DIR [RUNS_DIR ...] [--out FILE]
+
+Reviewed conclusions, written by a person after reading the figures, are taken from
+docs/benchmarks/post_freeze_conclusions.txt (one paragraph per conclusion).
 """
 import argparse, json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CONCLUSIONS = ROOT / "docs" / "benchmarks" / "post_freeze_conclusions.txt"
 SETS = {  # dataset-name prefix -> (section, label shown in the report)
     "RTFS-10k-test": ("video_robustness_fixed_0_5", "RTFS-10k test (the frozen test set, 100 real + 100 fake)"),
     "SDFVD": ("video_robustness_fixed_0_5", "SDFVD (development data, 53 real + 53 fake)"),
@@ -64,6 +68,8 @@ def summarize(run_dirs: list[Path]) -> dict:
         out["sources"][name] = {"run_id": rec.get("run_id"), "record": path.name,
                                 "git_commit": rec.get("environment", {}).get("git_commit"),
                                 "detector": rec.get("detector", {})}
+    if CONCLUSIONS.exists():
+        out["conclusions"] = [" ".join(p.split()) for p in CONCLUSIONS.read_text().split("\n\n") if p.strip()]
     return out
 
 

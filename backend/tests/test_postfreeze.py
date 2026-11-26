@@ -69,3 +69,16 @@ def test_report_shows_post_freeze_section_and_frozen_file_is_untouched(tmp_path,
     assert "Video model under field conditions: RTFS-10k test" in page and "480p, H.264 CRF 30" in page
     assert "Audio model on further test sets: In-the-Wild" in page
     assert frozen.read_bytes() == before
+
+
+def test_unscored_files_are_named_and_field_warning_shown():
+    pf = {"status": "post_freeze_2026-11-26", "note": "n",
+          "video_robustness_fixed_0_5": {"Set A": {"Low light": {"n": 124, "failed": 76, "accuracy": 0.48,
+                                                                "accuracy_ci95": [0.4, 0.57], "fpr": 0.0,
+                                                                "fpr_ci95": [0.0, 0.06]}}}}
+    html = report_html._post_freeze(pf)
+    assert "Low light (no score for 76 of 200 files)" in html
+    r = {"confidence": {"headline_modules": ["video"]}, "validation_summary": {"post_freeze": pf}}
+    assert "Heavy compression, motion blur and low light" in report_html._field_conditions_note(r)
+    r["confidence"]["headline_modules"] = ["audio"]
+    assert report_html._field_conditions_note(r) == ""

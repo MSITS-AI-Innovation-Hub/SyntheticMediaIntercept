@@ -1,0 +1,1185 @@
+{
+  "schema_version": "benchmark-run/3",
+  "run_id": "31077d72-4179-41f3-a909-fc47b6cfb4ef",
+  "started_utc": "2026-11-26T22:08:57.427586+00:00",
+  "finished_utc": "2026-11-26T22:13:19.502368+00:00",
+  "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+  },
+  "dataset": {
+    "name": "SDFVD__low_light_noise",
+    "manifest": "/opt/job/work/sdfvd_deg/low_light_noise/manifest.csv",
+    "manifest_sha256": "9047afab8087b01ea80c8f62c6e4a1fdba223647b87fe1073dc571e522740b24",
+    "fingerprint_sha256": "5cc8ea9a89929fb37de7e278e877370d52d9a624d18b0cb2e08b40242c6e1cc6",
+    "n_items": 106,
+    "n_scored": 46,
+    "n_failed": 60
+  },
+  "config": {
+    "threshold": 0.5,
+    "seed": 0,
+    "n_boot": 2000
+  },
+  "environment": {
+    "deeptrace_version": "0.1.0",
+    "git_commit": null,
+    "python": "3.13.18",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+    "numpy": "2.3.5"
+  },
+  "metrics": {
+    "n": 46,
+    "n_synthetic": 25,
+    "n_authentic": 21,
+    "threshold": 0.5,
+    "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 21,
+      "fn": 25
+    },
+    "accuracy": {
+      "estimate": 0.45652173913043476,
+      "lower": 0.32154733782284584,
+      "upper": 0.5981981894019872,
+      "confidence": 0.95,
+      "n": 46
+    },
+    "tpr": {
+      "estimate": 0.0,
+      "lower": 0.0,
+      "upper": 0.13319225093904843,
+      "confidence": 0.95,
+      "n": 25
+    },
+    "fpr": {
+      "estimate": 0.0,
+      "lower": 0.0,
+      "upper": 0.15463901892484688,
+      "confidence": 0.95,
+      "n": 21
+    },
+    "fnr": {
+      "estimate": 1.0,
+      "lower": 0.8668077490609516,
+      "upper": 1.0,
+      "confidence": 0.95,
+      "n": 25
+    },
+    "roc_auc": {
+      "estimate": 0.7238095238095238,
+      "lower": 0.5694761904761906,
+      "upper": 0.8647619047619047,
+      "confidence": 0.95,
+      "n": 46
+    },
+    "eer": 0.32666666666666666,
+    "calibration": {
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 46,
+          "mean_predicted": 0.0001298721072632128,
+          "fraction_synthetic": 0.5434782608695652,
+          "fraction_ci": [
+            0.40180181059801273,
+            0.678452662177154
+          ]
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.30000000000000004,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.30000000000000004,
+          "upper": 0.4,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6000000000000001,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.6000000000000001,
+          "upper": 0.7000000000000001,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.7000000000000001,
+          "upper": 0.8,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 0,
+          "mean_predicted": null,
+          "fraction_synthetic": null,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "ece": 0.543348388762302,
+      "brier": 0.5432196621112467
+    }
+  },
+  "items": [
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v12",
+      "path": "real/v12.mp4",
+      "sha256": "09ee881171a81b795899d8927d6a75bd6525637cdde032d01785676a975ba75f",
+      "label": 0,
+      "score": 1.0632897340379088e-10
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v16",
+      "path": "real/v16.mp4",
+      "sha256": "d4576ed3813df3cae9fde61359ea56062837dc152aa587bce0450f36934284e3",
+      "label": 0,
+      "score": 7.04506533111271e-08
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v18",
+      "path": "real/v18.mp4",
+      "sha256": "88cee706f5f5301c6aee2a8291d5d76b30e27d33ed266241da2cd11b3fd9186e",
+      "label": 0,
+      "score": 1.0116866233644828e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v2",
+      "path": "real/v2.mp4",
+      "sha256": "afa31cc277ba911f27d4ee9c9a447566f4b2aefeffb0ac4be007a0742aa93956",
+      "label": 0,
+      "score": 2.5478759653196903e-06
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v20",
+      "path": "real/v20.mp4",
+      "sha256": "f2102f0ee2743f4f9afe7e0ce3bc96b0f1dc6428f8774185f970d76a9f18dda9",
+      "label": 0,
+      "score": 5.227590027523377e-10
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v24",
+      "path": "real/v24.mp4",
+      "sha256": "0de53d0f7c8d94c878e8f277e7cd3a980c7cadf6a9a54ce52c25dc0724e95433",
+      "label": 0,
+      "score": 5.485067511301622e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v28",
+      "path": "real/v28.mp4",
+      "sha256": "c9e18a4223426a941cd70ffac8f895b486dc0a7270dd58cf711d3985e64d550f",
+      "label": 0,
+      "score": 6.123316853567928e-10
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v31",
+      "path": "real/v31.mp4",
+      "sha256": "c8a9cf95db10693c34c83b7e82cf5bb9d49680278d6976112421d3746fdf3880",
+      "label": 0,
+      "score": 3.472818907446218e-11
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v32",
+      "path": "real/v32.mp4",
+      "sha256": "1262896158a946d61fa12e41d2a4744e0c165574a566f25fe34c74a93594dbd2",
+      "label": 0,
+      "score": 1.3583365543468062e-08
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v34",
+      "path": "real/v34.mp4",
+      "sha256": "6b3dbae83ed2e6da6d193292b59437914ce0abfad077cd1e85a4f9df28ec0a8c",
+      "label": 0,
+      "score": 4.273445597391401e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v38",
+      "path": "real/v38.mp4",
+      "sha256": "b8ef1ce94b2f53581c1b96f30fbc58ec6614a8faad7cc14b14c14be5b37c469c",
+      "label": 0,
+      "score": 1.390381410004693e-08
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v40",
+      "path": "real/v40.mp4",
+      "sha256": "15bdf4cf2ac17820f7570b211566378584d191dfb9b1d7df020f56e0bac419bf",
+      "label": 0,
+      "score": 1.0294452401637955e-08
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v41",
+      "path": "real/v41.mp4",
+      "sha256": "d01ed54b7839b9a46d892d826ed066663266376d5d6872a60674072f224bbf74",
+      "label": 0,
+      "score": 4.723457180944024e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v43",
+      "path": "real/v43.mp4",
+      "sha256": "70760455dd5e89da929c0523986bc8fe8c964fc9fb7395ff8b73cea9a2bcd8f0",
+      "label": 0,
+      "score": 3.541130055850772e-08
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v44",
+      "path": "real/v44.mp4",
+      "sha256": "07356811a1097b0194653e7598a8c0a3974ab07e3475a042456b895f30e19f35",
+      "label": 0,
+      "score": 2.2233526131287817e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v45",
+      "path": "real/v45.mp4",
+      "sha256": "1c62986dc3d7d33243b1ca90384a78ba608f3f93d8379d119e50cbd46a6b5367",
+      "label": 0,
+      "score": 1.3625628403346468e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v48",
+      "path": "real/v48.mp4",
+      "sha256": "7311a664e412836cd2a5eca70e40745170afec4f836ce08c6984d17d026e6215",
+      "label": 0,
+      "score": 4.6306585232969155e-08
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v49",
+      "path": "real/v49.mp4",
+      "sha256": "08865743c4cca222c150e9ddd7037511625445e9c5f553396efd486a9059e97a",
+      "label": 0,
+      "score": 7.704235471805987e-09
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v52",
+      "path": "real/v52.mp4",
+      "sha256": "3bc6fe908b1c9f016ddbef8ca454483e48dbd4561a27b92fac9aea76d240cd7f",
+      "label": 0,
+      "score": 4.0803935230648847e-10
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v8",
+      "path": "real/v8.mp4",
+      "sha256": "099dfc5b5ecf64f457234d5170102fde94a3319872814e532db6488b7c1411fe",
+      "label": 0,
+      "score": 5.877313014934771e-06
+    },
+    {
+      "method": "sdfvd_original",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "v9",
+      "path": "real/v9.mp4",
+      "sha256": "a675a1a29d8cb5ae93bccaddc93f678298f7ac9cc6c202e78e404aaddf696f70",
+      "label": 0,
+      "score": 1.125679549573988e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs12",
+      "path": "fake/vs12.mp4",
+      "sha256": "c94173bd8def661658e7834db980c29af1fe36c12cccd0847a65b8002cd3f881",
+      "label": 1,
+      "score": 1.9603101364396025e-09
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs13",
+      "path": "fake/vs13.mp4",
+      "sha256": "e8482a20413d6c35a0f20181a7b023118eed1b3449868ed47158b641c40ba2c3",
+      "label": 1,
+      "score": 7.586211836496659e-07
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs15",
+      "path": "fake/vs15.mp4",
+      "sha256": "e33a996bf6b75a5a2064da2858f01c6b507c154ec9cbeb5cce202b8d35dd9290",
+      "label": 1,
+      "score": 4.02692251100234e-07
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs16",
+      "path": "fake/vs16.mp4",
+      "sha256": "b090987e402cb9cf7a7de7468b75fc38349b32e41271b713c66f11ff88722227",
+      "label": 1,
+      "score": 1.7633119853144308e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs17",
+      "path": "fake/vs17.mp4",
+      "sha256": "371489def9f54515463cff54517e38644d52d9ccdd8d3957c60fbdc661b571e6",
+      "label": 1,
+      "score": 9.52119361130599e-09
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs18",
+      "path": "fake/vs18.mp4",
+      "sha256": "c7509ffed1873165fd88871b802d6ae6517c23afee2e4ec1e469c053ea18c313",
+      "label": 1,
+      "score": 2.2172375047091464e-09
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs2",
+      "path": "fake/vs2.mp4",
+      "sha256": "15605ac2efa5d0933a9a565baa3c2f72b5d6e0395178c15e751374bef01c4f41",
+      "label": 1,
+      "score": 0.005948206409811974
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs20",
+      "path": "fake/vs20.mp4",
+      "sha256": "ed5ce5a895e76bf54cb954db65132b0d09f16ee98d04b3b6997836bc97c77ea0",
+      "label": 1,
+      "score": 4.1051354315868593e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs24",
+      "path": "fake/vs24.mp4",
+      "sha256": "5501ce856c7828932e532d6379da8f0322c8bfcf2d3156056968fb2c030d3c4c",
+      "label": 1,
+      "score": 2.335216777282767e-06
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs28",
+      "path": "fake/vs28.mp4",
+      "sha256": "3d83f5c3b414f8982c4696fd649239f69c6d94e5b5cca837ac6b080730fd9dd9",
+      "label": 1,
+      "score": 2.0852468640697452e-09
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs3",
+      "path": "fake/vs3.mp4",
+      "sha256": "b6ca333da990f8f3c9ee7455221f0d657eb589dcc71ae5a2bcde1cee3b013946",
+      "label": 1,
+      "score": 8.270551887790134e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs31",
+      "path": "fake/vs31.mp4",
+      "sha256": "5804d58ed556e089f497a5fbbeaa0ff166987b67f46dbc91d3fbb43d85cee906",
+      "label": 1,
+      "score": 2.3654905811909543e-10
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs32",
+      "path": "fake/vs32.mp4",
+      "sha256": "d6e1a9cfca15b62fb81a4e898ac3901eafa96096da356a14aa4785fda224ddd1",
+      "label": 1,
+      "score": 1.518540102551924e-07
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs34",
+      "path": "fake/vs34.mp4",
+      "sha256": "1d209edecf983b6b59aae655ffc3f91c980814a1de4126ff59bae4eacf02ab1f",
+      "label": 1,
+      "score": 3.657621164165903e-06
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs38",
+      "path": "fake/vs38.mp4",
+      "sha256": "4bf556e3066fd8fdf5e6c35027a50537ae118e9ede2ed0e5ea5ada3396af631b",
+      "label": 1,
+      "score": 1.1978499969700351e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs40",
+      "path": "fake/vs40.mp4",
+      "sha256": "395bfd626f123beeecb0b5b73d09f75c5ec107d210f6ff70988b01d74012322f",
+      "label": 1,
+      "score": 9.948404340320849e-07
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs41",
+      "path": "fake/vs41.mp4",
+      "sha256": "b943d2a7da068604331757b4dab04a2cc4ffda04df10cc5ce70812be3459270e",
+      "label": 1,
+      "score": 1.5685822418731732e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs43",
+      "path": "fake/vs43.mp4",
+      "sha256": "566898d11787a9eab741196ad504560ff5b7cee8f3a7ebf01c0dc66e9f46dda2",
+      "label": 1,
+      "score": 1.7030392029937502e-07
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs44",
+      "path": "fake/vs44.mp4",
+      "sha256": "1997f17e09f2a242528800f013cd45376ac7fb0d9614baa140bc5f7c517e6afa",
+      "label": 1,
+      "score": 3.0331774869551964e-09
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs45",
+      "path": "fake/vs45.mp4",
+      "sha256": "fda1133e0d789714aab7c3bf4832ed82db2e87e07f713bd88af2009cc18b748a",
+      "label": 1,
+      "score": 9.439789749876581e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs48",
+      "path": "fake/vs48.mp4",
+      "sha256": "23c54892277203e975f016a138fc8d42c6e0db64c1658fc5c2919fb0a682cc33",
+      "label": 1,
+      "score": 2.2295255348581122e-06
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs49",
+      "path": "fake/vs49.mp4",
+      "sha256": "b8a4832e115f4e19f77fe933e7897bbd693ef248f4fb730c102cb0a4ef057cb9",
+      "label": 1,
+      "score": 2.5666262004619966e-08
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs52",
+      "path": "fake/vs52.mp4",
+      "sha256": "542ec1cf3cfb10b4e4664c384f27c719c6b1476f116656ad33c1c5b3330493c7",
+      "label": 1,
+      "score": 1.6057425389348623e-09
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs8",
+      "path": "fake/vs8.mp4",
+      "sha256": "2e2795053697228048b668d673039c665710b270240e232f0db0139567b91ca5",
+      "label": 1,
+      "score": 5.575998784479452e-06
+    },
+    {
+      "method": "remaker_faceswap",
+      "dataset": "SDFVD",
+      "split": "test",
+      "group": "vs9",
+      "path": "fake/vs9.mp4",
+      "sha256": "c97847a4dd904b533139422e747df68c0f8316322f9893d7537e102bd00cb50a",
+      "label": 1,
+      "score": 6.692083616144373e-07
+    }
+  ],
+  "failures": [
+    {
+      "path": "real/v1.mp4",
+      "sha256": "91de80bd13ab7c56378858832872218fc600bc3b8b05cc0cb550cc9df6ef98c8",
+      "label": 0,
+      "error": "ValueError: no usable face found in v1.mp4"
+    },
+    {
+      "path": "real/v10.mp4",
+      "sha256": "e179e839a1448adb177272c4362ef3579534fe4306ff04310b34e717a796d68f",
+      "label": 0,
+      "error": "ValueError: no usable face found in v10.mp4"
+    },
+    {
+      "path": "real/v11.mp4",
+      "sha256": "335f17c85cfa5755ef8c96e57d262501eb866fc5d493e59408848d0f25868be7",
+      "label": 0,
+      "error": "ValueError: no usable face found in v11.mp4"
+    },
+    {
+      "path": "real/v13.mp4",
+      "sha256": "fe0630ac5e654bb4c726a037000fb357f6a487768825441b39e87f6fa08a795e",
+      "label": 0,
+      "error": "ValueError: no usable face found in v13.mp4"
+    },
+    {
+      "path": "real/v14.mp4",
+      "sha256": "6c595ae6e054a04e9657ae8fa0e7fa63e42051f597a74b524b97cdcce6eda514",
+      "label": 0,
+      "error": "ValueError: no usable face found in v14.mp4"
+    },
+    {
+      "path": "real/v15.mp4",
+      "sha256": "5e2b3ee28a3cf3b08199264d44aafb14bb40cf5e5fb4c9453c3eefca813a18d5",
+      "label": 0,
+      "error": "ValueError: no usable face found in v15.mp4"
+    },
+    {
+      "path": "real/v17.mp4",
+      "sha256": "0b591bd17bf8ef9023e9aad9ef6c3198a7d65e6ddba0ef26d4d568276d682941",
+      "label": 0,
+      "error": "ValueError: no usable face found in v17.mp4"
+    },
+    {
+      "path": "real/v19.mp4",
+      "sha256": "2642b503cab61f9fdd272a38cd88aaa7e20587abe5279db8b478762d439e8087",
+      "label": 0,
+      "error": "ValueError: no usable face found in v19.mp4"
+    },
+    {
+      "path": "real/v21.mp4",
+      "sha256": "a6f4e13e52ab8803043e129a305674b3faf3a6fa4188b0bf1a37e9073979522d",
+      "label": 0,
+      "error": "ValueError: no usable face found in v21.mp4"
+    },
+    {
+      "path": "real/v22.mp4",
+      "sha256": "ef4e1a963ab19139300c00b808e2d19387cf069b84ad2cf8147a3e8a158f6d4d",
+      "label": 0,
+      "error": "ValueError: no usable face found in v22.mp4"
+    },
+    {
+      "path": "real/v23.mp4",
+      "sha256": "a4b359d72475d213ad3f7bfb48f8a575d6529b887c3390544c28a7e360a2eef6",
+      "label": 0,
+      "error": "ValueError: no usable face found in v23.mp4"
+    },
+    {
+      "path": "real/v25.mp4",
+      "sha256": "1218b545aeff9a3683f26feea119d661cb2b4431ca4899e084976e1119a1ffc0",
+      "label": 0,
+      "error": "ValueError: no usable face found in v25.mp4"
+    },
+    {
+      "path": "real/v26.mp4",
+      "sha256": "f9dce936ebb8df3325dad44885246dccecacfda697d7650830d24b90d4547480",
+      "label": 0,
+      "error": "ValueError: no usable face found in v26.mp4"
+    },
+    {
+      "path": "real/v27.mp4",
+      "sha256": "20cfa1a6ef00629763952e597ea65bd2fbdb6f74b5d3c606ae9fe7710952e195",
+      "label": 0,
+      "error": "ValueError: no usable face found in v27.mp4"
+    },
+    {
+      "path": "real/v29.mp4",
+      "sha256": "789980811bcd07d50aaeefe6172e0d7b37d1aadca51a6af43ab16f6f53d3d2c7",
+      "label": 0,
+      "error": "ValueError: no usable face found in v29.mp4"
+    },
+    {
+      "path": "real/v3.mp4",
+      "sha256": "3178fc73470c62c0266d6f2b49eeaaa551c982dd08b69aabaf4115ee2280603e",
+      "label": 0,
+      "error": "ValueError: no usable face found in v3.mp4"
+    },
+    {
+      "path": "real/v30.mp4",
+      "sha256": "0ff5c97cec676ae6885e162c6d26012f2ed174935dc12cca0c34c24d70d0074d",
+      "label": 0,
+      "error": "ValueError: no usable face found in v30.mp4"
+    },
+    {
+      "path": "real/v33.mp4",
+      "sha256": "8006f6f968a9c8c3fda0b639131b38e1183640e7df90a6fe1973ffe726956c5f",
+      "label": 0,
+      "error": "ValueError: no usable face found in v33.mp4"
+    },
+    {
+      "path": "real/v35.mp4",
+      "sha256": "d5db11ca28e7f4936e5f1355f626d4a494047e0ac8c6154b7ff13f2f951989d6",
+      "label": 0,
+      "error": "ValueError: no usable face found in v35.mp4"
+    },
+    {
+      "path": "real/v36.mp4",
+      "sha256": "5b6aa9aa789882b6095db7529d04cacb236c72ef9a6e38e2f250c9172425fa2e",
+      "label": 0,
+      "error": "ValueError: no usable face found in v36.mp4"
+    },
+    {
+      "path": "real/v37.mp4",
+      "sha256": "edeec758890828d0eaf12c8449a0b1bc0b56fd201ccd23e7167fddd534f000b0",
+      "label": 0,
+      "error": "ValueError: no usable face found in v37.mp4"
+    },
+    {
+      "path": "real/v39.mp4",
+      "sha256": "d6608557bc2da61b4c45afc26499de520701e7b9b5e19a6f6b7118da0ba3ebf1",
+      "label": 0,
+      "error": "ValueError: no usable face found in v39.mp4"
+    },
+    {
+      "path": "real/v4.mp4",
+      "sha256": "4930b2f41eed70c74bb25bd9950f23df915b8e5185d8eb92c5164cb0c5ef7fb1",
+      "label": 0,
+      "error": "ValueError: no usable face found in v4.mp4"
+    },
+    {
+      "path": "real/v42.mp4",
+      "sha256": "98ef863af6d0f3aa7f8bbf1beb42e8b0b41a8f7b6bc20baae9f4c02eda1e0e86",
+      "label": 0,
+      "error": "ValueError: no usable face found in v42.mp4"
+    },
+    {
+      "path": "real/v46.mp4",
+      "sha256": "75efa41f5de1d7ae4e45b42e303003d5ff533bd226d78b4578452ef85bf3a8c8",
+      "label": 0,
+      "error": "ValueError: no usable face found in v46.mp4"
+    },
+    {
+      "path": "real/v47.mp4",
+      "sha256": "740f3350e1d3dde1915da23b0a004a256684bf25fd384622b1805acb340d098a",
+      "label": 0,
+      "error": "ValueError: no usable face found in v47.mp4"
+    },
+    {
+      "path": "real/v5.mp4",
+      "sha256": "ac63522cf0fc0a4f9f2b2995e6b3de6281e8e9da6ca20ab22ffbef6eff94d21c",
+      "label": 0,
+      "error": "ValueError: no usable face found in v5.mp4"
+    },
+    {
+      "path": "real/v50.mp4",
+      "sha256": "4506d86564bf1fa07dabdfc8ee67c243e5b087484bf7613fa4a7c80a877144ad",
+      "label": 0,
+      "error": "ValueError: no usable face found in v50.mp4"
+    },
+    {
+      "path": "real/v51.mp4",
+      "sha256": "54b2ebf1041c4ea5e36f71335570648f7ec58bc973574c4bd9d6be9a597f1fc0",
+      "label": 0,
+      "error": "ValueError: no usable face found in v51.mp4"
+    },
+    {
+      "path": "real/v53.mp4",
+      "sha256": "a308cc7b8a9e80a4c5312e7b620f65bae30890dcd6f3f315013ca6f7204a9253",
+      "label": 0,
+      "error": "ValueError: no usable face found in v53.mp4"
+    },
+    {
+      "path": "real/v6.mp4",
+      "sha256": "adcfd44f6252045d97298dd0aa4c96e15c9beaa33095ec833b85cae5ade1732f",
+      "label": 0,
+      "error": "ValueError: no usable face found in v6.mp4"
+    },
+    {
+      "path": "real/v7.mp4",
+      "sha256": "07f4a9196bd2630dec7e1f13f159fe2497ae5904cdfe53a1c05cd881f15b1f3a",
+      "label": 0,
+      "error": "ValueError: no usable face found in v7.mp4"
+    },
+    {
+      "path": "fake/vs1.mp4",
+      "sha256": "bf88c5db44706078e4874c23dba78b13a4a8413f2d23c9c1d4cbe6b1ffe288ab",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs1.mp4"
+    },
+    {
+      "path": "fake/vs10.mp4",
+      "sha256": "3e9a5c2a771f177728f6f8f4e0143a03c288883019d00054c9fbb058bd02d85b",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs10.mp4"
+    },
+    {
+      "path": "fake/vs11.mp4",
+      "sha256": "0a7d9f48794fb14500b1788bc1d9f2c8c1ab19d086d0200c9c7a9469163c0438",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs11.mp4"
+    },
+    {
+      "path": "fake/vs14.mp4",
+      "sha256": "2ded63d2e5b3610eb740e1969592285a2318182668af3ebd9a28e1047d57b088",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs14.mp4"
+    },
+    {
+      "path": "fake/vs19.mp4",
+      "sha256": "cb96e41657c0aaad6dcbe48c64d9dfb3cff7b1158175aefe4660daeb37eb2268",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs19.mp4"
+    },
+    {
+      "path": "fake/vs21.mp4",
+      "sha256": "f5745a665d45959216e2358bf7e5d1f799e0e6b825b65ea907a6d87ab81f1be9",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs21.mp4"
+    },
+    {
+      "path": "fake/vs22.mp4",
+      "sha256": "2a4966cecbbb2b2af70e418fff84ba3f5bbb84b6d587d2c40f572a18e2e0e88e",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs22.mp4"
+    },
+    {
+      "path": "fake/vs23.mp4",
+      "sha256": "e353988ca7b3cf5c13ac03798b311d0bf47fc0f101d7e7e583823dbc6da6f2ca",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs23.mp4"
+    },
+    {
+      "path": "fake/vs25.mp4",
+      "sha256": "7964a9845564927e4269d8473fc5a29ecf560d0bcf53baec56b18676a34ca8c1",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs25.mp4"
+    },
+    {
+      "path": "fake/vs26.mp4",
+      "sha256": "76fab6298da3e054e2cb990708bad90687ed63de9a7259153550928a828ec69a",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs26.mp4"
+    },
+    {
+      "path": "fake/vs27.mp4",
+      "sha256": "1736daf8eece4c0cce17353854a8d3701e240a0ed9a2dd450199bf622777a92e",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs27.mp4"
+    },
+    {
+      "path": "fake/vs29.mp4",
+      "sha256": "6d922e0f166098abc27b81a382ed75aa67729505774740937da8696bf6e666c8",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs29.mp4"
+    },
+    {
+      "path": "fake/vs30.mp4",
+      "sha256": "a25b9a19b348e26a8efc4293ca09f62171f9251e18dfaf85b6f831d48b07e226",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs30.mp4"
+    },
+    {
+      "path": "fake/vs33.mp4",
+      "sha256": "db9c777f49dd346a58953e49e3ae10147d8a0025770cb7c0b812a596ab8bd631",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs33.mp4"
+    },
+    {
+      "path": "fake/vs35.mp4",
+      "sha256": "ce92ae3c8462cf02c6ded7ea14aceae52641d3442b67ae016b0f192c3501d3b8",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs35.mp4"
+    },
+    {
+      "path": "fake/vs36.mp4",
+      "sha256": "f4f2fe5f341c4442cd487b082febed57f3541f79361596145a1b5da98191bad1",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs36.mp4"
+    },
+    {
+      "path": "fake/vs37.mp4",
+      "sha256": "2ff53f8801f563bc6cf3a45cb1feb256038685315c4090d02a452f7d4fd7c3b5",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs37.mp4"
+    },
+    {
+      "path": "fake/vs39.mp4",
+      "sha256": "79f1857638d3b1842a715bcfd273931f02998ed934674bf85c34d006e05e1b13",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs39.mp4"
+    },
+    {
+      "path": "fake/vs4.mp4",
+      "sha256": "98fb7e73c66c44148c3140847d6239bf91bbd2d2860a29110af0ea3c6e16c0d7",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs4.mp4"
+    },
+    {
+      "path": "fake/vs42.mp4",
+      "sha256": "fab89ff71fd2b9e9ee23cdee691e6a8346a412aa14a8f03cfacf375265f9b039",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs42.mp4"
+    },
+    {
+      "path": "fake/vs46.mp4",
+      "sha256": "2fb678eb30c5dc999daa07b7807d40abffac7ac06e50150ab894a24c19e91ff7",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs46.mp4"
+    },
+    {
+      "path": "fake/vs47.mp4",
+      "sha256": "e262c0ca4969d13535dab8979427b23b52e7d273e650e2e6a8b3af81a2702052",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs47.mp4"
+    },
+    {
+      "path": "fake/vs5.mp4",
+      "sha256": "7493e4203ad613facb85db68798c3b90794a077c7569a17a8d986af47cb40b22",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs5.mp4"
+    },
+    {
+      "path": "fake/vs50.mp4",
+      "sha256": "a38b1ff69e2cf13c633d98a177e8f0fcdc8c0255c74dea4f2f624a82b2cd3555",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs50.mp4"
+    },
+    {
+      "path": "fake/vs51.mp4",
+      "sha256": "4810010c9130c6619f300439b82f3867740e15bb4158b90a5f030dd7f8d966e3",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs51.mp4"
+    },
+    {
+      "path": "fake/vs53.mp4",
+      "sha256": "3a680d644b9c62c074990037a8929f87a0050c6682780417d5cdb664a6a4e842",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs53.mp4"
+    },
+    {
+      "path": "fake/vs6.mp4",
+      "sha256": "7fa80425fa23efd054444a7d37b70587023208e7c40a25e6dc462eb855e291e5",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs6.mp4"
+    },
+    {
+      "path": "fake/vs7.mp4",
+      "sha256": "08ef66969b922287bed3fedff99c8c39938cfb42f17303901153dfbfbfc6d45e",
+      "label": 1,
+      "error": "ValueError: no usable face found in vs7.mp4"
+    }
+  ],
+  "metrics_at_val_threshold": {
+    "threshold": 0.2967541575283386,
+    "chosen_on": "pooled validation videos (FPR <= 10%)",
+    "n": 46,
+    "n_synthetic": 25,
+    "n_authentic": 21,
+    "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 21,
+      "fn": 25
+    },
+    "accuracy": {
+      "estimate": 0.45652173913043476,
+      "lower": 0.32154733782284584,
+      "upper": 0.5981981894019872,
+      "confidence": 0.95,
+      "n": 46
+    },
+    "tpr": {
+      "estimate": 0.0,
+      "lower": 0.0,
+      "upper": 0.13319225093904843,
+      "confidence": 0.95,
+      "n": 25
+    },
+    "fpr": {
+      "estimate": 0.0,
+      "lower": 0.0,
+      "upper": 0.15463901892484688,
+      "confidence": 0.95,
+      "n": 21
+    },
+    "fnr": {
+      "estimate": 1.0,
+      "lower": 0.8668077490609516,
+      "upper": 1.0,
+      "confidence": 0.95,
+      "n": 25
+    },
+    "roc_auc": {
+      "estimate": 0.7238095238095238,
+      "lower": 0.5694761904761906,
+      "upper": 0.8647619047619047,
+      "confidence": 0.95,
+      "n": 46
+    },
+    "eer": 0.32666666666666666,
+    "calibration": {
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 46,
+          "mean_predicted": 0.0001298721072632128,
+          "fraction_synthetic": 0.5434782608695652,
+          "fraction_ci": [
+            0.40180181059801273,
+            0.678452662177154
+          ]
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.30000000000000004,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.30000000000000004,
+          "upper": 0.4,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6000000000000001,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.6000000000000001,
+          "upper": 0.7000000000000001,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.7000000000000001,
+          "upper": 0.8,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 0,
+          "mean_predicted": NaN,
+          "fraction_synthetic": NaN,
+          "fraction_ci": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "ece": 0.543348388762302,
+      "brier": 0.5432196621112467
+    }
+  }
+}
