@@ -1,5 +1,6 @@
 {
- "model": "facebook/wav2vec2-xls-r-300m frozen, layer 6 hidden states, mean+std pooled, logistic head",
+ "model": "facebook/wav2vec2-xls-r-300m frozen, layer 6 hidden states, mean+std pooled, logistic head, trained with MP3-augmented audio",
+ "version": "w2v2-asvspoof-head-2",
  "backbone": "facebook/wav2vec2-xls-r-300m",
  "backbone_revision": "1a640f32ac3e39899438a2931f9924c02f080a54",
  "layer_ids": [
@@ -8,138 +9,302 @@
  "clip_seconds": 4,
  "sample_rate": 16000,
  "weight_decay": 0.0001,
- "fitted_on": "ASVspoof 2019 LA train; layer and regularisation chosen on LA dev",
+ "fitted_on": "ASVspoof 2019 LA train plus an MP3 copy of every utterance (32k-192k by hash); regularisation chosen on LA dev (clean + MP3)",
+ "protocol": "docs/audio-codec-protocol.md (written before the run)",
  "source": {
-  "s3_key": "audio/audio_model_scores.npz",
-  "sha256": "2e768e51a0e9b7a25a718f91de8c3f4c5f3cf8724b204e9220b3c15b5444b57c",
-  "metrics_file": "audio/audio_model.json",
-  "script": "scripts/audio_asvspoof.py fit"
+  "job": "audio_codec-20261126T010536Z",
+  "commit": "1d444556de20aaa6c3e72501e0881e652b0e04ed",
+  "script": "scripts/audio_codec_retrain.py",
+  "head_sha256": "119af2ef9e3db3789b3367adb81303f414f1012eb07d8ff2fdd61814f79ac747",
+  "outputs": "s3 jobs/audio_codec-20261126T010536Z/out/"
  },
- "dev_fpr10_threshold": 0.003665300086140633,
- "dev_fpr10_threshold_note": "Not used as an inconclusive band: 0.0037 marks 10% of ASVspoof dev bona fide speech, and on other recordings it would mark most files.",
+ "dev_eer_clean_plus_mp3": 0.00098,
  "results_fixed_0_5": {
-  "ASVspoof 2019 LA dev": {
-   "n": 24844,
-   "accuracy": 0.9998,
-   "accuracy_ci95": [
-    0.9996,
-    0.9999
-   ],
-   "fpr": 0.0016,
-   "fpr_ci95": [
-    0.0006,
-    0.004
-   ],
-   "tpr": 1.0,
-   "eer": 0.0001
-  },
-  "ASVspoof 2019 LA eval (attacks A07-A19 unseen in training)": {
+  "ASVspoof 2019 LA eval, clean (attacks A07-A19 unseen in training)": {
    "n": 71237,
-   "accuracy": 0.9974,
+   "accuracy": 0.9952,
    "accuracy_ci95": [
-    0.997,
+    0.9946,
+    0.9956
+   ],
+   "fpr": 0.0027,
+   "fpr_ci95": [
+    0.0018,
+    0.0042
+   ],
+   "tpr": 0.9949,
+   "eer": 0.0033
+  },
+  "ASVspoof 2019 LA eval, MP3 64k/128k": {
+   "n": 71237,
+   "accuracy": 0.9973,
+   "accuracy_ci95": [
+    0.9969,
     0.9977
    ],
-   "fpr": 0.0016,
+   "fpr": 0.0033,
    "fpr_ci95": [
-    0.0009,
-    0.0028
+    0.0022,
+    0.0049
    ],
-   "tpr": 0.9973,
-   "eer": 0.0019
+   "tpr": 0.9974,
+   "eer": 0.003
   }
  },
- "results_note": "Recomputed with deeptrace.benchmark.metrics from the stored scores; head reproduces the stored scores to 1e-5.",
- "out_of_domain_check_fixed_0_5": {
-  "label": "small sanity check, not a validation",
-  "date": "2026-11-25",
-  "real": "73 LibriSpeech clips (hf-internal-testing/librispeech_asr_dummy, validation split): read audiobook speech, different corpus and microphones from ASVspoof",
-  "synthetic": "24 clips from macOS `say` (8 voices x 3 sentences); older concatenative/neural TTS, easier than modern voice cloning",
-  "n": 97,
-  "accuracy": 0.9588,
-  "accuracy_ci95": [
-   0.8987,
-   0.9838
-  ],
-  "fpr": 0.0548,
-  "fpr_ci95": [
-   0.0215,
-   0.1326
-  ],
-  "tpr": 1.0,
-  "tpr_ci95": [
-   0.862,
-   1.0
-  ],
-  "not_tested": "body-cam, phone-call or noisy field audio; modern voice-cloning systems"
- },
  "codec_check_fixed_0_5": {
-  "label": "small codec check, not a validation",
-  "date": "2026-11-25",
-  "clips": "30 real LibriSpeech clips and 12 macOS text-to-speech clips from the out-of-domain check, each re-encoded with ffmpeg",
+  "label": "small codec check, not a validation; 30 real LibriSpeech and 12 macOS TTS clips, scored on the GPU instance (fp16)",
   "results": {
    "wav": {
-    "n_real": 30,
-    "n_synthetic": 12,
+    "real_flagged": "1/30",
+    "fpr": 0.033,
+    "fpr_ci95": [
+     0.006,
+     0.167
+    ],
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.976,
+    "accuracy_ci95": [
+     0.877,
+     0.996
+    ]
+   },
+   "aac_128k.m4a": {
+    "real_flagged": "3/30",
+    "fpr": 0.1,
+    "fpr_ci95": [
+     0.035,
+     0.256
+    ],
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.929,
+    "accuracy_ci95": [
+     0.81,
+     0.975
+    ]
+   },
+   "mp3_128k.mp3": {
+    "real_flagged": "4/30",
+    "fpr": 0.133,
+    "fpr_ci95": [
+     0.053,
+     0.297
+    ],
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.905,
+    "accuracy_ci95": [
+     0.779,
+     0.962
+    ]
+   },
+   "mp3_64k.mp3": {
+    "real_flagged": "4/30",
+    "fpr": 0.133,
+    "fpr_ci95": [
+     0.053,
+     0.297
+    ],
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.905,
+    "accuracy_ci95": [
+     0.779,
+     0.962
+    ]
+   }
+  }
+ },
+ "notes": "On the GPU the previous head's codec check gave 21/30 and 22/30 real MP3 clips flagged (CPU fp32 run: 20/30 and 18/30); small differences between runs come from fp16 vs fp32 and ffmpeg versions.",
+ "previous_head": {
+  "version": "w2v2-asvspoof-head-1",
+  "head_sha256": "e2a1f7818ecd50522a0bc650c7443b733da5ff60c8243ae947d0bfe242ec9629",
+  "fitted_on": "ASVspoof 2019 LA train; layer and regularisation chosen on LA dev",
+  "source": {
+   "s3_key": "audio/audio_model_scores.npz",
+   "sha256": "2e768e51a0e9b7a25a718f91de8c3f4c5f3cf8724b204e9220b3c15b5444b57c",
+   "metrics_file": "audio/audio_model.json",
+   "script": "scripts/audio_asvspoof.py fit"
+  },
+  "results_fixed_0_5": {
+   "ASVspoof 2019 LA dev": {
+    "n": 24844,
+    "accuracy": 0.9998,
+    "accuracy_ci95": [
+     0.9996,
+     0.9999
+    ],
+    "fpr": 0.0016,
+    "fpr_ci95": [
+     0.0006,
+     0.004
+    ],
+    "tpr": 1.0,
+    "eer": 0.0001
+   },
+   "ASVspoof 2019 LA eval (attacks A07-A19 unseen in training)": {
+    "n": 71237,
+    "accuracy": 0.9974,
+    "accuracy_ci95": [
+     0.997,
+     0.9977
+    ],
+    "fpr": 0.0016,
+    "fpr_ci95": [
+     0.0009,
+     0.0028
+    ],
+    "tpr": 0.9973,
+    "eer": 0.0019
+   }
+  },
+  "out_of_domain_check_fixed_0_5": {
+   "label": "small sanity check, not a validation",
+   "date": "2026-11-25",
+   "real": "73 LibriSpeech clips (hf-internal-testing/librispeech_asr_dummy, validation split): read audiobook speech, different corpus and microphones from ASVspoof",
+   "synthetic": "24 clips from macOS `say` (8 voices x 3 sentences); older concatenative/neural TTS, easier than modern voice cloning",
+   "n": 97,
+   "accuracy": 0.9588,
+   "accuracy_ci95": [
+    0.8987,
+    0.9838
+   ],
+   "fpr": 0.0548,
+   "fpr_ci95": [
+    0.0215,
+    0.1326
+   ],
+   "tpr": 1.0,
+   "tpr_ci95": [
+    0.862,
+    1.0
+   ],
+   "not_tested": "body-cam, phone-call or noisy field audio; modern voice-cloning systems"
+  },
+  "codec_check_fixed_0_5": {
+   "label": "small codec check, not a validation",
+   "date": "2026-11-25",
+   "clips": "30 real LibriSpeech clips and 12 macOS text-to-speech clips from the out-of-domain check, each re-encoded with ffmpeg",
+   "results": {
+    "wav": {
+     "n_real": 30,
+     "n_synthetic": 12,
+     "fpr": 0.0,
+     "fpr_ci95": [
+      0.0,
+      0.114
+     ],
+     "tpr": 1.0,
+     "accuracy": 1.0,
+     "accuracy_ci95": [
+      0.916,
+      1.0
+     ]
+    },
+    "aac_128k": {
+     "n_real": 30,
+     "n_synthetic": 12,
+     "fpr": 0.0,
+     "fpr_ci95": [
+      0.0,
+      0.114
+     ],
+     "tpr": 1.0,
+     "accuracy": 1.0,
+     "accuracy_ci95": [
+      0.916,
+      1.0
+     ]
+    },
+    "mp3_128k": {
+     "n_real": 30,
+     "n_synthetic": 12,
+     "fpr": 0.667,
+     "fpr_ci95": [
+      0.488,
+      0.808
+     ],
+     "tpr": 1.0,
+     "accuracy": 0.524,
+     "accuracy_ci95": [
+      0.377,
+      0.666
+     ]
+    },
+    "mp3_64k": {
+     "n_real": 30,
+     "n_synthetic": 12,
+     "fpr": 0.6,
+     "fpr_ci95": [
+      0.423,
+      0.754
+     ],
+     "tpr": 1.0,
+     "accuracy": 0.571,
+     "accuracy_ci95": [
+      0.422,
+      0.709
+     ]
+    }
+   },
+   "finding": "MP3 encoding makes the model flag most real speech; WAV and AAC do not. The pipeline marks MP3 sources unreliable (backend/audio_trained.py UNRELIABLE_CODECS).",
+   "fix": "retrain the head with codec-augmented training audio (MP3 at several bitrates) and re-run this check"
+  },
+  "codec_check_gpu_fixed_0_5": {
+   "wav": {
+    "real_flagged": "0/30",
     "fpr": 0.0,
     "fpr_ci95": [
      0.0,
      0.114
     ],
-    "tpr": 1.0,
+    "synthetic_flagged": "12/12",
     "accuracy": 1.0,
     "accuracy_ci95": [
      0.916,
      1.0
     ]
    },
-   "aac_128k": {
-    "n_real": 30,
-    "n_synthetic": 12,
-    "fpr": 0.0,
+   "aac_128k.m4a": {
+    "real_flagged": "1/30",
+    "fpr": 0.033,
     "fpr_ci95": [
-     0.0,
-     0.114
+     0.006,
+     0.167
     ],
-    "tpr": 1.0,
-    "accuracy": 1.0,
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.976,
     "accuracy_ci95": [
-     0.916,
-     1.0
+     0.877,
+     0.996
     ]
    },
-   "mp3_128k": {
-    "n_real": 30,
-    "n_synthetic": 12,
-    "fpr": 0.667,
+   "mp3_128k.mp3": {
+    "real_flagged": "21/30",
+    "fpr": 0.7,
     "fpr_ci95": [
-     0.488,
-     0.808
+     0.521,
+     0.833
     ],
-    "tpr": 1.0,
-    "accuracy": 0.524,
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.5,
     "accuracy_ci95": [
-     0.377,
-     0.666
+     0.355,
+     0.645
     ]
    },
-   "mp3_64k": {
-    "n_real": 30,
-    "n_synthetic": 12,
-    "fpr": 0.6,
+   "mp3_64k.mp3": {
+    "real_flagged": "22/30",
+    "fpr": 0.733,
     "fpr_ci95": [
-     0.423,
-     0.754
+     0.556,
+     0.858
     ],
-    "tpr": 1.0,
-    "accuracy": 0.571,
+    "synthetic_flagged": "12/12",
+    "accuracy": 0.476,
     "accuracy_ci95": [
-     0.422,
-     0.709
+     0.334,
+     0.623
     ]
    }
   },
-  "finding": "MP3 encoding makes the model flag most real speech; WAV and AAC do not. The pipeline marks MP3 sources unreliable (backend/audio_trained.py UNRELIABLE_CODECS).",
-  "fix": "retrain the head with codec-augmented training audio (MP3 at several bitrates) and re-run this check"
+  "replaced": "2026-11-26: flagged most real MP3 speech"
  }
 }

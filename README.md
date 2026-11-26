@@ -66,8 +66,9 @@ models never saw, are in `docs/benchmarks/validation_summary.json` and in
 every report. In short: the video model meets the 85% accuracy / <10% FPR
 targets as point estimates only on sources it was trained on, and on the
 independent Celeb-DF v2 test it flags 70% of real videos (accuracy 73%,
-AUC 0.82); the audio model meets them on ASVspoof 2019 LA (accuracy 99.7%,
-FPR 0.16%) but is untested on body-cam or phone audio. The methodology and the full history are in
+AUC 0.82); the audio model meets them on ASVspoof 2019 LA, clean and as MP3
+(accuracy 99.5-99.7%, FPR 0.27-0.33%), flags 3-13% of real speech in a small
+codec check on other recordings, and is untested on body-cam or phone audio. The methodology and the full history are in
 `docs/week5-status.md`; Weeks 1-4 are in `docs/week1-4-status.md`.
 
 ## Targets

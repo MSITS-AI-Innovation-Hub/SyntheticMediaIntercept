@@ -128,7 +128,8 @@ def test_pipeline_heuristic_only_when_asked(monkeypatch):
 
 
 @pytest.mark.parametrize("codec, unreliable", [("mp3", True), ("aac", False), ("pcm_s16le", False)])
-def test_mp3_sources_are_marked_unreliable(monkeypatch, codec, unreliable):
+def test_listed_codecs_are_marked_unreliable(monkeypatch, codec, unreliable):
+    monkeypatch.setattr(at, "UNRELIABLE_CODECS", {"mp3": "MP3 audio: test reason"})
     monkeypatch.setattr(at, "read_audio", lambda path: tone(4))
     monkeypatch.setattr(at, "score_clips", lambda clips: np.array([2.0]))
     monkeypatch.setattr(at.ingest_mod, "probe", lambda path: {"audio_codec": codec})
@@ -136,3 +137,8 @@ def test_mp3_sources_are_marked_unreliable(monkeypatch, codec, unreliable):
     r = at.analyze_audio_trained(Path("x"), audit)
     assert ("unreliable" in r["model"]) is unreliable
     assert audit.events[-1][1]["source_audio_codec"] == codec
+
+
+def test_no_codec_is_unreliable_with_the_mp3_augmented_head():
+    assert at.UNRELIABLE_CODECS == {}
+    assert json.loads(at.CFG.read_text())["version"] == "w2v2-asvspoof-head-2"

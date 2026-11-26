@@ -35,10 +35,20 @@ fitted on validation data from the kind of footage DPS handles (body-cam, phone,
 No threshold will be tuned on Celeb-DF itself.
 
 ## Audio (frozen wav2vec2 XLS-R voice model)
-To be completed from the MP3-augmented refit (`docs/audio-codec-protocol.md`). Until then:
-on ASVspoof 2019 LA (71,237 clips, attack types unseen in training) accuracy 99.7% and
-false-positive rate 0.16%; in a small out-of-domain check 5.5%; on MP3 audio the current
-head flags most real speech, so MP3 files cannot set or flag the result.
+**What it supports.** On ASVspoof 2019 LA (71,237 clips; attack types never seen in
+training) the model meets both targets, clean (accuracy 99.5%, false-positive rate 0.27%)
+and as MP3 (99.7%, 0.33%).
+
+**What it does not support.** Outside ASVspoof the evidence is a small codec check (30 real
+LibriSpeech clips, 12 macOS text-to-speech clips): every synthetic clip was flagged, and
+1/30 real clips as WAV, 3/30 as AAC and 4/30 as MP3 were too. Those intervals reach 17-30%,
+so a false-positive rate below 10% is not established on other recordings. Body-cam, phone
+and noisy audio and modern voice-cloning systems are untested.
+
+**MP3.** The first audio model flagged about 70% of real MP3 speech. It was refit with an
+MP3 copy of every training clip under a protocol written before the run
+(`docs/audio-codec-protocol.md`); the evaluation set was scored once. The replaced model's
+results stay in `models/audio_w2v2_head.cfg.json`.
 
 ## What DeepTrace does not claim
 - That a file is authentic or fake. Reports give observations and scores, not verdicts,

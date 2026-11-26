@@ -12,10 +12,12 @@ the mean window logit, as the video model averages frame decision values.
 The head has only been tested on ASVspoof read speech; its error rates on
 body-cam or phone audio are unknown.
 
-MP3 audio is a known failure: in a codec check on 30 real LibriSpeech
-clips the model flagged 0% as WAV or 128k AAC but 67% as 128k MP3 and 60%
-as 64k MP3 (ASVspoof training audio is uncompressed). For MP3 sources the
-result is marked unreliable, so scoring keeps it out of the headline.
+The first head flagged most real speech once it was MP3-encoded (ASVspoof
+audio is uncompressed). The current head was refit with an MP3 copy of
+every training utterance (docs/audio-codec-protocol.md): in the codec check
+it flags 4/30 real MP3 clips, against 1/30 as WAV and 3/30 as AAC. A codec
+listed in UNRELIABLE_CODECS is marked unreliable, so scoring keeps it out of
+the headline; none is listed now.
 """
 from __future__ import annotations
 
@@ -41,10 +43,7 @@ MAX_WINDOWS = 16
 BATCH = 4
 SILENCE_STD = 1e-3  # raw waveform std on a -1..1 scale; below this a window is treated as silence
 _cache: dict = {}
-UNRELIABLE_CODECS = {
-    "mp3": ("MP3 audio: in a codec check the model flagged 60-67% of real speech encoded as MP3 "
-            "(0% as WAV or AAC)"),
-}
+UNRELIABLE_CODECS: dict[str, str] = {}  # codec name (ffprobe) -> reason shown in the report
 
 
 def _sha(path: Path) -> str:
