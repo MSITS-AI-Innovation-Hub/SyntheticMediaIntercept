@@ -108,7 +108,9 @@ def _examination(record: dict, ctx: dict, confidence: dict, models: list) -> tup
                          "examiner.",
         },
         "5.6_disposition": {"original": f("disposition_original"), "derivative_works":
-                            "Working copy retained at reports/<id>/working_copy unless removed by the examiner."},
+                            "Working copy retained at reports/<id>/working_copy unless removed by the examiner. "
+                            "Frame thumbnails and the spectrogram in reports/<id>/visuals were made from the "
+                            "working copy; their SHA-256 hashes are in the report and the audit log."},
         "5.7_authorization": {"authorizer_name": NP, "signature": NP,
                               "status": "UNSIGNED. Not authorized for release."},
     }
@@ -124,7 +126,7 @@ def _examination(record: dict, ctx: dict, confidence: dict, models: list) -> tup
 
 
 def build_report(record: dict, video: dict, audio: dict,
-                 confidence: dict, consistency: dict) -> dict:
+                 confidence: dict, consistency: dict, visuals: dict | None = None) -> dict:
     findings = []
     for module, result in (("video", video), ("audio", audio)):
         for seg in result["segments"]:
@@ -137,11 +139,14 @@ def build_report(record: dict, video: dict, audio: dict,
     exam, missing = _examination(record, record.get("officer_context") or {}, confidence, models)
     return {
         "report_version": "3.0",
-        "file": {"filename": record["source_filename"], "sha256": record["sha256"],
+        "file": {"filename": record["source_filename"], "stored_as": record.get("stored_filename"),
+                 "sha256": record["sha256"],
                  "size_bytes": record["size_bytes"], "media": record["media"]},
         "model_versions": record["model_versions"],
         "modules_used": [video.get("module"), audio.get("module")],
         "coverage": {k: r["coverage"] for k, r in (("video", video), ("audio", audio)) if r.get("coverage")},
+        # Frame thumbnails, waveform and spectrogram, each image with its SHA-256.
+        "visuals": visuals or {},
         # Every scored segment as [start s, end s, score], for the report's timeline.
         "segments": {k: [[s["segment_seconds"][0], s["segment_seconds"][1], s["anomaly_score"]]
                          for s in r["segments"]] for k, r in (("video", video), ("audio", audio)) if r["segments"]},

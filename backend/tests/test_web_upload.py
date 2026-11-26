@@ -59,8 +59,8 @@ def test_upload_bytes_and_context_reach_pipeline(svc):
     assert r.status_code == 303
     assert r.headers["location"] == f"/report/{RID}"
     assert calls[0]["data"] == data
-    # Empty fields are dropped, non-ASCII text survives.
-    assert calls[0]["context"] == {"claimed_source": "bodycam", "notes": "café"}
+    # Empty fields are dropped, non-ASCII text survives, and the submitted name is kept as a label.
+    assert calls[0]["context"] == {"claimed_source": "bodycam", "notes": "café", "submitted_filename": "clip.mp4"}
     assert leftovers(reports) == []
 
 
