@@ -73,18 +73,19 @@ def _role(bkt: str) -> None:
         pass
 
 
-def _network() -> tuple[str, str]:
-    """A public subnet (the demo's, else a default one) and an egress-only security group."""
+def _network() -> tuple[list[str], str]:
+    """Public subnets in every zone of one VPC (GPU capacity varies by zone) and an
+    egress-only security group."""
     subnets = ec2.describe_subnets(Filters=[{"Name": "default-for-az", "Values": ["true"]}])["Subnets"]
     if not subnets:
-        demo = ec2.describe_instances(Filters=[{"Name": "tag:Name", "Values": ["deeptrace-demo"]}])["Reservations"]
-        subnets = ec2.describe_subnets(SubnetIds=[demo[0]["Instances"][0]["SubnetId"]])["Subnets"]
-    sn = subnets[0]
+        subnets = [x for x in ec2.describe_subnets()["Subnets"] if x["MapPublicIpOnLaunch"]]
+    vpc = subnets[0]["VpcId"]
+    subnets = sorted((x for x in subnets if x["VpcId"] == vpc), key=lambda x: x["AvailabilityZone"])
     groups = ec2.describe_security_groups(Filters=[{"Name": "group-name", "Values": [NAME]},
-                                                   {"Name": "vpc-id", "Values": [sn["VpcId"]]}])["SecurityGroups"]
+                                                   {"Name": "vpc-id", "Values": [vpc]}])["SecurityGroups"]
     sg = groups[0]["GroupId"] if groups else ec2.create_security_group(
-        GroupName=NAME, Description="DeepTrace GPU jobs: no inbound", VpcId=sn["VpcId"])["GroupId"]
-    return sn["SubnetId"], sg
+        GroupName=NAME, Description="DeepTrace GPU jobs: no inbound", VpcId=vpc)["GroupId"]
+    return [x["SubnetId"] for x in subnets], sg
 
 
 def launch(a) -> None:
@@ -104,11 +105,25 @@ def launch(a) -> None:
                 s3.upload_file(str(p), bkt, prefix + "inputs/" + p.relative_to(a.inputs).as_posix(),
                                ExtraArgs={"ServerSideEncryption": "AES256"})
     _role(bkt)
-    subnet, sg = _network()
+    subnets, sg = _network()
     ami = ssm.get_parameter(Name=AMI_PARAM)["Parameter"]["Value"]
     ud = (USERDATA.replace("__MAX_MIN__", str(int(a.max_hours * 60))).replace("__BUCKET__", bkt)
           .replace("__PREFIX__", prefix.rstrip("/")).replace("__NAME__", a.name))
-    r = ec2.run_instances(
+    for subnet in subnets:
+        try:
+            r = _run(ami, ud, subnet, sg, job, a)
+            break
+        except ec2.exceptions.ClientError as e:
+            if e.response["Error"]["Code"] != "InsufficientInstanceCapacity" or subnet == subnets[-1]:
+                raise
+            print(f"no {a.instance_type} capacity in {subnet}; trying the next zone")
+    iid = r["Instances"][0]["InstanceId"]
+    print(json.dumps({"job": job, "instance": iid, "commit": commit, "s3": f"s3://{bkt}/{prefix}",
+                      "terminates_after_hours": a.max_hours}, indent=1))
+
+
+def _run(ami, ud, subnet, sg, job, a):
+    return ec2.run_instances(
         ImageId=ami, InstanceType=a.instance_type, MinCount=1, MaxCount=1, UserData=ud,
         IamInstanceProfile={"Name": NAME}, InstanceInitiatedShutdownBehavior="terminate",
         BlockDeviceMappings=[{"DeviceName": "/dev/sda1", "Ebs": {"VolumeSize": 150, "VolumeType": "gp3",
@@ -117,9 +132,6 @@ def launch(a) -> None:
         NetworkInterfaces=[{"DeviceIndex": 0, "SubnetId": subnet, "Groups": [sg], "AssociatePublicIpAddress": True}],
         TagSpecifications=[{"ResourceType": "instance", "Tags": [{"Key": "Name", "Value": f"{NAME}-{a.name}"},
                                                                  {"Key": "deeptrace-job", "Value": job}]}])
-    iid = r["Instances"][0]["InstanceId"]
-    print(json.dumps({"job": job, "instance": iid, "commit": commit, "s3": f"s3://{bkt}/{prefix}",
-                      "terminates_after_hours": a.max_hours}, indent=1))
 
 
 def _with_commit(targz: bytes, commit: str) -> bytes:
