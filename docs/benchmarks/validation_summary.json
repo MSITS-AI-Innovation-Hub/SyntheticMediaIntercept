@@ -1,5 +1,6 @@
 {
-  "status": "interim_2026-11-25_not_frozen",
+  "status": "frozen_2026-11-26",
+  "freeze": "Results frozen on 2026-11-26 at commit 1f2598c (planned for 2026-11-29). Numbers here are not changed after the freeze; any later result is added as a new, dated entry that says it came after the freeze.",
   "label": "measured",
   "model": "frozen CLIP ViT-L/14 layers 12/16/20 + logistic head (clip-ml-head)",
   "independent_test_sets_fixed_0_5": {
