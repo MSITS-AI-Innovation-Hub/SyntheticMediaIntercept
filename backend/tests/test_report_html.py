@@ -192,3 +192,21 @@ def test_unreliable_audio_is_explained_and_cannot_flag():
     assert ">Inconclusive<" in page
     assert "not reliable for it (MP3 audio: flags most real speech)" in page
     assert "cannot be flagged" in page
+
+
+def test_timeline_marks_each_segment_by_band():
+    v = clip_video(0.7)
+    v["segments"] = [{"segment_seconds": [t, t + 0.04], "anomaly_score": s, "anomaly_types": []}
+                     for t, s in ((0.0, 0.1), (2.0, 0.4), (4.0, 0.9))]
+    r = build(v, NONE)
+    assert r["segments"]["video"] == [[0.0, 0.04, 0.1], [2.0, 2.04, 0.4], [4.0, 4.04, 0.9]]
+    page = report_html.render_page(r)
+    assert "Where in the file" in page and "<svg class='timeline'" in page
+    assert page.count("class='tl-ok'>") == 1 and page.count("class='tl-warn'>") == 1
+    assert page.count("class='tl-flag'>") == 1 and "video 4.0-4.0 s: score 0.900" in page
+
+
+def test_reports_without_segments_have_no_timeline():
+    r = build(clip_video(0.7), NONE)
+    del r["segments"]
+    assert "Where in the file" not in report_html.render_page(r)

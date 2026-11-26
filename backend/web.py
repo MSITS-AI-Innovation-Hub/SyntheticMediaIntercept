@@ -18,7 +18,6 @@ from __future__ import annotations
 import functools
 import hashlib
 import hmac
-import html
 import json
 import os
 import re
@@ -29,10 +28,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import report_html
-from .ingest import AuditLog
+from . import report_html, ui
+from .ingest import AuditLog, sha256_of
 from .pipeline import analyze
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -130,13 +129,6 @@ def _purge() -> None:
             _audit("report_purged_retention", report_id=d.name)
 
 
-PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DeepTrace</title><style>
-body{{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}}
-.banner{{background:#fff3cd;border:1px solid #e0b800;padding:.6rem .9rem;border-radius:6px}}
-label{{display:block;margin:.5rem 0 .1rem;font-weight:600}} input,textarea{{width:100%;padding:.4rem;box-sizing:border-box}}
-button{{margin-top:1rem;padding:.6rem 1.2rem}} pre{{white-space:pre-wrap;background:#f6f6f6;padding:1rem;border-radius:6px;overflow-x:auto}}
-details{{margin:.6rem 0}}</style></head><body><h1>DeepTrace</h1>{banner}{body}</body></html>"""
 BANNER = ('<p class="banner"><b>Demonstration system.</b> Do not upload DPS data or real case media. '
           'Scores are not validated for forensic use and are not a verdict. Uploads are deleted after analysis; '
           'reports are deleted after 24 hours.</p>')
@@ -148,15 +140,12 @@ def _html(doc: str) -> HTMLResponse:
                                       "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"})
 
 
-def _page(body: str) -> HTMLResponse:
-    return _html(PAGE.format(banner=BANNER if DEMO else "", body=body))
+def _banner() -> str:
+    return BANNER if DEMO else ""
 
 
 def _login_form(msg: str = "") -> HTMLResponse:
-    return _page(f"<p>{html.escape(msg)}</p><form method='post' action='/login'>"
-                 "<label>User <input name='username' autocomplete='username' required></label>"
-                 "<label>Password <input type='password' name='password' autocomplete='current-password' required></label>"
-                 "<button>Sign in</button></form>")
+    return _html(ui.login_page(_banner(), msg))
 
 
 @app.get("/healthz")
@@ -164,17 +153,18 @@ def healthz():
     return PlainTextResponse("ok")
 
 
+@app.get("/static/app.js")
+def app_js():
+    return Response((Path(__file__).parent / "static" / "app.js").read_bytes(), media_type="text/javascript",
+                    headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"})
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    if not _user_from(request):
+    user = _user_from(request)
+    if not user:
         return _login_form()
-    fields = "".join(f"<label>{html.escape(f.replace('_', ' ').title())}<input name='{f}'></label>"
-                     for f in CONTEXT_FIELDS if f != "notes")
-    return _page("<p>Upload audio or video (MP4, MOV, AVI, MP3, WAV, M4A).</p>"
-                 "<form method='post' action='/analyze' enctype='multipart/form-data'>"
-                 "<label>Media file<input type='file' name='media' required></label>"
-                 f"{fields}<label>Notes<textarea name='notes'></textarea></label>"
-                 "<button>Analyse</button></form><form method='post' action='/logout'><button>Sign out</button></form>")
+    return _html(ui.upload_page(user, _banner(), MAX_BYTES, ALLOWED))
 
 
 def _client_ip(request: Request) -> str:
@@ -238,8 +228,67 @@ def _analyze_one(path: Path, ctx: dict) -> dict:
         return analyze(path, ctx, REPORTS)
 
 
+def _finish(result: dict, user: str) -> str:
+    rid = Path(result["files"]["report_json"]).parent.name
+    if DEMO:
+        shutil.rmtree(REPORTS / rid / "working_copy", ignore_errors=True)
+        _audit("working_copy_deleted_demo_mode", report_id=rid)
+    _audit("analysis_done", user=user, report_id=rid)
+    return rid
+
+
+# Background analyses started by the upload page (?mode=async). Progress is read
+# from the file's own audit log, so the steps shown are the steps recorded.
+_jobs: dict[str, dict] = {}
+_jobs_lock = threading.Lock()
+EVENT_STEP = {"ingest": "hashed", "working_copy_created": "working_copy", "video_analysis": "video",
+              "video_fallback": "video", "audio_analysis": "audio", "audio_fallback": "audio",
+              "report_generated": "report"}
+
+
+def _run_job(jid: str, tmp: Path, path: Path, ctx: dict, user: str) -> None:
+    try:
+        rid = _finish(_analyze_one(path, ctx), user)
+        update = {"state": "done", "report_url": f"/report/{rid}"}
+    except Exception as exc:
+        update = {"state": "failed", "error": f"{type(exc).__name__}: {exc}"}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    with _jobs_lock:
+        _jobs[jid].update(update)
+
+
+def _start_job(tmp: Path, path: Path, ctx: dict, user: str) -> str:
+    rid = sha256_of(path)[:12]
+    log = REPORTS / rid / "audit.jsonl"
+    offset = len(log.read_text().splitlines()) if log.exists() else 0
+    jid = os.urandom(8).hex()
+    with _jobs_lock:
+        for old in [k for k, j in _jobs.items() if time.time() - j["started"] > 6 * 3600]:
+            del _jobs[old]
+        _jobs[jid] = {"user": user, "rid": rid, "offset": offset, "state": "running", "started": time.time()}
+    threading.Thread(target=_run_job, args=(jid, tmp, path, ctx, user), daemon=True).start()
+    return jid
+
+
+@app.get("/jobs/{jid}")
+def job_status(request: Request, jid: str):
+    user = _user_from(request)
+    if not user:
+        raise HTTPException(401, "sign in first")
+    with _jobs_lock:
+        job = dict(_jobs.get(jid) or {})
+    if not job or job["user"] != user:
+        raise HTTPException(404, "no such job")
+    log = REPORTS / job["rid"] / "audit.jsonl"
+    events = ui.parse_audit(log.read_text())[job["offset"]:] if log.exists() else []
+    steps = list(dict.fromkeys(EVENT_STEP[e["event"]] for e in events if e.get("event") in EVENT_STEP))
+    return JSONResponse({"state": job["state"], "steps": steps, "report_url": job.get("report_url"),
+                         "error": job.get("error")}, headers={"Cache-Control": "no-store"})
+
+
 @app.post("/analyze")
-async def analyze_upload(request: Request, media: UploadFile = File(...),
+async def analyze_upload(request: Request, media: UploadFile = File(...), mode: str = "sync",
                          case_id: str = Form(""), requestor_name: str = Form(""),
                          requestor_organization: str = Form(""), request_date: str = Form(""),
                          request_purpose: str = Form(""), request_authority: str = Form(""),
@@ -273,17 +322,17 @@ async def analyze_upload(request: Request, media: UploadFile = File(...),
                     raise HTTPException(413, f"file larger than {MAX_BYTES // (1 << 20)} MB")
                 fh.write(chunk)
         _audit("upload_received", user=user, size_bytes=size, ext=ext)
+        if mode == "async":
+            jid = await run_in_threadpool(_start_job, tmp, path, ctx, user)
+            tmp = None  # the job owns the upload now and removes it when done
+            return JSONResponse({"job": jid, "status_url": f"/jobs/{jid}"}, status_code=202)
         # analyze() is blocking; on the event loop it would stall every other
         # request (sign-in, report pages, health checks) until it finished.
         result = await run_in_threadpool(_analyze_one, path, ctx)
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    rid = Path(result["files"]["report_json"]).parent.name
-    if DEMO:
-        shutil.rmtree(REPORTS / rid / "working_copy", ignore_errors=True)
-        _audit("working_copy_deleted_demo_mode", report_id=rid)
-    _audit("analysis_done", user=user, report_id=rid)
-    return RedirectResponse(f"/report/{rid}", status_code=303)
+        if tmp is not None:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return RedirectResponse(f"/report/{_finish(result, user)}", status_code=303)
 
 
 def _require(request: Request, rid: str) -> Path:
@@ -302,9 +351,42 @@ def report_json(request: Request, rid: str):
 @app.get("/report/{rid}", response_class=HTMLResponse)
 def report_view(request: Request, rid: str):
     report = json.loads((_require(request, rid) / "report.json").read_text())
-    return _html(report_html.render_page(report, rid, BANNER if DEMO else ""))
+    return _html(report_html.render_page(report, rid, _banner(), header=ui.header(_user_from(request), "reports"),
+                                         extra_css=ui.UI_CSS))
 
 
-@app.get("/report/{rid}/audit", response_class=PlainTextResponse)
+@app.get("/report/{rid}/audit", response_class=HTMLResponse)
 def report_audit(request: Request, rid: str):
+    events = ui.parse_audit((_require(request, rid) / "audit.jsonl").read_text())
+    return _html(ui.audit_page(_user_from(request), _banner(), rid, events))
+
+
+@app.get("/report/{rid}/audit.jsonl", response_class=PlainTextResponse)
+def report_audit_raw(request: Request, rid: str):
     return (_require(request, rid) / "audit.jsonl").read_text()
+
+
+def _summary(d: Path) -> dict | None:
+    try:
+        r = json.loads((d / "report.json").read_text())
+    except (OSError, ValueError):
+        return None
+    conf = r.get("confidence", {})
+    case = (r.get("examination", {}).get("5.1_general", {}) or {}).get("case_identifier")
+    return {"rid": d.name, "file": r.get("file", {}).get("filename"), "sha": r.get("file", {}).get("sha256", ""),
+            "case": "" if case in (None, report_html.NP) else case, "band": conf.get("decision_band"),
+            "score": conf.get("overall_score"),
+            "date": (r.get("examination", {}).get("5.1_general", {}) or {}).get("report_date_utc", "")}
+
+
+@app.get("/reports", response_class=HTMLResponse)
+def reports(request: Request, q: str = ""):
+    user = _user_from(request)
+    if not user:
+        return _login_form()
+    rows = [s for d in REPORTS.glob("*") if d.is_dir() and ID_RE.match(d.name) and (s := _summary(d))]
+    needle = q.strip().lower()
+    if needle:
+        rows = [r for r in rows if needle in " ".join(str(r[k]) for k in ("case", "file", "sha", "rid")).lower()]
+    rows.sort(key=lambda r: r["date"], reverse=True)
+    return _html(ui.reports_page(user, _banner(), rows, q))
