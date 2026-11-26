@@ -142,6 +142,9 @@ def build_report(record: dict, video: dict, audio: dict,
         "model_versions": record["model_versions"],
         "modules_used": [video.get("module"), audio.get("module")],
         "coverage": {k: r["coverage"] for k, r in (("video", video), ("audio", audio)) if r.get("coverage")},
+        # Every scored segment as [start s, end s, score], for the report's timeline.
+        "segments": {k: [[s["segment_seconds"][0], s["segment_seconds"][1], s["anomaly_score"]]
+                         for s in r["segments"]] for k, r in (("video", video), ("audio", audio)) if r["segments"]},
         "confidence": confidence,
         "findings": findings,
         "findings_count": len(findings),

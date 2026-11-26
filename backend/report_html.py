@@ -91,6 +91,11 @@ code,.hash{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82
 .pass{color:var(--ok);font-weight:600}.miss{color:var(--flag);font-weight:600}
 .status{font-weight:700;color:var(--flag)}
 footer{margin-top:2rem;font-size:.8rem;color:var(--muted)}
+.timeline{width:100%;height:auto;display:block;margin:.4rem 0}
+.tl-lane{fill:var(--bg);stroke:var(--line)}.tl-label{fill:var(--muted);font-size:13px}
+.tl-ok{fill:var(--ok)}.tl-warn{fill:var(--warn)}.tl-flag{fill:var(--flag)}
+.key{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;vertical-align:middle;margin:0 .2rem 0 .6rem}
+.key.tl-ok{background:var(--ok)}.key.tl-warn{background:var(--warn)}.key.tl-flag{background:var(--flag)}
 @media (max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}}
 @media print{:root{--bg:#fff;--card:#fff;--fg:#000;--muted:#444;--line:#bbb}
 body{font-size:11pt}main{max-width:none;padding:0}.nav,.noprint{display:none}
@@ -218,6 +223,37 @@ def _independent_note(report: dict) -> str:
     return ""
 
 
+def _timeline(report: dict) -> str:
+    """Where in the file each module scored what: one lane per module, one mark per
+    segment, coloured by score band. Older reports without segments get none."""
+    segs = report.get("segments") or {}
+    lanes = [(name, segs[name]) for name in ("video", "audio") if segs.get(name)]
+    if not lanes:
+        return ""
+    end = max(max(s[1] for s in rows) for _, rows in lanes) or 1.0
+    width, lane_h, left = 1000, 34, 70
+    scale = (width - left - 10) / end
+    parts = []
+    for i, (name, rows) in enumerate(lanes):
+        y = 8 + i * (lane_h + 10)
+        parts.append(f"<text x='0' y='{y + lane_h / 2 + 5}' class='tl-label'>{_e(name)}</text>"
+                     f"<rect x='{left}' y='{y}' width='{width - left - 10}' height='{lane_h}' class='tl-lane'/>")
+        for start, stop, score in rows:
+            cls = "tl-flag" if score >= 0.5 else "tl-warn" if score >= 0.3 else "tl-ok"
+            x = left + start * scale
+            w = max(3.0, (stop - start) * scale)
+            parts.append(f"<rect x='{x:.1f}' y='{y + 4}' width='{w:.1f}' height='{lane_h - 8}' class='{cls}'>"
+                         f"<title>{_e(name)} {start:.1f}-{stop:.1f} s: score {score:.3f}</title></rect>")
+    h = 8 + len(lanes) * (lane_h + 10) + 18
+    axis = f"<text x='{left}' y='{h - 2}' class='tl-label'>0 s</text>" \
+           f"<text x='{width - 10}' y='{h - 2}' class='tl-label' text-anchor='end'>{end:.1f} s</text>"
+    return ("<h3>Where in the file</h3><svg class='timeline' viewBox='0 0 {w} {h}' role='img' "
+            "aria-label='Score of each scored segment over time'>{body}</svg>"
+            "<p class='small'><span class='key tl-ok'></span> below 0.3 <span class='key tl-warn'></span> 0.3 to 0.5 "
+            "<span class='key tl-flag'></span> 0.5 or above. Hover a mark for its time and score.</p>"
+            ).format(w=width, h=h, body="".join(parts) + axis)
+
+
 def _tier1(report: dict) -> str:
     conf, f = report["confidence"], report["file"]
     label, cls = BANDS.get(conf.get("decision_band"), BANDS["no_score"])
@@ -245,6 +281,7 @@ def _tier1(report: dict) -> str:
         f"{_count(report.get('audio_segments', 0), 'audio segment')} scored).</li>",
         _independent_note(report),
         "<li>This report is unsigned and contains no examiner opinion.</li></ul>",
+        _timeline(report),
         "<h3>File examined</h3><dl>",
         f"<dt>File name</dt><dd>{_e(f.get('filename'))}</dd>",
         f'<dt>SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}</dd>',
@@ -379,8 +416,9 @@ def _tier2(report: dict, rid: str | None) -> str:
             f"<p><i>{_e(report.get('disclosure_note'))}</i></p></section>")
 
 
-def render_page(report: dict, rid: str | None = None, banner: str = "") -> str:
-    """The whole report as one HTML document. `banner` is trusted HTML."""
+def render_page(report: dict, rid: str | None = None, banner: str = "", header: str = "",
+                extra_css: str = "") -> str:
+    """The whole report as one HTML document. `banner` and `header` are trusted HTML."""
     general = (report.get("examination") or {}).get("5.1_general", {})
     auth = (report.get("examination") or {}).get("5.7_authorization", {})
     nav = (f"<div class='nav'><a href='/'>Analyse another file</a><a href='/report/{_e(rid)}.json'>JSON</a>"
@@ -391,7 +429,7 @@ def render_page(report: dict, rid: str | None = None, banner: str = "") -> str:
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>DeepTrace report {_e(report['file'].get('sha256', '')[:12])}</title>"
-        f"<style>{CSS}</style></head><body><main>{banner}{nav}"
+        f"<style>{CSS}{extra_css}</style></head><body>{header}<main>{banner}{nav}"
         f"<p class='meta'>DeepTrace report v{_e(report.get('report_version'))} · generated "
         f"{_e(general.get('report_date_utc', 'date not recorded'))}"
         + (f" · case {_val(case)}" if case else "") + "</p>"
