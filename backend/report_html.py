@@ -44,63 +44,107 @@ AUDIO_SETS = "audio_test_sets_fixed_0_5"
 MAX_FINDINGS = 50
 
 CSS = """
-:root{--bg:#f7f7f5;--card:#fff;--fg:#1c1c1a;--muted:#5f5f5a;--line:#deded8;--accent:#1f4e79;
---ok:#1e6b3a;--ok-bg:#e3f2e8;--warn:#8a5a00;--warn-bg:#fdf1d6;--flag:#a3261c;--flag-bg:#fbe3e0;
---np:#7a4b00;--np-bg:#fff3cd}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--fg:#ececea;--muted:#a8a8a2;
---line:#34342f;--accent:#8db8e3;--ok:#7fd19b;--ok-bg:#16301f;--warn:#f0c060;--warn-bg:#33280f;
---flag:#f2958c;--flag-bg:#3a1714;--np:#f0c060;--np-bg:#33280f}}
+:root{--bg:#0a0e13;--panel:#0d131a;--card:#121a24;--card-2:#17212d;--fg:#e6edf3;--muted:#8a97a8;--line:#1f2b38;
+--accent:#38bdf8;--accent-2:#818cf8;--ok:#34d399;--ok-bg:rgba(52,211,153,.12);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);
+--flag:#f87171;--flag-bg:rgba(248,113,113,.13);--np:#fbbf24;--np-bg:rgba(251,191,36,.12);
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:60rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+-webkit-font-smoothing:antialiased}
+main{max-width:76rem;margin:0 auto;padding:1.5rem 1.5rem 3rem}
 a{color:var(--accent)}
-h1{font-size:1.5rem;margin:.2rem 0}
-h2{font-size:1.15rem;margin:0 0 .8rem}
-h3{font-size:1rem;margin:1.4rem 0 .5rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.3rem;margin:1rem 0}
-.meta,.small{color:var(--muted);font-size:.85rem}
-.nav{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.9rem;margin-bottom:.8rem}
-.tier{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
-.pill{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.8rem;font-weight:600}
-.pill.ok{color:var(--ok);background:var(--ok-bg)}.pill.warn{color:var(--warn);background:var(--warn-bg)}
-.pill.flag{color:var(--flag);background:var(--flag-bg)}.pill.muted{color:var(--muted);background:var(--bg)}
+h1{font-size:1.55rem;margin:.2rem 0;letter-spacing:-.01em}
+h2{font-size:1.1rem;margin:0 0 .8rem;letter-spacing:-.005em}
+h3{font-size:.95rem;margin:1.2rem 0 .6rem;color:var(--fg)}
+.card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:14px;
+padding:1.15rem 1.3rem;margin:1rem 0;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25)}
+.card>h3:first-child,.card>h2:first-child{margin-top:0}
+.meta,.small{color:var(--muted);font-size:.84rem}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.88rem;margin-bottom:.8rem;align-items:center}
+.nav a{border:1px solid var(--line);border-radius:8px;padding:.3rem .7rem;text-decoration:none;background:var(--card)}
+.nav a:hover{border-color:var(--accent)}
+.tier{font:600 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:1.6rem 0 .3rem}
+.pill{display:inline-block;padding:.12rem .6rem;border-radius:999px;font-size:.78rem;font-weight:650;border:1px solid transparent}
+.pill.ok{color:var(--ok);background:var(--ok-bg);border-color:rgba(52,211,153,.3)}
+.pill.warn{color:var(--warn);background:var(--warn-bg);border-color:rgba(251,191,36,.3)}
+.pill.flag{color:var(--flag);background:var(--flag-bg);border-color:rgba(248,113,113,.35)}
+.pill.muted{color:var(--muted);background:var(--card);border-color:var(--line)}
 .verdict{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
-.verdict .band{font-size:1.6rem;font-weight:700;padding:.25rem .9rem;border-radius:8px}
+.verdict .band,.band{font-size:1.5rem;font-weight:800;padding:.2rem .85rem;border-radius:10px;letter-spacing:.01em}
 .band.ok{color:var(--ok);background:var(--ok-bg)}.band.warn{color:var(--warn);background:var(--warn-bg)}
-.band.flag{color:var(--flag);background:var(--flag-bg)}.band.muted{color:var(--muted);background:var(--bg)}
-.score{font-size:1.1rem}
-.meter{position:relative;height:12px;border-radius:6px;margin:1.7rem 0 1.9rem;
-background:linear-gradient(90deg,var(--ok-bg),var(--warn-bg),var(--flag-bg));border:1px solid var(--line)}
+.band.flag{color:var(--flag);background:var(--flag-bg)}.band.muted{color:var(--muted);background:var(--card)}
+.score{font-size:1.05rem;color:var(--muted)}.score b{color:var(--fg);font-family:var(--mono)}
+.meter{position:relative;height:10px;border-radius:6px;margin:1.7rem 0 1.9rem;
+background:linear-gradient(90deg,rgba(52,211,153,.35),rgba(251,191,36,.35),rgba(248,113,113,.45));border:1px solid var(--line)}
 .meter .dot{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
-background:var(--fg);border:3px solid var(--card)}
+background:var(--fg);border:3px solid var(--card);box-shadow:0 0 0 3px rgba(56,189,248,.35)}
 .meter .tick{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--muted)}
 .meter .tick span{position:absolute;top:-1.35rem;left:50%;transform:translateX(-50%);white-space:nowrap;
-font-size:.72rem;color:var(--muted)}
+font:.7rem var(--mono);color:var(--muted)}
 .meter .tick.below span{top:auto;bottom:-1.35rem}
-.callout{border-left:4px solid var(--warn);background:var(--warn-bg);padding:.6rem .9rem;border-radius:6px;margin:.8rem 0}
-.callout.info{border-color:var(--accent);background:var(--bg)}
-ul{margin:.3rem 0;padding-left:1.2rem}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600}
+.callout{border:1px solid rgba(251,191,36,.35);border-left:4px solid var(--warn);background:var(--warn-bg);
+padding:.65rem .95rem;border-radius:10px;margin:.8rem 0}
+.callout.info{border-color:rgba(56,189,248,.35);border-left-color:var(--accent);background:rgba(56,189,248,.08)}
+ul{margin:.3rem 0;padding-left:1.2rem}li{margin:.2rem 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+tr:hover td{background:rgba(56,189,248,.04)}
 .scroll{overflow-x:auto}
-dl{display:grid;grid-template-columns:minmax(9rem,16rem) 1fr;gap:.3rem 1rem;margin:0}
-dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
-code,.hash{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;overflow-wrap:anywhere}
-.np{color:var(--np);background:var(--np-bg);padding:0 .35rem;border-radius:4px;font-size:.82rem}
-.pass{color:var(--ok);font-weight:600}.miss{color:var(--flag);font-weight:600}
-.status{font-weight:700;color:var(--flag)}
-footer{margin-top:2rem;font-size:.8rem;color:var(--muted)}
-.timeline{width:100%;height:auto;display:block;margin:.4rem 0}
-.tl-lane{fill:var(--bg);stroke:var(--line)}.tl-label{fill:var(--muted);font-size:13px}
+dl{display:grid;grid-template-columns:minmax(8rem,14rem) 1fr;gap:.35rem 1rem;margin:0}
+dt{color:var(--muted);font-size:.86rem}dd{margin:0;overflow-wrap:anywhere}
+code,.hash{font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere;color:#a5d8f5}
+.np{color:var(--np);background:var(--np-bg);padding:0 .35rem;border-radius:4px;font-size:.8rem}
+.pass{color:var(--ok);font-weight:650}.miss{color:var(--flag);font-weight:650}
+.status{font:700 .78rem var(--mono);letter-spacing:.06em;color:var(--flag);text-transform:uppercase}
+footer{margin-top:2rem;font-size:.78rem;color:var(--muted)}
+.timeline,.wave{width:100%;height:auto;display:block;margin:.4rem 0}
+.tl-lane{fill:rgba(255,255,255,.02);stroke:var(--line)}.tl-label{fill:var(--muted);font:12px var(--mono)}
 .tl-ok{fill:var(--ok)}.tl-warn{fill:var(--warn)}.tl-flag{fill:var(--flag)}
-.key{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;vertical-align:middle;margin:0 .2rem 0 .6rem}
+.key{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;vertical-align:middle;margin:0 .2rem 0 .6rem}
 .key.tl-ok{background:var(--ok)}.key.tl-warn{background:var(--warn)}.key.tl-flag{background:var(--flag)}
-@media (max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}}
-@media print{:root{--bg:#fff;--card:#fff;--fg:#000;--muted:#444;--line:#bbb}
+.hero{display:grid;grid-template-columns:minmax(15rem,1fr) minmax(15rem,1.1fr) minmax(15rem,1.2fr);gap:1rem;margin:1rem 0}
+.hero .card{margin:0}
+.verdict-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem}
+.gauge{width:170px;height:170px;display:block}
+.g-track{fill:none;stroke:var(--line);stroke-width:11}
+.g-val{fill:none;stroke-width:11;stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:var(--off);
+animation:gfill 1.3s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px currentColor)}
+.gauge.ok .g-val{stroke:var(--ok);color:var(--ok)}.gauge.warn .g-val{stroke:var(--warn);color:var(--warn)}
+.gauge.flag .g-val{stroke:var(--flag);color:var(--flag)}.gauge.muted .g-val{stroke:var(--muted)}
+.g-num{fill:var(--fg);font:700 26px var(--mono);text-anchor:middle}.g-cap{fill:var(--muted);font:11px var(--mono);text-anchor:middle}
+@keyframes gfill{from{stroke-dashoffset:339.3}}
+.bars{display:grid;gap:.85rem}
+.bar-row .bar-top{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:.3rem}
+.bar-row .bar-top b{font-family:var(--mono)}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;width:var(--w);animation:grow 1.1s cubic-bezier(.2,.8,.2,1)}
+.bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.flag{background:var(--flag)}
+@keyframes grow{from{width:0}}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.7rem}
+.frame{margin:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#000;position:relative}
+.frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.frame figcaption{display:flex;justify-content:space-between;padding:.3rem .5rem;font:.75rem var(--mono);
+background:var(--card);color:var(--muted)}
+.frame.flag{border-color:var(--flag);box-shadow:0 0 0 1px var(--flag),0 0 18px rgba(248,113,113,.25)}
+.frame.flag figcaption b{color:var(--flag)}.frame.warn{border-color:var(--warn)}.frame.warn figcaption b{color:var(--warn)}
+.frame.ok figcaption b{color:var(--ok)}
+.wave-env{fill:url(#wavegrad);opacity:.9}.wave-mid{stroke:var(--line)}
+.wave-win{opacity:.22}.wave-win.flag{fill:var(--flag);opacity:.35}.wave-win.warn{fill:var(--warn);opacity:.25}.wave-win.ok{fill:none}
+.spectro{display:block;width:100%;height:9rem;border-radius:8px;border:1px solid var(--line);image-rendering:auto;
+object-fit:fill;margin-top:.5rem;background:#0b0f14}
+.axis{display:flex;justify-content:space-between;font:.72rem var(--mono);color:var(--muted);margin-top:.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .2rem}
+.chip{font:.74rem var(--mono);padding:.15rem .55rem;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--card)}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}}
+@media (max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}main{padding:1rem}h1{font-size:1.2rem}}
+@media (prefers-reduced-motion:reduce){.g-val,.bar i{animation:none}}
+@media print{:root{--bg:#fff;--card:#fff;--card-2:#fff;--fg:#000;--muted:#444;--line:#bbb;--accent:#1f4e79;
+--ok:#1e6b3a;--ok-bg:#e3f2e8;--warn:#8a5a00;--warn-bg:#fdf1d6;--flag:#a3261c;--flag-bg:#fbe3e0;color-scheme:light}
 body{font-size:11pt}main{max-width:none;padding:0}.nav,.noprint{display:none}
-.card{border:none;padding:0;margin:0 0 1rem;break-inside:avoid-page}
-.tier2{break-before:page}h3{break-after:avoid}.keep,.scroll,tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
+.card{border:none;padding:0;margin:0 0 1rem;break-inside:avoid-page;box-shadow:none;background:#fff}
+.hero{grid-template-columns:1fr 1fr 1fr}code,.hash{color:#000}.g-val{animation:none;filter:none}.bar i{animation:none}
+.tier2{break-before:page}h3{break-after:avoid}.keep,.scroll,tr,.frames{break-inside:avoid}a{color:inherit;text-decoration:none}}
 """
 
 
@@ -254,43 +298,121 @@ def _timeline(report: dict) -> str:
             ).format(w=width, h=h, body="".join(parts) + axis)
 
 
-def _tier1(report: dict) -> str:
+def _cls(score: float) -> str:
+    return "flag" if score >= 0.5 else "warn" if score >= 0.3 else "ok"
+
+
+def _src(rid: str | None, file: str) -> str:
+    """Image address: served by the web service, or next to report.html on disk."""
+    return f"/report/{_e(rid)}/{_e(file)}" if rid else _e(file)
+
+
+def _gauge(score: float, cls: str) -> str:
+    off = 339.3 * (1 - min(1.0, max(0.0, score)))
+    return (f"<svg class='gauge {cls}' viewBox='0 0 140 140' role='img' aria-label='Score {score:.3f} of 1'>"
+            "<circle cx='70' cy='70' r='54' class='g-track'/>"
+            f"<circle cx='70' cy='70' r='54' class='g-val' style='--off:{off:.1f}' transform='rotate(-90 70 70)'/>"
+            f"<text x='70' y='74' class='g-num'>{score:.3f}</text><text x='70' y='94' class='g-cap'>of 1.000</text></svg>")
+
+
+def _module_bars(report: dict) -> str:
+    conf = report["confidence"]
+    names = dict(zip(("video", "audio"), report.get("modules_used") or []))
+    head = conf.get("headline_modules")
+    rows = []
+    for name, score in (conf.get("breakdown") or {}).items():
+        kind = MODULE_TEXT.get(names.get(name), names.get(name) or name)
+        note = "" if head is None or name in head else " (not used for the result)"
+        rows.append(f"<div class='bar-row'><div class='bar-top'><span>{_e(name.capitalize())} · {_e(kind)}{note}</span>"
+                    f"<b>{score:.3f}</b></div><div class='bar'><i class='{_cls(score)}' style='--w:{100 * score:.1f}%'>"
+                    "</i></div></div>")
+    return f"<div class='bars'>{''.join(rows)}</div>" if rows else "<p class='small'>No module produced a score.</p>"
+
+
+def _frames(report: dict, rid: str | None) -> str:
+    frames = (report.get("visuals") or {}).get("frames") or []
+    if not frames:
+        return ""
+    names = dict(zip(("video", "audio"), report.get("modules_used") or []))
+    kind = MODULE_TEXT.get(names.get("video"), "video check")
+    cells = "".join(
+        f"<figure class='frame {_cls(fr['score'])}'><img src='{_src(rid, fr['file'])}' loading='lazy' "
+        f"alt='Frame at {fr['t']:.1f} seconds, score {fr['score']:.2f}'><figcaption><span>{fr['t']:.1f} s</span>"
+        f"<b>{fr['score']:.2f}</b></figcaption></figure>" for fr in frames)
+    return (f"<div class='card'><h3>What the {_e(kind)} saw</h3><p class='small'>The video frames that were scored, "
+            "outlined by score: red 0.5 or above, amber 0.3 to 0.5. Each image was made from the hash-verified "
+            f"working copy and is hashed in the report.</p><div class='frames'>{cells}</div></div>")
+
+
+def _audio_panel(report: dict, rid: str | None) -> str:
+    v = report.get("visuals") or {}
+    wave, spec = v.get("waveform"), v.get("spectrogram")
+    if not wave and not spec:
+        return ""
+    secs = (wave or spec)["seconds"] or 1.0
+    names = dict(zip(("video", "audio"), report.get("modules_used") or []))
+    kind = MODULE_TEXT.get(names.get("audio"), "audio check")
+    svg = ""
+    if wave and wave.get("peaks"):
+        peaks, width, height = wave["peaks"], 1000, 120
+        mid, n = height / 2, max(1, len(wave["peaks"]) - 1)
+        top = " ".join(f"{i * width / n:.1f},{mid - hi * mid * 0.95:.1f}" for i, (lo, hi) in enumerate(peaks))
+        bottom = " ".join(f"{i * width / n:.1f},{mid - lo * mid * 0.95:.1f}"
+                          for i, (lo, hi) in reversed(list(enumerate(peaks))))
+        windows = "".join(
+            f"<rect class='wave-win {_cls(s)}' x='{a / secs * width:.1f}' y='0' width='{max(2.0, (b - a) / secs * width):.1f}' "
+            f"height='{height}'><title>audio {a:.1f}-{b:.1f} s: score {s:.3f}</title></rect>"
+            for a, b, s in (report.get("segments") or {}).get("audio", []) if s >= 0.3)
+        svg = (f"<svg class='wave' viewBox='0 0 {width} {height}' preserveAspectRatio='none' role='img' "
+               "aria-label='Audio waveform with high-scoring windows shaded'><defs><linearGradient id='wavegrad' "
+               "x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#38bdf8'/><stop offset='1' "
+               f"stop-color='#818cf8'/></linearGradient></defs>{windows}<line class='wave-mid' x1='0' y1='{mid}' "
+               f"x2='{width}' y2='{mid}'/><polygon class='wave-env' points='{top} {bottom}'/></svg>")
+    img = (f"<img class='spectro' src='{_src(rid, spec['file'])}' alt='Spectrogram: time left to right, "
+           "pitch bottom to top'>") if spec else ""
+    return (f"<div class='card'><h3>What the {_e(kind)} heard</h3><p class='small'>The waveform, with windows "
+            "scored 0.3 or above shaded (red 0.5 or above), and the spectrogram beneath it: time runs left to "
+            f"right, pitch bottom to top.</p>{svg}{img}<div class='axis'><span>0 s</span><span>{secs:.1f} s</span>"
+            "</div></div>")
+
+
+def _tier1(report: dict, rid: str | None = None) -> str:
     conf, f = report["confidence"], report["file"]
     label, cls = BANDS.get(conf.get("decision_band"), BANDS["no_score"])
     score = conf.get("overall_score")
     media = f.get("media") or {}
     kinds = [k for k, flag in (("video", media.get("has_video")), ("audio", media.get("has_audio"))) if flag]
-    parts = [
-        '<section class="card"><div class="tier">Tier 1: summary for investigators</div>',
-        '<h2>What the analysis found</h2>',
-        f'<div class="verdict"><span class="band {cls}">{_e(label)}</span>',
-        f'<span class="score">Score <b>{_num(score, 3)}</b> of 1.000</span></div>' if score is not None
-        else "</div>",
-        f"<p>{_e(BAND_TEXT.get(conf.get('decision_band'), ''))}</p>",
-        _basis(report),
-    ]
-    if score is not None:
-        parts.append(_meter(score, conf.get("val_threshold_used_for_band")))
-    parts += [f'<div class="callout">{_e(w)}</div>' for w in _warnings(report)]
-    parts += [
-        "<h3>What this means</h3><ul>",
-        "<li>The score is not a probability that the file is fake, and the result is not a verdict.</li>",
-        "<li>A result of not flagged does not show that the file is authentic.</li>",
+    wc = ((report.get("examination") or {}).get("5.4_results_and_details") or {}).get("working_copy") or {}
+    verdict = ("<div class='card verdict-card'>" + (_gauge(score, cls) if score is not None else "")
+               + f"<span class='band {cls}'>{_e(label)}</span>"
+               + (f"<span class='score'>Score <b>{_num(score, 3)}</b> of 1.000</span>" if score is not None else "")
+               + f"<p class='small'>{_e(BAND_TEXT.get(conf.get('decision_band'), ''))}</p></div>")
+    models = ("<div class='card'><h3>Model scores</h3>" + _module_bars(report) + _basis(report)
+              + (_meter(score, conf.get("val_threshold_used_for_band")) if score is not None else "") + "</div>")
+    evidence = ("<div class='card'><h3>File examined</h3><dl>"
+                f"<dt>File name</dt><dd>{_e(f.get('filename'))}</dd>"
+                f'<dt>SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}</dd>'
+                f"<dt>Size</dt><dd>{f.get('size_bytes', 0):,} bytes</dd>"
+                f"<dt>Contains</dt><dd>{_e(' and '.join(kinds) or 'no audio or video stream')}"
+                + (f", {media['duration_seconds']:.1f} s" if media.get("duration_seconds") else "") + "</dd></dl>"
+                + ("<div class='chips'><span class='pill ok'>Working copy verified: hashes match</span></div>"
+                   if wc.get("matches_original") else "") + "</div>")
+    meaning = (
+        "<div class='card'><h3>What this means</h3><ul>"
+        "<li>The score is not a probability that the file is fake, and the result is not a verdict.</li>"
+        "<li>A result of not flagged does not show that the file is authentic.</li>"
         f"<li>{_count(report.get('findings_count', 0), 'moment')} in the file crossed a flag threshold "
         f"(out of {_count(report.get('video_segments', 0), 'video segment')} and "
-        f"{_count(report.get('audio_segments', 0), 'audio segment')} scored).</li>",
-        _independent_note(report),
-        "<li>This report is unsigned and contains no examiner opinion.</li></ul>",
-        _timeline(report),
-        "<h3>File examined</h3><dl>",
-        f"<dt>File name</dt><dd>{_e(f.get('filename'))}</dd>",
-        f'<dt>SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}</dd>',
-        f"<dt>Size</dt><dd>{f.get('size_bytes', 0):,} bytes</dd>",
-        f"<dt>Contains</dt><dd>{_e(' and '.join(kinds) or 'no audio or video stream')}"
-        + (f", {media['duration_seconds']:.1f} s" if media.get("duration_seconds") else "") + "</dd>",
-        "</dl></section>",
-    ]
-    return "".join(parts)
+        f"{_count(report.get('audio_segments', 0), 'audio segment')} scored).</li>"
+        + _independent_note(report)
+        + "<li>This report is unsigned and contains no examiner opinion.</li></ul></div>")
+    timeline = _timeline(report)
+    return ("<section class='tier1'><div class='tier'>Tier 1: summary for investigators</div>"
+            "<h2>What the analysis found</h2>"
+            f"<div class='hero'>{verdict}{models}{evidence}</div>"
+            + "".join(f'<div class="callout">{_e(w)}</div>' for w in _warnings(report))
+            + meaning + _frames(report, rid) + _audio_panel(report, rid)
+            + (f"<div class='card'>{timeline}</div>" if timeline else "") + "</section>")
 
 
 def _modules(report: dict) -> str:
@@ -417,7 +539,7 @@ def _tier2(report: dict, rid: str | None) -> str:
 
 
 def render_page(report: dict, rid: str | None = None, banner: str = "", header: str = "",
-                extra_css: str = "") -> str:
+                extra_css: str = "", footer: str = "") -> str:
     """The whole report as one HTML document. `banner` and `header` are trusted HTML."""
     general = (report.get("examination") or {}).get("5.1_general", {})
     auth = (report.get("examination") or {}).get("5.7_authorization", {})
@@ -435,6 +557,6 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
         + (f" · case {_val(case)}" if case else "") + "</p>"
         f"<h1>{_e(general.get('title', 'DeepTrace Synthetic Media Analysis Report'))}</h1>"
         f"<p class='status'>{_e(auth.get('status', 'UNSIGNED'))}</p>"
-        + _tier1(report) + _tier2(report, rid)
+        + _tier1(report, rid) + _tier2(report, rid)
         + "<footer>Single document. Generated by DeepTrace from report.json; the JSON report and the "
-        "audit log are the record of this analysis.</footer></main></body></html>")
+        "audit log are the record of this analysis.</footer></main>" + footer + "</body></html>")

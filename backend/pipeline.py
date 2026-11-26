@@ -21,6 +21,7 @@ from . import ingest as ingest_mod
 from . import report as report_mod
 from . import scoring as scoring_mod
 from . import video as video_mod
+from . import visuals as visuals_mod
 
 
 def _video_module(work: Path, audit) -> dict:
@@ -49,8 +50,9 @@ def _video_module(work: Path, audit) -> dict:
 
 
 def _archive_previous(out_dir: Path) -> Path | None:
-    """Move an earlier report of this file to previous/<time it was written>/."""
-    old = [out_dir / n for n in ("report.json", "report.md", "report.html") if (out_dir / n).exists()]
+    """Move an earlier report of this file, and the visuals it refers to, to
+    previous/<time it was written>/."""
+    old = [out_dir / n for n in ("report.json", "report.md", "report.html", "visuals") if (out_dir / n).exists()]
     if not old:
         return None
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(old[0].stat().st_mtime))
@@ -86,6 +88,9 @@ def analyze(path: str | Path, officer_context: dict | None = None,
         raise FileNotFoundError(f"no such file: {path}")
     out_dir = Path(reports_root) / ingest_mod.sha256_of(path)[:12]
     record, audit = ingest_mod.ingest(path, officer_context, out_dir)
+    submitted = (officer_context or {}).get("submitted_filename")
+    if submitted:  # stored under a fixed name; report the name it was submitted with
+        record["stored_filename"], record["source_filename"] = record["source_filename"], submitted
 
     work_dir = out_dir / "working_copy"
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -99,6 +104,10 @@ def analyze(path: str | Path, officer_context: dict | None = None,
     if not record["working_copy_matches_original"]:
         raise RuntimeError("working copy hash differs from original; aborting")
 
+    archived = _archive_previous(out_dir)
+    if archived:
+        audit.record("previous_report_archived", moved_to=str(archived.relative_to(out_dir)))
+
     has_video = record["media"].get("has_video")
     has_audio = record["media"].get("has_audio")
     video = _video_module(work, audit) if has_video else \
@@ -107,10 +116,12 @@ def analyze(path: str | Path, officer_context: dict | None = None,
         {"module": "audio_baseline", "segments": [], "note": "no audio stream"}
     confidence = scoring_mod.score(video, audio)
     consistency = consistency_mod.check(record["officer_context"], record["media"])
-    report = report_mod.build_report(record, video, audio, confidence, consistency)
-    archived = _archive_previous(out_dir)
-    if archived:
-        audit.record("previous_report_archived", moved_to=str(archived.relative_to(out_dir)))
+    try:
+        visuals = visuals_mod.make(work, record["media"], video, audio, out_dir, audit)
+    except Exception as exc:  # pictures are a convenience; the analysis stands without them
+        visuals = {}
+        audit.record("visuals_failed", reason=f"{type(exc).__name__}: {exc}")
+    report = report_mod.build_report(record, video, audio, confidence, consistency, visuals)
     files = report_mod.write_report(report, out_dir)
     audit.record("report_generated", report_json_sha256=files["report_json_sha256"], **{
         k: v for k, v in files.items() if k != "report_json_sha256"})

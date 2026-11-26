@@ -34,7 +34,9 @@ def test_reanalysis_keeps_earlier_reports(monkeypatch, tmp_path):
 
     archived = sorted((out / "previous").iterdir())
     assert len(archived) == 2  # distinct folders even within the same second
-    assert {p.name for p in archived[0].iterdir()} == {"report.json", "report.md", "report.html"}
+    # The earlier report keeps the visuals it refers to (here the spectrogram of the tone).
+    assert {p.name for p in archived[0].iterdir()} == {"report.json", "report.md", "report.html", "visuals"}
+    assert (archived[0] / "visuals" / "spectrogram.png").exists()
     cases = sorted(json.loads((d / "report.json").read_text())["examination"]["5.1_general"]["case_identifier"]
                    for d in archived)
     assert cases == ["first", "second"]

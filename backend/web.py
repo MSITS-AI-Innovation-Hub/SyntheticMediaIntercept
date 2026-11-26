@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import html
 import hmac
 import json
 import os
@@ -28,7 +29,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from . import report_html, ui
 from .ingest import AuditLog, sha256_of
@@ -164,7 +165,7 @@ def index(request: Request):
     user = _user_from(request)
     if not user:
         return _login_form()
-    return _html(ui.upload_page(user, _banner(), MAX_BYTES, ALLOWED))
+    return _html(ui.dashboard_page(user, _banner(), _all_summaries(), MAX_BYTES, ALLOWED))
 
 
 def _client_ip(request: Request) -> str:
@@ -308,6 +309,11 @@ async def analyze_upload(request: Request, media: UploadFile = File(...), mode: 
            collection_method=collection_method, date_collected=date_collected, organization=organization,
            claimed_source=claimed_source, claimed_time=claimed_time, claimed_conditions=claimed_conditions,
            notes=notes).items() if v}
+    # The upload is stored under a fixed name (never the client's); the name it was
+    # submitted with is kept only as a label for the report.
+    submitted = Path((media.filename or "").replace("\\", "/")).name[:200]
+    if submitted:
+        ctx["submitted_filename"] = submitted
     REPORTS.mkdir(parents=True, exist_ok=True)
     _purge()
     tmp = REPORTS / f"_upload_{os.urandom(6).hex()}"
@@ -351,8 +357,24 @@ def report_json(request: Request, rid: str):
 @app.get("/report/{rid}", response_class=HTMLResponse)
 def report_view(request: Request, rid: str):
     report = json.loads((_require(request, rid) / "report.json").read_text())
-    return _html(report_html.render_page(report, rid, _banner(), header=ui.header(_user_from(request), "reports"),
-                                         extra_css=ui.UI_CSS))
+    crumbs = f"DeepTrace / Cases / <b>{html.escape(report.get('file', {}).get('filename') or rid)}</b>"
+    return _html(report_html.render_page(report, rid, _banner(), header=ui.shell_open(_user_from(request), "reports",
+                                                                                         crumbs),
+                                         extra_css=ui.UI_CSS, footer=ui.shell_close()))
+
+
+VISUAL_RE = re.compile(r"^visuals/(frames/f\d{2}\.jpg|spectrogram\.png)$")
+
+
+@app.get("/report/{rid}/visuals/{name:path}")
+def report_visual(request: Request, rid: str, name: str):
+    # Only the files the visuals step writes; the name is matched, never joined blindly.
+    if not VISUAL_RE.match(f"visuals/{name}"):
+        raise HTTPException(404, "no such image")
+    path = _require(request, rid) / "visuals" / name
+    if not path.is_file():
+        raise HTTPException(404, "no such image")
+    return FileResponse(path, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/report/{rid}/audit", response_class=HTMLResponse)
@@ -379,14 +401,18 @@ def _summary(d: Path) -> dict | None:
             "date": (r.get("examination", {}).get("5.1_general", {}) or {}).get("report_date_utc", "")}
 
 
+def _all_summaries() -> list[dict]:
+    rows = [s for d in REPORTS.glob("*") if d.is_dir() and ID_RE.match(d.name) and (s := _summary(d))]
+    return sorted(rows, key=lambda r: r["date"], reverse=True)
+
+
 @app.get("/reports", response_class=HTMLResponse)
 def reports(request: Request, q: str = ""):
     user = _user_from(request)
     if not user:
         return _login_form()
-    rows = [s for d in REPORTS.glob("*") if d.is_dir() and ID_RE.match(d.name) and (s := _summary(d))]
+    rows = _all_summaries()
     needle = q.strip().lower()
     if needle:
         rows = [r for r in rows if needle in " ".join(str(r[k]) for k in ("case", "file", "sha", "rid")).lower()]
-    rows.sort(key=lambda r: r["date"], reverse=True)
     return _html(ui.reports_page(user, _banner(), rows, q))
