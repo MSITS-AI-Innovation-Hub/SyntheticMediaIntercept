@@ -35,13 +35,7 @@ cp "$OUT/audio_w2v2_head.npz" models/audio_w2v2_head.npz
 $PY scripts/audio_codec_check.py --real inputs/speech/real --fake inputs/speech/tts --out "$OUT/codec_check_new_head.json"
 
 # 5. Format matrix with SDFVD (Mendeley Data, CC BY 4.0) and the new head.
-URL=$($PY -c "import json, urllib.request; print(json.load(urllib.request.urlopen('https://data.mendeley.com/public-api/datasets/bcmkfgct2s/files?folder_id=root&version=1'))[0]['content_details']['download_url'])")
-curl -sL --retry 5 -o "$WORK/SDFVD.zip" "$URL"
-test "$(stat -c %s "$WORK/SDFVD.zip")" = 182044263
-unzip -q "$WORK/SDFVD.zip" -d "$WORK"
-mkdir -p data/raw/sdfvd/real data/raw/sdfvd/fake
-cp "$WORK"/SDFVD/videos_real/*.mp4 data/raw/sdfvd/real/
-cp "$WORK"/SDFVD/videos_fake/*.mp4 data/raw/sdfvd/fake/
+bash deploy/jobs/fetch_sdfvd.sh "$WORK"
 $PY scripts/format_matrix.py --speech-real inputs/speech/real/29.flac --speech-fake inputs/speech/tts/0.aiff
 cp docs/format-matrix.md "$OUT/format-matrix.md"
 
