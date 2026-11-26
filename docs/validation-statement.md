@@ -1,6 +1,7 @@
 # DeepTrace validation statement
 
-Status: **draft**, to be frozen with `docs/benchmarks/validation_summary.json` on 2026-11-29.
+Status: **frozen 2026-11-26** with `docs/benchmarks/validation_summary.json` (commit 1f2598c; planned
+for 2026-11-29). Later results are added as new dated entries, never by changing these.
 This is the one place that says what the measured results support. The README, the reports
 and the Showcase material should say no more than this.
 

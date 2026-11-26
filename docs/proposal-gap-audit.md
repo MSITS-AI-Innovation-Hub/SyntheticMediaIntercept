@@ -1,6 +1,6 @@
 # DeepTrace: proposal gap audit
 
-Audit date: 2026-11-24, updated 2026-11-25. Results freeze: 2026-11-29. Showcase: 2026-12-04.
+Audit date: 2026-11-24, updated 2026-11-25. Results frozen: 2026-11-26 (planned 2026-11-29). Showcase: 2026-12-04.
 Every number is labelled **measured** (observed on a held-out set), **target** (proposal goal) or **projected** (estimate). Nothing here is claimed to be courtroom-ready or validated for forensic use. Scores remain `uncalibrated_poc_score` unless a calibration map is fitted and stated.
 
 Status key: Met / Partly met / Not met / Changed on purpose.
