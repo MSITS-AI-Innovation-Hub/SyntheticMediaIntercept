@@ -145,6 +145,21 @@ object-fit:fill;margin-top:.5rem;background:#0b0f14}
 @media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}main{padding:1rem}h1{font-size:1.2rem}}
 @media (prefers-reduced-motion:reduce){.g-val,.bar i{animation:none}}
+td.nw{white-space:nowrap}
+.jump{display:flex;gap:.4rem;flex-wrap:wrap;margin:.2rem 0 1.2rem}
+.jump a{font-size:.8rem;padding:.3rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);
+text-decoration:none;background:var(--card)}.jump a:hover{color:var(--accent);border-color:var(--accent)}
+[id]{scroll-margin-top:4.5rem}
+details.fold{border:1px solid var(--line);border-radius:12px;padding:0 1rem;margin:1.2rem 0;background:var(--inset)}
+details.fold>summary{cursor:pointer;list-style:none;padding:.85rem 0 .85rem 1.4rem;position:relative}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:'';position:absolute;left:.15rem;top:1.3rem;width:.45rem;height:.45rem;
+border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);transition:transform .15s}
+details.fold[open]>summary::before{transform:rotate(45deg);top:1.15rem}
+details.fold>summary h3{display:inline;margin:0}details.fold>summary .small{display:block;margin-top:.15rem}
+details.fold[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.4rem}
+@media print{details.fold{border:0;padding:0;background:none}details.fold>summary::before{display:none}
+details.fold>summary{padding-left:0}}
 @media print{:root{--bg:#fff;--card:#fff;--card-2:#fff;--fg:#000;--muted:#444;--line:#bbb;--accent:#1f4e79;
 --ok:#1e6b3a;--ok-bg:#e3f2e8;--warn:#8a5a00;--warn-bg:#fdf1d6;--flag:#a3261c;--flag-bg:#fbe3e0;color-scheme:light}
 body{font-size:11pt}main{max-width:none;padding:0}.nav,.noprint{display:none}
@@ -202,7 +217,7 @@ def _meter(score: float, val_thr: float | None) -> str:
     marks = '<div class="tick" style="left:50%"><span>0.50 flag line</span></div>'
     if val_thr is not None:
         marks += (f'<div class="tick below" style="left:{100 * val_thr:.1f}%"><span>'
-                  f'{val_thr:.2f} threshold</span></div>')
+                  f'inconclusive from {val_thr:.2f}</span></div>')
     return (f'<div class="meter" role="img" aria-label="Score {score:.3f} on a 0 to 1 scale">{marks}'
             f'<div class="dot" style="left:{100 * min(1.0, max(0.0, score)):.1f}%"></div></div>'
             '<p class="small">Scale: 0 means fewer indicators of synthetic media, 1 means more.</p>')
@@ -242,7 +257,6 @@ def _warnings(report: dict) -> list[str]:
             out.append(f"The overall score averages a trained model with a heuristic "
                        f"{' and '.join(heuristic)} score. The heuristic part is not validated and can move "
                        f"the result in either direction; read the per-module scores below.")
-    out += [f"Note from the analysis: {n}" for n in report.get("notes", [])]
     return out
 
 
@@ -386,7 +400,7 @@ def _frames(report: dict, rid: str | None) -> str:
         f"<figure class='frame {_cls(fr['score'])}'><img src='{_src(rid, fr['file'])}' loading='lazy' "
         f"alt='Frame at {fr['t']:.1f} seconds, score {fr['score']:.2f}'><figcaption><span>{fr['t']:.1f} s</span>"
         f"<b>{fr['score']:.2f}</b></figcaption></figure>" for fr in frames)
-    return (f"<div class='card'><h3>What the {_e(kind)} saw</h3><p class='small'>The video frames that were scored, "
+    return (f"<div class='card' id='frames'><h3>What the {_e(kind)} saw</h3><p class='small'>The video frames that were scored, "
             "outlined by score: red 0.5 or above, amber 0.3 to 0.5. Each image was made from the hash-verified "
             f"working copy and is hashed in the report.</p><div class='frames'>{cells}</div></div>")
 
@@ -417,7 +431,7 @@ def _audio_panel(report: dict, rid: str | None) -> str:
                f"x2='{width}' y2='{mid}'/><polygon class='wave-env' points='{top} {bottom}'/></svg>")
     img = (f"<img class='spectro' src='{_src(rid, spec['file'])}' alt='Spectrogram: time left to right, "
            "pitch bottom to top'>") if spec else ""
-    return (f"<div class='card'><h3>What the {_e(kind)} heard</h3><p class='small'>The waveform, with windows "
+    return (f"<div class='card' id='audio'><h3>What the {_e(kind)} heard</h3><p class='small'>The waveform, with windows "
             "scored 0.3 or above shaded (red 0.5 or above), and the spectrogram beneath it: time runs left to "
             f"right, pitch bottom to top.</p>{svg}{img}<div class='axis'><span>0 s</span><span>{secs:.1f} s</span>"
             "</div></div>")
@@ -453,12 +467,15 @@ def _tier1(report: dict, rid: str | None = None) -> str:
         + _independent_note(report) + _field_conditions_note(report) + _audio_field_note(report)
         + "<li>This report is unsigned and contains no examiner opinion.</li></ul></div>")
     timeline = _timeline(report)
-    return ("<section class='tier1'><div class='tier'>Tier 1: summary for investigators</div>"
+    return ("<section class='tier1' id='summary'><div class='tier'>Tier 1: summary for investigators</div>"
             "<h2>What the analysis found</h2>"
             f"<div class='hero'>{verdict}{models}{evidence}</div>"
             + "".join(f'<div class="callout">{_e(w)}</div>' for w in _warnings(report))
+            # Notes are facts about the file (e.g. no audio stream), not warnings.
+            + "".join(f'<div class="callout info">Note from the analysis: {_e(n)}</div>'
+                      for n in report.get("notes", []))
             + meaning + _frames(report, rid) + _audio_panel(report, rid)
-            + (f"<div class='card'>{timeline}</div>" if timeline else "") + "</section>")
+            + (f"<div class='card' id='timeline'>{timeline}</div>" if timeline else "") + "</section>")
 
 
 def _modules(report: dict) -> str:
@@ -483,8 +500,8 @@ def _findings(report: dict) -> str:
         return "<h3>Flagged moments</h3><p>No segment or frame crossed a flag threshold.</p>"
     shown = sorted(findings, key=lambda x: x["anomaly_score"], reverse=True)[:MAX_FINDINGS]
     rows = "".join(
-        f"<tr><td>{_e(x['module'])}</td><td>{_num(x['segment_seconds'][0])} to "
-        f"{_num(x['segment_seconds'][1])} s</td><td>{_num(x['anomaly_score'], 3)}</td>"
+        f"<tr><td>{_e(x['module'])}</td><td class='nw'>{_num(x['segment_seconds'][0])} to "
+        f"{_num(x['segment_seconds'][1])} s</td><td class='nw'>{_num(x['anomaly_score'], 3)}</td>"
         f"<td>{_e(', '.join(x['anomaly_types']))}</td></tr>" for x in shown)
     more = (f"<p class='small'>Showing the {MAX_FINDINGS} highest of {len(findings)}; all are in the "
             "JSON report.</p>" if len(findings) > MAX_FINDINGS else "")
@@ -516,9 +533,11 @@ def _validation(report: dict) -> str:
     audio = v.get(AUDIO_SETS)
     if not any(isinstance(v.get(key), dict) for key, _ in VALIDATION_SETS) and not isinstance(audio, dict):
         note = v.get("note") or "No validation summary is bundled with this build."
-        return f"<h3>Known error rates</h3><p>{_e(note)}</p>"
+        return f"<h3 id='error-rates'>Known error rates</h3><p>{_e(note)}</p>"
     targets = v.get("targets", {})
-    parts = ["<h3>Known error rates</h3>",
+    parts = [f"<details class='fold' id='error-rates' open><summary><h3>Known error rates</h3>"
+             f"<span class='small'>{_e(v.get('status', '').replace('_', ' '))}: the validated rates, test set by test set"
+             "</span></summary>",
              f"<p class='small'>Status: {_e(v.get('status'))}. Targets: accuracy "
              f"{_e(targets.get('accuracy'))}, false-positive rate {_e(targets.get('false_positive_rate'))}. "
              "Fixed threshold 0.5.</p>",
@@ -531,7 +550,7 @@ def _validation(report: dict) -> str:
                   _metrics_table("Audio model test sets", audio)]
         if v.get("audio_conclusion"):
             parts.append(f"<div class='callout info'>{_e(v['audio_conclusion'])}</div>")
-    parts.append(_post_freeze(v.get("post_freeze")))
+    parts.append("</details>" + _post_freeze(v.get("post_freeze")))
     return "".join(parts)
 
 
@@ -555,7 +574,9 @@ def _post_freeze(pf: dict | None) -> str:
     """Results added after the freeze, as their own dated section."""
     if not isinstance(pf, dict):
         return ""
-    parts = [f"<h3>Added after the freeze ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>",
+    parts = ["<details class='fold' id='post-freeze' open><summary>"
+             f"<h3>Added after the freeze ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>"
+             "<span class='small'>field conditions, real-world audio and further test sets</span></summary>",
              f"<p class='small'>{_e(pf.get('note'))}</p>"]
     for key, title in POST_FREEZE_SECTIONS:
         for label, rows in (pf.get(key) or {}).items():
@@ -571,7 +592,7 @@ def _post_freeze(pf: dict | None) -> str:
                 parts.append(_metrics_table(f"Audio model by {BREAKDOWN_TITLES[col]}: {label}", shown))
     for note in pf.get("conclusions", []):
         parts.append(f"<div class='callout info'>{_e(note)}</div>")
-    return "".join(parts)
+    return "".join(parts) + "</details>"
 
 
 def _custody(report: dict, rid: str | None) -> str:
@@ -579,7 +600,7 @@ def _custody(report: dict, rid: str | None) -> str:
     wc = (report.get("examination", {}).get("5.4_results_and_details", {}) or {}).get("working_copy") or {}
     links = (f" Full trail: <a href='/report/{_e(rid)}/audit'>audit log</a>, "
              f"<a href='/report/{_e(rid)}.json'>JSON report</a>.") if rid else ""
-    return ("<h3>Chain of custody</h3><dl>"
+    return ("<h3 id='custody'>Chain of custody</h3><dl>"
             f'<dt>Original SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}{_copy(f.get("sha256"))}</dd>'
             f'<dt>Working copy SHA-256</dt><dd class="hash">{_e(wc.get("sha256") or "not recorded")}'
             f'{_copy(wc.get("sha256"))}</dd>'
@@ -617,12 +638,24 @@ def _consistency(report: dict) -> str:
 
 def _tier2(report: dict, rid: str | None) -> str:
     limits = "".join(f"<li>{_e(x)}</li>" for x in report.get("limitations", []))
-    return ('<section class="card tier2"><div class="tier">Tier 2: technical detail for analysts</div>'
+    return ('<section class="card tier2" id="technical"><div class="tier">Tier 2: technical detail for analysts</div>'
             "<h2>How the result was reached</h2>"
             + _modules(report) + _findings(report) + _validation(report) + _custody(report, rid)
             + _consistency(report) + _examination(report)
             + f"<h3>Limitations</h3><ul>{limits}</ul>"
             f"<p><i>{_e(report.get('disclosure_note'))}</i></p></section>")
+
+
+JUMPS = (("summary", "Summary"), ("frames", "Frames"), ("audio", "Voice"), ("timeline", "Timeline"),
+         ("technical", "How it was reached"), ("error-rates", "Error rates"), ("post-freeze", "After the freeze"),
+         ("custody", "Chain of custody"))
+
+
+def _jump(body: str) -> str:
+    """Links to the report's sections, only those this report has."""
+    links = "".join(f"<a href='#{key}'>{label}</a>" for key, label in JUMPS
+                    if f"id='{key}'" in body or f'id="{key}"' in body)
+    return f"<nav class='jump noprint' aria-label='Report sections'>{links}</nav>"
 
 
 def render_page(report: dict, rid: str | None = None, banner: str = "", header: str = "",
@@ -635,6 +668,7 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
            "hidden>Print / Save PDF</button><span class='noprint js-hide'>Print or save as PDF with your browser's "
            "print command.</span></div>") if rid else ""
     case = general.get("case_identifier")
+    body = _tier1(report, rid) + _tier2(report, rid)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -645,6 +679,6 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
         + (f" · case {_val(case)}" if case else "") + "</p>"
         f"<h1>{_e(general.get('title', 'DeepTrace Synthetic Media Analysis Report'))}</h1>"
         f"<p class='status'>{_e(auth.get('status', 'UNSIGNED'))}</p>"
-        + _tier1(report, rid) + _tier2(report, rid)
+        + _jump(body) + body
         + "<footer>Single document. Generated by DeepTrace from report.json; the JSON report and the "
         "audit log are the record of this analysis.</footer></main>" + footer + "</body></html>")

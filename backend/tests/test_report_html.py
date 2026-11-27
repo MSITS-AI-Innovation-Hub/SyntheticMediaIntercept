@@ -210,3 +210,15 @@ def test_reports_without_segments_have_no_timeline():
     r = build(clip_video(0.7), NONE)
     del r["segments"]
     assert "Where in the file" not in report_html.render_page(r)
+
+
+
+def test_section_bar_folds_and_notes():
+    page = report_html.render_page(build(clip_video(0.7), NONE), rid="0123456789ab")
+    nav = page[page.index("class='jump"):page.index("</nav>")]
+    assert "href='#summary'" in nav and "href='#technical'" in nav and "href='#custody'" in nav
+    assert "href='#frames'" not in nav  # this report has no frame images
+    # Folded only by the page script: the document itself has them open, for saved and printed copies.
+    assert "<details class='fold' id='error-rates' open>" in page
+    assert '<div class="callout info">Note from the analysis: no audio stream</div>' in page
+    assert '<div class="callout">Note from the analysis' not in page

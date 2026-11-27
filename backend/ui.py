@@ -66,7 +66,13 @@ transition:border-color .2s,background .2s,transform .2s}
 .dropzone.over{border-color:var(--accent);background:rgba(56,189,248,.12);transform:scale(1.01)}
 .dropzone .ico{width:2.4rem;height:2.4rem;color:var(--accent)}
 .dropzone .big{font-size:1.08rem;font-weight:700}
-.dropzone input[type=file]{margin-top:.6rem;max-width:100%;color:var(--muted)}
+.dropzone input[type=file]{margin-top:.6rem;max-width:100%;color:var(--muted);font:inherit;font-size:.85rem}
+.dropzone input[type=file]::file-selector-button{font:600 .85rem var(--sans,inherit);margin-right:.7rem;padding:.45rem .9rem;border-radius:9px;border:1px solid var(--line-strong);background:var(--card);color:var(--fg);cursor:pointer}
+.dropzone input[type=file]::file-selector-button:hover{border-color:var(--accent);color:var(--accent)}
+.quick{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;margin:1.1rem 0 .4rem}.quick>div{display:contents}
+.quick>div>*{grid-column:1}.quick .btn{grid-column:2;grid-row:2;align-self:center;white-space:nowrap}
+details.more>summary{font-size:.92rem}details.more fieldset{background:transparent}
+@media (max-width:640px){.quick{grid-template-columns:minmax(0,1fr)}.quick .btn{grid-column:1;grid-row:auto;margin-top:.8rem;justify-content:center;text-align:center}}
 .fileinfo{margin-top:.4rem;font:600 .86rem var(--mono);color:var(--accent)}
 .error{color:var(--flag);background:var(--flag-bg);border:1px solid rgba(248,113,113,.35);border-radius:10px;
 padding:.6rem .9rem;margin:1rem 0}
@@ -103,14 +109,7 @@ radial-gradient(ellipse at 90% 100%,rgba(129,140,248,.12),transparent 55%),var(-
 .toolbar input{flex:1;min-width:12rem}
 td.mono{white-space:nowrap}
 td.mono,.mono{font-family:var(--mono);font-size:.8rem}
-@media (max-width:640px){.cases,.cases tbody{display:block}.cases tr.head{display:none}
-.cases tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'case res' 'file file' 'score date';
-gap:.25rem .75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}
-.cases tr:last-child{border-bottom:0}.cases td{border:0;padding:0}.cases .c-case{grid-area:case;font-weight:600}
-.cases .c-res{grid-area:res;justify-self:end}
-.cases .c-file{grid-area:file;overflow-wrap:anywhere}.cases .c-score{grid-area:score;color:var(--muted)}
-.cases .c-score:not(:empty)::before{content:attr(data-label) ' '}.cases .c-date{grid-area:date;justify-self:end;color:var(--muted)}
-.stack,.stack tbody,.stack tr,.stack td{display:block}.stack tr.head{display:none}
+@media (max-width:640px){.stack,.stack tbody,.stack tr,.stack td{display:block}.stack tr.head{display:none}
 .stack tr{padding:.7rem 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}
 .stack td{border:0;padding:.1rem 0;overflow-wrap:anywhere}.stack td.mono{color:var(--muted);white-space:normal}}
 @media (max-width:1100px){.dash{grid-template-columns:minmax(0,1fr)}}
@@ -186,6 +185,21 @@ BAND_LABELS = {"flagged_at_fixed_0.5": ("Flagged", "flag"), "inconclusive": ("In
                "not_flagged": ("Not flagged", "ok"), "no_score": ("No score", "muted")}
 
 
+
+def _case_cards(s: str) -> str:
+    """Case rows as small cards: case and result, then file, then score and date."""
+    return (f"{s},{s} tbody{{display:block}}{s} tr.head{{display:none}}"
+            f"{s} tr{{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'case res' 'file file' 'score date';"
+            f"gap:.25rem .75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}}"
+            f"{s} tr:last-child{{border-bottom:0}}{s} td{{border:0;padding:0}}{s} .c-case{{grid-area:case;font-weight:600}}"
+            f"{s} .c-res{{grid-area:res;justify-self:end}}{s} .c-file{{grid-area:file;overflow-wrap:anywhere}}"
+            f"{s} .c-score{{grid-area:score;color:var(--muted)}}{s} .c-score:not(:empty)::before{{content:attr(data-label) ' '}}"
+            f"{s} .c-date{{grid-area:date;justify-self:end;color:var(--muted)}}")
+
+
+UI_CSS += _case_cards(".cases.compact") + "@media (max-width:640px){" + _case_cards(".cases") + "}"
+
+
 def _e(value) -> str:
     return html.escape("" if value is None else str(value))
 
@@ -255,14 +269,18 @@ def _field(name: str, label: str, hint: str) -> str:
 def upload_card(max_bytes: int, allowed: set[str]) -> str:
     """The upload form and its live-progress panel (ids used by /static/app.js)."""
     kinds = ", ".join(sorted(x.lstrip(".").upper() for x in allowed))
+    # The case number sits beside the button; everything else optional folds away below it.
+    case = next(f for f in CONTEXT_GROUPS[0][1] if f[0] == "case_id")
     groups = "".join(f"<fieldset><legend>{_e(title)}</legend><div class='grid2'>"
-                     + "".join(_field(*f) for f in fields) + "</div></fieldset>"
+                     + "".join(_field(*f) for f in fields if f[0] != "case_id") + "</div></fieldset>"
                      for title, fields in CONTEXT_GROUPS)
-    statement = ("<details class='section'><summary><b>Officer statement</b> (optional): checked against the "
-                 "file's metadata</summary><div class='grid2'>" + "".join(_field(*f) for f in STATEMENT_FIELDS)
+    statement = ("<fieldset><legend>Officer statement</legend><p class='hint'>Checked against the file's "
+                 "metadata.</p><div class='grid2'>" + "".join(_field(*f) for f in STATEMENT_FIELDS)
                  + "</div><label for='notes'>Notes</label><textarea id='notes' name='notes' "
                  "aria-describedby='notes-hint'></textarea><span class='hint' id='notes-hint'>Times and "
-                 "temperatures mentioned here are extracted and checked too.</span></details>")
+                 "temperatures mentioned here are extracted and checked too.</span></fieldset>")
+    more = ("<details class='section more'><summary><b>More case details</b> (optional): request, requestor, "
+            f"chain of custody and officer statement</summary>{groups}{statement}</details>")
     steps = "".join(f"<li data-step='{key}'><span class='dot' aria-hidden='true'></span>{_e(label)}</li>"
                     for key, label in STEPS)
     return (
@@ -276,7 +294,8 @@ def upload_card(max_bytes: int, allowed: set[str]) -> str:
         f"<input type='file' id='media' name='media' accept='{_e(','.join(sorted(allowed)))}' required>"
         "<span class='fileinfo' id='file-info' aria-live='polite'></span></label>"
         "<div id='form-error' class='error' role='alert' hidden></div>"
-        f"{groups}{statement}<p><button class='btn' id='submit'>Analyse evidence</button></p></form>"
+        f"<div class='quick'>{_field(*case)}<button class='btn' id='submit'>Analyse evidence</button></div>"
+        f"{more}</form>"
         "<section id='progress' class='card' hidden aria-live='polite'><h2>Analysing</h2>"
         "<p class='lead' id='progress-note'>Keep this page open. Large videos can take a minute.</p>"
         f"<progress id='upload-bar' max='1' value='0'></progress><ol class='steps'>{steps}</ol>"
@@ -293,10 +312,10 @@ def _report_row(r: dict) -> str:
             f"<td class='mono c-date'>{_e(r['date'])}</td></tr>")
 
 
-def _table(rows: list[dict], empty: str) -> str:
+def _table(rows: list[dict], empty: str, compact: bool = False) -> str:
     if not rows:
         return f"<p class='empty'>{_e(empty)}</p>"
-    return ("<div class='scroll'><table class='cases'><tr class='head'><th>Case</th><th>File</th><th>Result</th><th>Score</th>"
+    return (f"<div class='scroll'><table class='cases{' compact' if compact else ''}'><tr class='head'><th>Case</th><th>File</th><th>Result</th><th>Score</th>"
             "<th>Generated (UTC)</th></tr>" + "".join(_report_row(r) for r in rows) + "</table></div>")
 
 
@@ -306,7 +325,7 @@ def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, all
     stats = (("", len(rows), "Analyses"), ("flag", count("flagged_at_fixed_0.5"), "Flagged"),
              ("warn", count("inconclusive"), "Inconclusive"), ("ok", count("not_flagged"), "Not flagged"))
     cards = "".join(f"<div class='stat {cls}'><span>{label}</span><b>{n}</b></div>" for cls, n, label in stats)
-    recent = ("<section class='card'><h2>Recent cases</h2>" + _table(rows[:6], "No analyses yet.")
+    recent = ("<section class='card'><h2>Recent cases</h2>" + _table(rows[:6], "No analyses yet.", compact=True)
               + ("<p class='small'><a href='/reports'>All cases</a></p>" if rows else "") + "</section>")
     return layout("Dashboard", (
         "<h1>Dashboard</h1><p class='lead'>Evidence analysed by this system and the result of each.</p>"

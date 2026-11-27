@@ -38,5 +38,23 @@
       button.hidden = false;
       button.addEventListener("click", function () { window.print(); });
     });
+    // Long error-rate tables start folded on screen. The page itself has them open, so a saved
+    // copy or a page without this script shows everything, and printing opens them again.
+    var folds = Array.prototype.slice.call(document.querySelectorAll("details.fold"));
+    folds.forEach(function (d) { d.open = false; });
+    function openTarget() {
+      var t = location.hash && document.getElementById(location.hash.slice(1));
+      for (; t; t = t.parentElement) { if (t.tagName === "DETAILS") t.open = true; }
+    }
+    openTarget();
+    window.addEventListener("hashchange", openTarget);
+    var wasOpen = [];
+    window.addEventListener("beforeprint", function () {
+      wasOpen = folds.map(function (d) { return d.open; });
+      folds.forEach(function (d) { d.open = true; });
+    });
+    window.addEventListener("afterprint", function () {
+      folds.forEach(function (d, i) { d.open = wasOpen[i]; });
+    });
   });
 })();
