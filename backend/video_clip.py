@@ -25,7 +25,9 @@ HEAD = ROOT / "models" / "clip_ml_head.npz"
 CFG = ROOT / "models" / "clip_ml_head.cfg.json"
 MEAN = np.array([0.48145466, 0.4578275, 0.40821073], np.float32)
 STD = np.array([0.26862954, 0.26130258, 0.27577711], np.float32)
-N_FRAMES = 16
+# The frames per video the model was validated on (scripts/run_clip_benchmark.py); the known error
+# rates in the report only apply if the service scores the same number.
+N_FRAMES = 8
 BACKBONE = "openai/clip-vit-large-patch14"
 # Pinned so a report can name the exact weights; this is the revision used in training.
 BACKBONE_REVISION = "32bd64288804d66eefd0ccbe215aa642df71cc41"

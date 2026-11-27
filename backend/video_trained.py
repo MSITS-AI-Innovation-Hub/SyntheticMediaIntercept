@@ -26,7 +26,9 @@ from deeptrace_face import FaceCropper  # noqa: E402
 from dt_common import eval_prep  # noqa: E402
 
 DEFAULT_MODEL = ROOT / "models" / "mixed_b3v2.pt"
-N_FRAMES = 16
+# The frames per video the model was validated on (scripts/run_effnet_benchmark.py); the known error
+# rates in the report only apply if the service scores the same number.
+N_FRAMES = 8
 _cache: dict = {}
 
 
