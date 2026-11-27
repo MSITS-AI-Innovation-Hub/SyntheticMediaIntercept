@@ -664,7 +664,8 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
     general = (report.get("examination") or {}).get("5.1_general", {})
     auth = (report.get("examination") or {}).get("5.7_authorization", {})
     nav = (f"<div class='nav'><a href='/'>Analyse another file</a><a href='/report/{_e(rid)}.json'>JSON</a>"
-           f"<a href='/report/{_e(rid)}/audit'>Audit log</a><button class='btnlink noprint' type='button' data-print "
+           f"<a href='/report/{_e(rid)}/audit'>Audit log</a><a href='/compare?r={_e(rid)}'>Compare</a>"
+           "<button class='btnlink noprint' type='button' data-print "
            "hidden>Print / Save PDF</button><span class='noprint js-hide'>Print or save as PDF with your browser's "
            "print command.</span></div>") if rid else ""
     case = general.get("case_identifier")

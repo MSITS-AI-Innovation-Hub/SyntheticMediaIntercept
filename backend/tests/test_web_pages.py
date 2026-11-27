@@ -142,3 +142,33 @@ def test_signed_out_pages_show_sign_in(svc):
     client, state, _ = svc
     state["user"] = None
     assert "Sign in" in client.get("/").text and "Sign in" in client.get("/reports").text
+
+
+def test_compare_two_reports_and_picker(svc):
+    client, state, _ = svc
+    rids = [client.post("/analyze", files={"media": (f"c{i}.mp4", f"v{i}".encode())},
+                        data={"case_id": f"CASE-{i}"}).headers["location"].rsplit("/", 1)[1] for i in range(2)]
+    page = client.get("/compare", params={"r": rids}).text
+    assert "What changed" in page and "CASE-0" in page and "CASE-1" in page
+    assert f"href='/report/{rids[0]}'" in page and f"href='/report/{rids[1]}'" in page
+    assert "(+0.000)" in page and "(same file)" in page  # the stub gives every file the same hash and score
+    # One id, a made-up id or a path: only the picker, nothing read from outside the reports folder.
+    for bad in ([rids[0]], [rids[0], "0" * 12], [rids[0], "../web.py"]):
+        page = client.get("/compare", params={"r": bad}).text
+        assert "What changed" not in page and "Choose a report" in page
+    assert f"<option value='{rids[0]}' selected>" in client.get("/compare", params={"r": [rids[0]]}).text
+    state["user"] = None
+    assert "Sign in" in client.get("/compare", params={"r": rids}).text
+
+
+def test_about_is_open_and_charts_the_measured_rates(svc):
+    client, state, _ = svc
+    state["user"] = None
+    page = client.get("/about").text
+    assert "About DeepTrace" in page and "How often it is wrong" in page and "href='/'>Sign in</a>" in page
+    # Rates come from the frozen and post-freeze summaries, not from text typed into the page.
+    assert "Face · Celeb-DF v2, a source it never saw" in page and "70%" in page
+    assert "Voice · real-world recordings (In-the-Wild)" in page and "44%" in page
+    assert "Show as a table" in page
+    state["user"] = "tester"
+    assert "Signed in as" in client.get("/about").text

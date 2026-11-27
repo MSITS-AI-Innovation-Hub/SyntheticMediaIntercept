@@ -4,6 +4,25 @@ AI-assisted deepfake detection for audio and video files, built by **Synthetic M
 
 DeepTrace analyzes uploaded media for indicators of synthetic manipulation, produces a confidence assessment, flags specific anomalies, and generates a structured output report aligned with LEVA and SWGDE standards. **Note: the advisory-only framing in the original proposal was superseded at the Oct 14 DPS kickoff. Reports are now built to be courtroom-defensible trial exhibits, with a chain-of-custody audit trail. See docs/poc-revised-2026-10-14.md.**
 
+## What it looks like
+
+| Dashboard | Report (a real recording with room echo, wrongly flagged, and the report says so) |
+|---|---|
+| ![Dashboard: drop zone, case number and recent cases](docs/screenshots/dashboard-dark.png) | ![Report: score gauge, model scores, file examined and plain-language warnings](docs/screenshots/report-light.png) |
+| **Compare**: the same speech, clean and with echo | **About**: how often it wrongly flags real files |
+| ![Two reports side by side: 0.020 not flagged next to 0.997 flagged](docs/screenshots/compare-dark.png) | ![Bar chart of false-positive rates, on the data it was built for and away from it](docs/screenshots/about-chart-light.png) |
+
+- **Upload** a video or audio file with its case number; the file is fingerprinted (SHA-256) on arrival and
+  analysed on a hash-verified working copy. Live progress shows each step.
+- **Report** in two tiers: a plain-language summary for investigators (score, result, what it means for
+  this kind of file, frames or waveform and spectrogram, a timeline) and the technical detail for analysts
+  (score breakdown, flagged moments, known error rates, chain of custody, SWGDE 18-Q-002 record). Print or
+  save as PDF.
+- **Compare** two reports side by side, for example a clip and a compressed or blurred copy of it.
+- **Cases** list with search, an **audit log** per file, and an **About** page that is open without
+  signing in.
+- Light and dark themes, and layouts for phones and tablets ([a report on a phone](docs/screenshots/report-phone-dark.png)).
+
 ## Team
 
 - **Pramish Pandey** — Backend Developer & Data Engineer (AI model integration, backend logic, audio/video processing pipeline)
@@ -12,16 +31,20 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 
 ## Repository layout
 
-- `backend/` — API, processing pipeline, model orchestration
-- `frontend/` — web dashboard (upload + result retrieval)
-- `models/` — video/audio detection models and confidence scoring
-- `reports/` — structured report generation (LEVA/SWGDE-aligned)
-- `docs/` — standards notes, design docs
+- `backend/` — the pipeline (`pipeline.py`, `ingest.py`, `video_clip.py`, `audio_trained.py`, `scoring.py`),
+  the reports (`report.py`, `report_html.py`) and the web service (`web.py`, `ui.py`, `static/`)
+- `models/` — trained heads, their configs and `registry.json` (pinned backbones, file hashes)
+- `scripts/` — training, benchmarks, the post-freeze summary and the demo pack
+- `deploy/` — AWS: the demo (`deploy_demo.py`) and one-off GPU/CPU jobs (`gpu_job.py`, `jobs/`)
+- `docs/` — validation statement, evaluation protocols, run records (`benchmarks/`), standards notes
+- `tests/` — end-to-end checks; unit tests are in `backend/tests/`
 - `data/` — datasets (never commit real case media; `data/raw` is git-ignored except the placeholder)
+- `reports/` — where reports are written (git-ignored; `DEEPTRACE_REPORTS` changes it)
+- `frontend/` — the Weeks 1-4 static upload page, no longer used: the web service serves its own pages
 
 ## Quickstart
 
-Requirements: Python 3.12+, system ffmpeg / ffprobe, and from the repo root:
+Requirements: Python 3.10+, system ffmpeg / ffprobe, and from the repo root:
 
 ```bash
 pip install -e 'backend[dev]'                        # core, web service, tests
@@ -74,6 +97,14 @@ still catching 99%+ of fakes. Post-freeze results, including the video model und
 compression, blur and low light, are in `docs/validation-statement.md` and
 `docs/benchmarks/post_freeze_results.json`. The methodology and the full history are in
 `docs/week5-status.md`; Weeks 1-4 are in `docs/week1-4-status.md`.
+
+## Showcase
+
+- `docs/demo-pack.md` — seven clips with known results and a check that runs them through the live demo
+- `docs/showcase-demo-script.md` — the three-minute demo, beat by beat, with fallbacks
+- `docs/showcase-qa.md` — likely questions and short answers, every figure measured
+
+The live demo needs a sign-in; ask the team for the link.
 
 ## Targets
 

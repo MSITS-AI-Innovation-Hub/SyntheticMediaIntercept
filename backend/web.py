@@ -27,11 +27,11 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import report_html, ui
+from . import report, report_html, ui
 from .ingest import AuditLog, sha256_of
 from .pipeline import analyze
 
@@ -409,6 +409,23 @@ def _summary(d: Path) -> dict | None:
 def _all_summaries() -> list[dict]:
     rows = [s for d in REPORTS.glob("*") if d.is_dir() and ID_RE.match(d.name) and (s := _summary(d))]
     return sorted(rows, key=lambda r: r["date"], reverse=True)
+
+
+@app.get("/compare", response_class=HTMLResponse)
+def compare(request: Request, r: list[str] = Query(default=[])):
+    user = _user_from(request)
+    if not user:
+        return _login_form()
+    # Only report ids that exist; anything else is dropped, never joined into a path.
+    picked = [x for x in r if ID_RE.match(x) and (REPORTS / x / "report.json").exists()][:2]
+    reports = ([json.loads((REPORTS / x / "report.json").read_text()) for x in picked]
+               if len(picked) == 2 else None)
+    return _html(ui.compare_page(user, _banner(), _all_summaries(), picked, reports))
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about(request: Request):
+    return _html(ui.about_page(_user_from(request), _banner(), report._validation_summary()))
 
 
 @app.get("/reports", response_class=HTMLResponse)

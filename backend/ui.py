@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 
+from . import report_html
 from .report_html import CSS as BASE_CSS
 
 UI_CSS = """
@@ -116,7 +117,7 @@ td.mono,.mono{font-family:var(--mono);font-size:.8rem}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr);align-content:start}.side{position:sticky;top:0;z-index:10;height:auto;
 flex-direction:row;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding:.55rem .8rem}
 .brand{font-size:1rem}.brand svg{width:1.5rem;height:1.5rem}.brand small,.who-label,.live{display:none}
-.side nav{flex-direction:row;gap:.1rem;order:3;width:100%}.side nav a{padding:.35rem .55rem;font-size:.88rem}
+.side nav{flex-direction:row;flex-wrap:wrap;gap:.1rem;order:3;width:100%}.side nav a{padding:.35rem .55rem;font-size:.88rem}
 .side .grow{display:none}.who{border:none;padding:0;margin-left:auto}
 .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}
 .topbar{position:static;padding:.6rem 1rem}}
@@ -138,6 +139,8 @@ ICONS = {
     "cases": "<path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/>",
     "out": "<path d='M15 17l5-5-5-5M20 12H9M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7'/>",
     "upload": "<path d='M7 18a5 5 0 0 1-.9-9.9A6 6 0 0 1 17.6 8 4.5 4.5 0 0 1 17 18M12 12v9M8.5 15.5 12 12l3.5 3.5'/>",
+    "compare": "<path d='M4 4h6v16H4zM14 4h6v16h-6z'/>",
+    "about": "<path d='M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8h.01'/>",
 }
 MARK = ("<svg viewBox='0 0 32 32' aria-hidden='true'><defs><linearGradient id='mk' x1='0' y1='0' x2='1' y2='1'>"
         "<stop offset='0' stop-color='#38bdf8'/><stop offset='1' stop-color='#818cf8'/></linearGradient></defs>"
@@ -211,7 +214,8 @@ def icon(name: str) -> str:
 def shell_open(user: str | None, active: str = "", crumbs: str = "") -> str:
     """Sidebar and top bar around a signed-in page; close with shell_close()."""
     links = (("dashboard", "/", "Dashboard", "dashboard"), ("new", "/#new", "New analysis", "new"),
-             ("reports", "/reports", "Cases", "cases"))
+             ("reports", "/reports", "Cases", "cases"), ("compare", "/compare", "Compare", "compare"),
+             ("about", "/about", "About", "about"))
     current = " aria-current='page'"
     nav = "".join(f"<a href='{href}'{current if key == active else ''}>{icon(ico)}{label}</a>"
                   for key, href, label, ico in links)
@@ -254,7 +258,8 @@ def login_page(banner: str, message: str = "") -> str:
             "<label for='p'>Password</label><input type='password' id='p' name='password' "
             "autocomplete='current-password' required>"
             "<p><button class='btn'>Sign in</button></p></form></section>"
-            "<p class='small center'>Every analysis is hashed and logged for chain of custody.</p>"
+            "<p class='small center'>Every analysis is hashed and logged for chain of custody. "
+            "<a href='/about'>What is DeepTrace?</a></p>"
             "</div></main></body></html>")
 
 
@@ -384,3 +389,224 @@ def parse_audit(text: str) -> list[dict]:
         except json.JSONDecodeError:
             out.append({"event": "unreadable_line", "raw": line[:200]})
     return out
+
+
+COMPARE_CSS = """
+.picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:1rem;align-items:end}
+.picker label{margin:0 0 .3rem}.picker .btn{justify-content:center;text-align:center}
+.picker select{width:100%;font:inherit;padding:.6rem .7rem;border-radius:10px;border:1px solid var(--line-strong);
+background:var(--card-2);color:var(--fg)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.cmp>div{min-width:0}.cmp .card{margin:0 0 1rem}
+.cmp .tag{font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0}
+.cmp h2{font-size:1.05rem;margin:.25rem 0;overflow-wrap:anywhere}
+.cmp-score{display:flex;gap:1.2rem;align-items:center;margin:.8rem 0 .4rem}
+.cmp-score .gauge{width:118px;height:118px;flex:none}
+.cmp-notes{margin:.6rem 0 0;padding-left:1.1rem;font-size:.86rem;color:var(--muted)}
+.diff td:first-child{color:var(--muted);width:30%}
+.about-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin:0;padding:0;list-style:none}
+.about-steps li{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:.9rem}
+.about-steps b{display:block;font:600 .75rem var(--mono);color:var(--accent);margin-bottom:.3rem}
+.bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.bands>div{border:1px solid var(--line);border-radius:12px;padding:.9rem}
+.bands p{margin:.5rem 0 0;font-size:.9rem;color:var(--muted)}
+.chart{margin:.4rem 0 .6rem}
+.chart .grp{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:1.1rem 0 .3rem}
+.bar-r{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:.9rem;align-items:center;padding:.32rem 0}
+.bar-r .lab{font-size:.86rem;line-height:1.3}
+.track{position:relative;height:20px;margin-right:3.6rem}
+.track .b{position:absolute;left:0;top:2px;bottom:2px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+.track .v{position:absolute;top:50%;transform:translateY(-50%);font:600 .8rem var(--mono);color:var(--fg);
+white-space:nowrap;padding:0 .3rem 0 .45rem;background:var(--card);border-radius:4px}
+.track .t{position:absolute;left:10%;top:-5px;bottom:-5px;border-left:1px solid var(--muted);opacity:.7}
+.chart-axis{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:.9rem;margin-top:.2rem}
+.chart-axis .ticks{position:relative;height:1.2rem;margin-right:3.6rem;border-top:1px solid var(--line)}
+.chart-axis .ticks span{position:absolute;top:.2rem;transform:translateX(-50%);font:.72rem var(--mono);color:var(--muted)}
+.pub{display:flex;align-items:center;gap:1rem;justify-content:space-between;margin-bottom:1.2rem}
+.pub .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;text-decoration:none;color:var(--fg)}
+.pub .brand svg{width:2rem;height:2rem}.pub .end{display:flex;gap:.6rem;align-items:center}
+@media (max-width:1000px){.about-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.cmp,.picker,.bands{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.bar-r,.chart-axis{grid-template-columns:minmax(0,1fr);gap:.2rem}.chart-axis>span{display:none}
+.about-steps{grid-template-columns:minmax(0,1fr)}}
+"""
+UI_CSS += COMPARE_CSS
+
+
+def _option(r: dict, picked: str) -> str:
+    label, _ = BAND_LABELS.get(r["band"], BAND_LABELS["no_score"])
+    score = "" if r["score"] is None else f" {r['score']:.3f}"
+    sel = " selected" if r["rid"] == picked else ""
+    return f"<option value='{_e(r['rid'])}'{sel}>{_e(r['case'])} · {_e(r['file'])} · {_e(label)}{score}</option>"
+
+
+def _picker(rows: list[dict], picked: list[str]) -> str:
+    first, second = (picked + ["", ""])[:2]
+    pick = lambda name, chosen: (f"<div><label for='{name}'>{'First' if name == 'r1' else 'Second'} report</label>"  # noqa: E731
+                                 f"<select id='{name}' name='r'><option value=''>Choose a report</option>"
+                                 + "".join(_option(r, chosen) for r in rows) + "</select></div>")
+    return ("<form class='card picker' method='get' action='/compare'>" + pick("r1", first) + pick("r2", second)
+            + "<button class='btn'>Compare</button></form>")
+
+
+def _side(rep: dict, rid: str, tag: str) -> str:
+    conf, f = rep["confidence"], rep["file"]
+    label, cls = BAND_LABELS.get(conf.get("decision_band"), BAND_LABELS["no_score"])
+    score = conf.get("overall_score")
+    media = f.get("media") or {}
+    kinds = " and ".join(k for k, on in (("video", media.get("has_video")), ("audio", media.get("has_audio"))) if on)
+    case = ((rep.get("examination") or {}).get("5.1_general") or {}).get("case_identifier")
+    gauge = report_html._gauge(score, cls) if score is not None else ""
+    notes = (report_html._independent_note(rep) + report_html._field_conditions_note(rep)
+             + report_html._audio_field_note(rep))
+    # The report page gives these panels ids for its section bar; two on one page would clash.
+    visual = (report_html._frames(rep, rid) + report_html._audio_panel(rep, rid)).replace(
+        " id='frames'", "").replace(" id='audio'", "")
+    return (f"<div><section class='card'><p class='tag'>{_e(tag)}</p>"
+            f"<h2><a href='/report/{_e(rid)}'>{_e(f.get('filename'))}</a></h2>"
+            f"<p class='small'>{('Case ' + _e(case) + ' · ') if isinstance(case, str) else ''}{_e(kinds or 'no stream')}"
+            + (f", {media['duration_seconds']:.1f} s" if media.get("duration_seconds") else "") + "</p>"
+            f"<div class='cmp-score'>{gauge}<div><span class='pill {cls}'>{_e(label)}</span>"
+            f"{report_html._basis(rep)}</div></div>"
+            + (f"<ul class='cmp-notes'>{notes}</ul>" if notes else "") + f"</section>{visual}</div>")
+
+
+def _diff(a: dict, b: dict) -> str:
+    def val(rep, key):
+        conf, f = rep["confidence"], rep["file"]
+        if key == "result":
+            return BAND_LABELS.get(conf.get("decision_band"), BAND_LABELS["no_score"])[0]
+        if key == "score":
+            s = conf.get("overall_score")
+            return "no score" if s is None else f"{s:.3f}"
+        if key == "basis":
+            return ", ".join(conf.get("headline_modules") or []) or "none"
+        return f.get("sha256", "")[:16] + "…"
+    sa, sb = a["confidence"].get("overall_score"), b["confidence"].get("overall_score")
+    change = f" ({sb - sa:+.3f})" if sa is not None and sb is not None else ""
+    same = a["file"].get("sha256") == b["file"].get("sha256")
+    rows = [("Result", val(a, "result"), val(b, "result")), ("Score", val(a, "score"), val(b, "score") + change),
+            ("Set by", val(a, "basis"), val(b, "basis")),
+            ("SHA-256", val(a, "sha"), val(b, "sha") + (" (same file)" if same else ""))]
+    return ("<section class='card'><h3>What changed</h3><div class='scroll'><table class='diff'><tr><th></th>"
+            "<th>First</th><th>Second</th></tr>" + "".join(
+                f"<tr><td>{_e(k)}</td><td class='mono'>{_e(x)}</td><td class='mono'>{_e(y)}</td></tr>"
+                for k, x, y in rows) + "</table></div></section>")
+
+
+def compare_page(user: str, banner: str, rows: list[dict], picked: list[str], reports: list[dict] | None) -> str:
+    """Two reports side by side, e.g. a clip and a degraded copy of it."""
+    body = ("<h1>Compare</h1><p class='lead'>Two reports side by side, for example a clip and a compressed or "
+            "blurred copy of it. Each keeps its own known error rates and chain of custody.</p>" + _picker(rows, picked))
+    if reports:
+        (a, b), (ra, rb) = reports, picked
+        body += (_diff(a, b) + "<div class='cmp'>" + _side(a, ra, "First") + _side(b, rb, "Second") + "</div>")
+    elif len(rows) < 2:
+        body += "<p class='empty'>Analyse at least two files to compare them.</p>"
+    return layout("Compare", body, user=user, banner=banner, active="compare", crumbs="DeepTrace / <b>Compare</b>")
+
+
+# The rates shown on the About page: label, where it sits in the summary, and the condition.
+ABOUT_RATES = (
+    ("built", "Voice · ASVspoof 2019 LA evaluation", ("audio_test_sets_fixed_0_5",), "ASVspoof 2019 LA eval, clean", None),
+    ("built", "Face · FaceForensics++ c23", ("in_distribution_test_sets_fixed_0_5",), "FF++ c23", None),
+    ("built", "Face · DFD actor split", ("in_distribution_test_sets_fixed_0_5",), "DFD actor split", None),
+    ("built", "Face · RTFS-10k test", ("in_distribution_test_sets_fixed_0_5",), "RTFS-10k test", None),
+    ("away", "Voice · ASVspoof 2021 DF, other corpora and codecs",
+     ("post_freeze", "audio_test_sets_fixed_0_5"), "ASVspoof 2021 DF", "All clips"),
+    ("away", "Voice · real-world recordings (In-the-Wild)",
+     ("post_freeze", "audio_test_sets_fixed_0_5"), "In-the-Wild", "All clips"),
+    ("away", "Face · RTFS-10k at 360p, heavy compression",
+     ("post_freeze", "video_robustness_fixed_0_5"), "RTFS-10k test", "360p, H.264 CRF 38"),
+    ("away", "Face · Celeb-DF v2, a source it never saw", ("independent_test_sets_fixed_0_5",), "Celeb-DF v2", None),
+    ("away", "Voice · real-world recordings with room echo",
+     ("post_freeze", "audio_field_conditions_fixed_0_5"), "In-the-Wild sample", "Room echo"),
+)
+
+
+def _rate(summary: dict, path: tuple, prefix: str, cond: str | None) -> dict | None:
+    section = summary
+    for key in path:
+        section = (section or {}).get(key) or {}
+    for label, m in section.items():
+        if label.startswith(prefix):
+            m = m.get(cond) if cond else m
+            return m if isinstance(m, dict) and m.get("fpr") is not None else None
+    return None
+
+
+def _pct(x: float) -> str:
+    return f"{100 * x:.1f}%" if x < 0.1 else f"{100 * x:.0f}%"
+
+
+def _rates_chart(summary: dict) -> str:
+    rows = {"built": [], "away": []}
+    for group, label, path, prefix, cond in ABOUT_RATES:
+        m = _rate(summary, path, prefix, cond)
+        if m:
+            rows[group].append((label, m))
+    if not any(rows.values()):
+        return "<p class='empty'>No measured error rates are bundled with this build.</p>"
+    titles = {"built": "On the data it was built for", "away": "Away from it, tested after the freeze"}
+    bars, table = [], []
+    for group in ("built", "away"):
+        if rows[group]:
+            bars.append(f"<p class='grp'>{titles[group]}</p>")
+        for label, m in sorted(rows[group], key=lambda x: x[1]["fpr"]):
+            fpr, ci = m["fpr"], m.get("fpr_ci95") or [None, None]
+            ci_text = f"95% CI {_pct(ci[0])} to {_pct(ci[1])}" if None not in ci else ""
+            tip = f"{label}: {_pct(fpr)} of real files wrongly flagged" + (f" ({ci_text})" if ci_text else "")
+            bars.append(f"<div class='bar-r' title='{_e(tip)}'><span class='lab'>{_e(label)}</span>"
+                        f"<span class='track'><span class='t' aria-hidden='true'></span>"
+                        f"<span class='b' style='width:{100 * fpr:.1f}%'></span>"
+                        f"<span class='v' style='left:{100 * fpr:.1f}%'>{_pct(fpr)}</span></span></div>")
+            table.append(f"<tr><td>{_e(label)}</td><td class='mono'>{_pct(fpr)}</td><td class='mono'>{_e(ci_text)}</td></tr>")
+    ticks = "".join(f"<span style='left:{x}%'>{lab}</span>" for x, lab in ((0, "0%"), (10, "10% target"),
+                                                                           (50, "50%"), (100, "100%")))
+    return ("<div class='chart' role='img' aria-label='False-positive rate by test set; the table below has the "
+            f"figures'>{''.join(bars)}<div class='chart-axis' aria-hidden='true'><span></span>"
+            f"<span class='ticks'>{ticks}</span></div></div>"
+            "<details class='section'><summary>Show as a table</summary><div class='scroll'><table><tr>"
+            "<th>Test set</th><th>Real files wrongly flagged</th><th>Confidence interval</th></tr>"
+            + "".join(table) + "</table></div></details>")
+
+
+def about_page(user: str | None, banner: str, summary: dict) -> str:
+    """What DeepTrace is, for judges and visitors. Open without signing in."""
+    steps = (("Upload", "A video or audio file, with its case number."),
+             ("Fingerprint", "SHA-256 of the file on arrival, recorded in an append-only audit log."),
+             ("Working copy", "Analysis runs on a copy whose fingerprint must match the original."),
+             ("Two trained models", "One looks at faces in 8 frames, one listens to 4-second windows of speech."),
+             ("Report", "A score with its known error rate, plain-language warnings and the chain of custody."))
+    bands = (("flag", "Flagged", "The trained model scored 0.5 or above: signs it associates with synthetic media."),
+             ("warn", "Inconclusive", "Between the validation line and 0.5. A reason to look closer, nothing more."),
+             ("ok", "Not flagged", "Under the line. This does not show that the file is authentic."))
+    head = "" if user else (
+        "<header class='pub'><a class='brand' href='/about'>" + MARK + "<span>DeepTrace</span></a>"
+        f"<span class='end'>{TOGGLE}<a class='btn' href='/'>Sign in</a></span></header>")
+    body = (head + "<h1>About DeepTrace</h1><p class='lead'>DeepTrace checks video and audio evidence for signs that "
+            "a face or a voice was made or changed by AI. It reports a score, the error rate that comes with that "
+            "score, and a chain of custody for the file. It never gives a verdict.</p>"
+            "<section class='card'><h2>How it works</h2><ol class='about-steps'>"
+            + "".join(f"<li><b>{i}. {_e(t)}</b>{_e(d)}</li>" for i, (t, d) in enumerate(steps, 1)) + "</ol></section>"
+            "<section class='card'><h2>Reading a result</h2><div class='bands'>"
+            + "".join(f"<div><span class='pill {c}'>{_e(t)}</span><p>{_e(d)}</p></div>" for c, t, d in bands)
+            + "</div><p class='small'>The score is not a probability that the file is fake.</p></section>"
+            "<section class='card'><h2>How often it is wrong</h2><p class='lead'>Share of <b>real</b> files the system "
+            "wrongly flags, at its fixed 0.5 cut-off. Lower is better; the project's target was under 10%.</p>"
+            + _rates_chart(summary) +
+            "<p class='small'>On the data it was trained for, it meets the target. On footage and recordings unlike "
+            "its training data it does not, which is why every report says which situation applies. How many "
+            "fakes it misses is in every report too.</p></section>"
+            "<section class='card'><h2>What it does not claim</h2><ul>"
+            "<li>That a file is authentic or fake. Reports give observations and scores, not verdicts.</li>"
+            "<li>That a score is a probability.</li>"
+            "<li>That it is validated for forensic use. Reports are unsigned until a qualified examiner reviews "
+            "and signs them.</li></ul></section>"
+            "<section class='card'><h2>Data</h2><p class='small'>Video: FaceForensics++, DFD, RTFS-10k, SDFVD and "
+            "Celeb-DF v2. Audio: ASVspoof 2019 LA, ASVspoof 2021 DF, In-the-Wild and LibriSpeech. Each set's terms "
+            "are recorded in the evaluation protocols; no DPS media was used.</p></section>"
+            "<p class='small'>Built by the Synthetic Media Intercept team at the Mississippi AI Innovation Hub for "
+            "the Mississippi Department of Public Safety.</p>")
+    return layout("About", body, user=user, banner=banner, active="about",
+                  crumbs="DeepTrace / <b>About</b>")
