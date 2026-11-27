@@ -1,0 +1,366 @@
+{
+ "status": "post_freeze_2026-11-26",
+ "note": "Added after the 2026-11-26 freeze under docs/post-freeze-evaluation-protocol.md, which was written before these runs. Each set and condition was scored once; the frozen figures are unchanged.",
+ "sources": {
+  "SDFVD__low_light_noise": {
+   "run_id": "31077d72-4179-41f3-a909-fc47b6cfb4ef",
+   "record": "31077d72-4179-41f3-a909-fc47b6cfb4ef.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "RTFS-10k-test__motion_blur": {
+   "run_id": "34e1ecf4-4c9b-4485-8e70-d1bc9910fbe7",
+   "record": "34e1ecf4-4c9b-4485-8e70-d1bc9910fbe7.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "RTFS-10k-test__original": {
+   "run_id": "39df2c52-5339-47b6-9207-b816db4c077a",
+   "record": "39df2c52-5339-47b6-9207-b816db4c077a.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "RTFS-10k-test__15fps": {
+   "run_id": "56a53c37-7e69-4dd7-82b0-6101da003440",
+   "record": "56a53c37-7e69-4dd7-82b0-6101da003440.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "RTFS-10k-test__480p_crf30": {
+   "run_id": "5eb3d911-c241-4d9c-b8d5-df82ada8f49f",
+   "record": "5eb3d911-c241-4d9c-b8d5-df82ada8f49f.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "SDFVD__360p_crf38": {
+   "run_id": "6d10e3dc-722d-4dc9-91db-36d474a4ddbf",
+   "record": "6d10e3dc-722d-4dc9-91db-36d474a4ddbf.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "SDFVD__original": {
+   "run_id": "a32cecc3-019e-47ce-83e3-ee1ed382ed39",
+   "record": "a32cecc3-019e-47ce-83e3-ee1ed382ed39.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "SDFVD__480p_crf30": {
+   "run_id": "c93699ff-bf42-490f-a3ed-91c44cba13a6",
+   "record": "c93699ff-bf42-490f-a3ed-91c44cba13a6.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "SDFVD__motion_blur": {
+   "run_id": "ce2f11cb-3655-43f1-931b-905c9ecb1d2a",
+   "record": "ce2f11cb-3655-43f1-931b-905c9ecb1d2a.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "RTFS-10k-test__360p_crf38": {
+   "run_id": "dde14f2e-d661-4bee-99ea-d1446ad2700e",
+   "record": "dde14f2e-d661-4bee-99ea-d1446ad2700e.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "SDFVD__15fps": {
+   "run_id": "e1f20d7c-ddf1-4f88-b917-62ea82279c8b",
+   "record": "e1f20d7c-ddf1-4f88-b917-62ea82279c8b.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  },
+  "RTFS-10k-test__low_light_noise": {
+   "run_id": "fc09471b-2ce7-4862-aaef-f04ce9326787",
+   "record": "fc09471b-2ce7-4862-aaef-f04ce9326787.json",
+   "git_commit": null,
+   "detector": {
+    "name": "clip-vitl14-ml-head",
+    "version": "head-aefc04461e74+platt-val+yunet-8f",
+    "modality": "video"
+   }
+  }
+ },
+ "video_robustness_fixed_0_5": {
+  "SDFVD (development data, 53 real + 53 fake)": {
+   "Low light with sensor noise": {
+    "n": 46,
+    "n_real": 21,
+    "n_fake": 25,
+    "accuracy": 0.4565,
+    "accuracy_ci95": [
+     0.3215,
+     0.5982
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+     0.0,
+     0.1546
+    ],
+    "tpr": 0.0,
+    "auc": 0.7238,
+    "eer": 0.3267,
+    "failed": 60
+   },
+   "360p, H.264 CRF 38": {
+    "n": 106,
+    "n_real": 53,
+    "n_fake": 53,
+    "accuracy": 0.6698,
+    "accuracy_ci95": [
+     0.5757,
+     0.752
+    ],
+    "fpr": 0.434,
+    "fpr_ci95": [
+     0.3095,
+     0.5673
+    ],
+    "tpr": 0.7736,
+    "auc": 0.7558,
+    "eer": 0.3208,
+    "failed": 0
+   },
+   "Original": {
+    "n": 106,
+    "n_real": 53,
+    "n_fake": 53,
+    "accuracy": 0.9057,
+    "accuracy_ci95": [
+     0.835,
+     0.9479
+    ],
+    "fpr": 0.0755,
+    "fpr_ci95": [
+     0.0297,
+     0.1786
+    ],
+    "tpr": 0.8868,
+    "auc": 0.9662,
+    "eer": 0.0755,
+    "failed": 0
+   },
+   "480p, H.264 CRF 30": {
+    "n": 106,
+    "n_real": 53,
+    "n_fake": 53,
+    "accuracy": 0.8396,
+    "accuracy_ci95": [
+     0.7581,
+     0.8974
+    ],
+    "fpr": 0.1698,
+    "fpr_ci95": [
+     0.092,
+     0.2923
+    ],
+    "tpr": 0.8491,
+    "auc": 0.8971,
+    "eer": 0.1509,
+    "failed": 0
+   },
+   "Motion blur": {
+    "n": 106,
+    "n_real": 53,
+    "n_fake": 53,
+    "accuracy": 0.8396,
+    "accuracy_ci95": [
+     0.7581,
+     0.8974
+    ],
+    "fpr": 0.2642,
+    "fpr_ci95": [
+     0.1644,
+     0.3958
+    ],
+    "tpr": 0.9434,
+    "auc": 0.9292,
+    "eer": 0.1321,
+    "failed": 0
+   },
+   "15 frames per second": {
+    "n": 106,
+    "n_real": 53,
+    "n_fake": 53,
+    "accuracy": 0.8962,
+    "accuracy_ci95": [
+     0.8237,
+     0.9411
+    ],
+    "fpr": 0.0943,
+    "fpr_ci95": [
+     0.041,
+     0.2025
+    ],
+    "tpr": 0.8868,
+    "auc": 0.9783,
+    "eer": 0.0943,
+    "failed": 0
+   }
+  },
+  "RTFS-10k test (the frozen test set, 100 real + 100 fake)": {
+   "Motion blur": {
+    "n": 200,
+    "n_real": 100,
+    "n_fake": 100,
+    "accuracy": 0.79,
+    "accuracy_ci95": [
+     0.7284,
+     0.8407
+    ],
+    "fpr": 0.41,
+    "fpr_ci95": [
+     0.3187,
+     0.508
+    ],
+    "tpr": 0.99,
+    "auc": 0.9599,
+    "eer": 0.11,
+    "failed": 0
+   },
+   "Original": {
+    "n": 200,
+    "n_real": 100,
+    "n_fake": 100,
+    "accuracy": 0.945,
+    "accuracy_ci95": [
+     0.9042,
+     0.969
+    ],
+    "fpr": 0.07,
+    "fpr_ci95": [
+     0.0343,
+     0.1375
+    ],
+    "tpr": 0.96,
+    "auc": 0.991,
+    "eer": 0.05,
+    "failed": 0
+   },
+   "15 frames per second": {
+    "n": 200,
+    "n_real": 100,
+    "n_fake": 100,
+    "accuracy": 0.94,
+    "accuracy_ci95": [
+     0.8981,
+     0.9653
+    ],
+    "fpr": 0.07,
+    "fpr_ci95": [
+     0.0343,
+     0.1375
+    ],
+    "tpr": 0.95,
+    "auc": 0.9877,
+    "eer": 0.07,
+    "failed": 0
+   },
+   "480p, H.264 CRF 30": {
+    "n": 200,
+    "n_real": 100,
+    "n_fake": 100,
+    "accuracy": 0.88,
+    "accuracy_ci95": [
+     0.8277,
+     0.918
+    ],
+    "fpr": 0.17,
+    "fpr_ci95": [
+     0.1089,
+     0.2555
+    ],
+    "tpr": 0.93,
+    "auc": 0.9602,
+    "eer": 0.12,
+    "failed": 0
+   },
+   "360p, H.264 CRF 38": {
+    "n": 200,
+    "n_real": 100,
+    "n_fake": 100,
+    "accuracy": 0.665,
+    "accuracy_ci95": [
+     0.597,
+     0.7268
+    ],
+    "fpr": 0.53,
+    "fpr_ci95": [
+     0.4329,
+     0.6249
+    ],
+    "tpr": 0.86,
+    "auc": 0.7993,
+    "eer": 0.27,
+    "failed": 0
+   },
+   "Low light with sensor noise": {
+    "n": 124,
+    "n_real": 60,
+    "n_fake": 64,
+    "accuracy": 0.4839,
+    "accuracy_ci95": [
+     0.3977,
+     0.571
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+     0.0,
+     0.0602
+    ],
+    "tpr": 0.0,
+    "auc": 0.7781,
+    "eer": 0.2984,
+    "failed": 76
+   }
+  }
+ },
+ "conclusions": [
+  "Video, field conditions (RTFS-10k test and SDFVD, scored once each): at original quality the results reproduce the frozen ones (SDFVD exactly: accuracy 90.6%, FPR 7.5%; RTFS-10k within the intervals after re-encoding on another machine). Dropping to 15 frames per second makes no difference.",
+  "Compression and blur raise false positives sharply. At 480p and H.264 CRF 30 the false-positive rate rises to 17% on both sets; at 360p and CRF 38 to 43-53%; with motion blur to 26-41%. Detection of fakes stays high (TPR 77-99%), so the model drifts towards calling degraded real footage synthetic.",
+  "Low light with sensor noise defeats the face step: no face was found in 76 of 200 RTFS-10k and 60 of 106 SDFVD videos, and of the videos it could score the model flagged no fakes at all (TPR 0%). On dark or noisy footage a video result of \"not flagged\" therefore carries almost no information.",
+  "These conditions resemble body-cam, phone and CCTV evidence. Until the video model is trained and validated on such footage, a video flag on degraded footage should be treated as a reason for an examiner to look closer, never as evidence on its own."
+ ]
+}

@@ -47,7 +47,7 @@ mkdir -p /opt/job/repo /opt/job/out && cd /opt/job
 aws s3 cp "$P/code.tar.gz" . && tar -xzf code.tar.gz -C repo || finish failed_setup
 aws s3 cp --recursive "$P/inputs/" repo/inputs/ || true
 echo running | aws s3 cp - "$P/status.txt"
-cd repo && bash deploy/jobs/__NAME__.sh && finish done || finish failed
+cd repo && JOB_S3="$P" bash deploy/jobs/__NAME__.sh && finish done || finish failed
 """
 
 

@@ -51,6 +51,24 @@ MP3 copy of every training clip under a protocol written before the run
 (`docs/audio-codec-protocol.md`); the evaluation set was scored once. The replaced model's
 results stay in `models/audio_w2v2_head.cfg.json`.
 
+## Added after the freeze (2026-11-26): field conditions
+Run under `docs/post-freeze-evaluation-protocol.md`, written before the runs; the frozen figures
+above are unchanged. Figures: `docs/benchmarks/post_freeze_results.json`; run records:
+`docs/benchmarks/runs/post_freeze/`.
+
+**Video under body-cam-like conditions** (RTFS-10k test and SDFVD, each condition scored once):
+at original quality the frozen results reproduce (SDFVD exactly). Lower frame rate (15 fps)
+makes no difference. Compression and blur raise false positives sharply: 17% at 480p, 43-53% at
+360p with heavy compression, 26-41% with motion blur, while fakes are still mostly caught. In
+low light with sensor noise the face step often finds no face (76 of 200 and 60 of 106 videos),
+and of the videos it can score the model flags no fakes at all.
+
+**What this means for DPS footage:** body-cam, phone and CCTV evidence is often compressed,
+blurred or dark. Until the video model is trained and validated on such footage, a video flag on
+degraded footage is a reason for an examiner to look closer, never evidence on its own, and a
+"not flagged" result on dark footage carries almost no information. Reports say this in their
+plain-language summary.
+
 ## What DeepTrace does not claim
 - That a file is authentic or fake. Reports give observations and scores, not verdicts,
   and are unsigned until a qualified examiner completes and signs them.

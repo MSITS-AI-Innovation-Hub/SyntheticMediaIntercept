@@ -1,0 +1,7 @@
+Video, field conditions (RTFS-10k test and SDFVD, scored once each): at original quality the results reproduce the frozen ones (SDFVD exactly: accuracy 90.6%, FPR 7.5%; RTFS-10k within the intervals after re-encoding on another machine). Dropping to 15 frames per second makes no difference.
+
+Compression and blur raise false positives sharply. At 480p and H.264 CRF 30 the false-positive rate rises to 17% on both sets; at 360p and CRF 38 to 43-53%; with motion blur to 26-41%. Detection of fakes stays high (TPR 77-99%), so the model drifts towards calling degraded real footage synthetic.
+
+Low light with sensor noise defeats the face step: no face was found in 76 of 200 RTFS-10k and 60 of 106 SDFVD videos, and of the videos it could score the model flagged no fakes at all (TPR 0%). On dark or noisy footage a video result of "not flagged" therefore carries almost no information.
+
+These conditions resemble body-cam, phone and CCTV evidence. Until the video model is trained and validated on such footage, a video flag on degraded footage should be treated as a reason for an examiner to look closer, never as evidence on its own.
