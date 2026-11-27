@@ -46,7 +46,8 @@ def build_tar():
     keep = ["backend", "models/clip_ml_head.npz", "models/clip_ml_head.cfg.json",
             "models/face_detection_yunet_2023mar.onnx", "models/audio_w2v2_head.npz",
             "models/audio_w2v2_head.cfg.json", "models/registry.json", "scripts/deeptrace_face.py",
-            "scripts/dt_common.py", "scripts/audio_asvspoof.py", "docs/benchmarks/validation_summary.json"]
+            "scripts/dt_common.py", "scripts/audio_asvspoof.py", "docs/benchmarks/validation_summary.json",
+            "docs/benchmarks/post_freeze_results.json"]
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as t:
         for k in keep:
