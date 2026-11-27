@@ -69,6 +69,19 @@ degraded footage is a reason for an examiner to look closer, never evidence on i
 "not flagged" result on dark footage carries almost no information. Reports say this in their
 plain-language summary.
 
+## Added after the freeze (2026-11-26): real-world audio
+**In-the-Wild** (real and deepfake speech of public figures from the internet, every clip scored
+once): the voice model catches 99.4% of the deepfakes but flags **44.2% of the real recordings**
+(95% CI 43.6-44.9%), accuracy 72.0%. It still ranks fakes above reals well (AUC 0.96): its 0.5
+cut-off, fitted on studio-quality ASVspoof audio, does not carry over to real-world recordings.
+
+Recording conditions drive the false positives: old, low-fidelity recordings have nearly all real
+clips flagged, clean modern ones 6-12%. On the same 2,000 clips, room echo raises the false-positive
+rate from 45% to 99%, Opus at 16 kbit/s to 69% and added noise to 38%; a telephone band lowers it
+to 33%. **An audio flag is therefore weak evidence on its own, and on echoey, old or heavily
+compressed recordings it carries almost no information.** Reports say this in their plain-language
+summary.
+
 ## What DeepTrace does not claim
 - That a file is authentic or fake. Reports give observations and scores, not verdicts,
   and are unsigned until a qualified examiner completes and signs them.

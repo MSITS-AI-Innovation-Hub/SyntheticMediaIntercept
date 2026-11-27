@@ -62,6 +62,66 @@
     "modality": "video"
    }
   },
+  "InTheWild-sample2000__echo": {
+   "run_id": "901abfb8-0d4f-4e58-bd53-3a9f2fe16f6c",
+   "record": "InTheWild-sample2000__echo.json",
+   "git_commit": null,
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
+  "InTheWild-sample2000__noise_10db": {
+   "run_id": "411c6954-10a2-4900-a24e-a5adcfe79273",
+   "record": "InTheWild-sample2000__noise_10db.json",
+   "git_commit": null,
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
+  "InTheWild-sample2000__opus_16k": {
+   "run_id": "9f424b25-ca96-43d9-9784-3a6dc7e3768b",
+   "record": "InTheWild-sample2000__opus_16k.json",
+   "git_commit": null,
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
+  "InTheWild-sample2000__original": {
+   "run_id": "7b8734d4-10a0-4a05-bdea-e73f9a3775f2",
+   "record": "InTheWild-sample2000__original.json",
+   "git_commit": null,
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
+  "InTheWild-sample2000__telephone_8k": {
+   "run_id": "0dad3ecb-e931-4e44-ac27-d5f5517d60df",
+   "record": "InTheWild-sample2000__telephone_8k.json",
+   "git_commit": null,
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
+  "InTheWild": {
+   "run_id": "92be8bbe-641c-4320-a48f-5ab53c38d985",
+   "record": "InTheWild.json",
+   "git_commit": null,
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
   "SDFVD__original": {
    "run_id": "a32cecc3-019e-47ce-83e3-ee1ed382ed39",
    "record": "a32cecc3-019e-47ce-83e3-ee1ed382ed39.json",
@@ -357,10 +417,135 @@
    }
   }
  },
+ "audio_field_conditions_fixed_0_5": {
+  "In-the-Wild sample (2,000 clips, seed 1)": {
+   "Room echo": {
+    "n": 1981,
+    "n_real": 1217,
+    "n_fake": 764,
+    "accuracy": 0.3907,
+    "accuracy_ci95": [
+     0.3695,
+     0.4124
+    ],
+    "fpr": 0.9918,
+    "fpr_ci95": [
+     0.9849,
+     0.9955
+    ],
+    "tpr": 1.0,
+    "auc": 0.7343,
+    "eer": 0.314,
+    "failed": 19
+   },
+   "White noise at 10 dB SNR": {
+    "n": 1995,
+    "n_real": 1226,
+    "n_fake": 769,
+    "accuracy": 0.7499,
+    "accuracy_ci95": [
+     0.7304,
+     0.7684
+    ],
+    "fpr": 0.3777,
+    "fpr_ci95": [
+     0.3509,
+     0.4051
+    ],
+    "tpr": 0.9532,
+    "auc": 0.9232,
+    "eer": 0.1624,
+    "failed": 5
+   },
+   "Opus at 16 kbit/s": {
+    "n": 1995,
+    "n_real": 1226,
+    "n_fake": 769,
+    "accuracy": 0.5779,
+    "accuracy_ci95": [
+     0.5561,
+     0.5994
+    ],
+    "fpr": 0.6868,
+    "fpr_ci95": [
+     0.6603,
+     0.7121
+    ],
+    "tpr": 1.0,
+    "auc": 0.95,
+    "eer": 0.1143,
+    "failed": 5
+   },
+   "Original": {
+    "n": 1995,
+    "n_real": 1226,
+    "n_fake": 769,
+    "accuracy": 0.7208,
+    "accuracy_ci95": [
+     0.7007,
+     0.74
+    ],
+    "fpr": 0.4511,
+    "fpr_ci95": [
+     0.4234,
+     0.479
+    ],
+    "tpr": 0.9948,
+    "auc": 0.9619,
+    "eer": 0.0937,
+    "failed": 5
+   },
+   "Telephone band (8 kHz)": {
+    "n": 1994,
+    "n_real": 1225,
+    "n_fake": 769,
+    "accuracy": 0.7834,
+    "accuracy_ci95": [
+     0.7647,
+     0.8009
+    ],
+    "fpr": 0.3298,
+    "fpr_ci95": [
+     0.304,
+     0.3566
+    ],
+    "tpr": 0.9636,
+    "auc": 0.9281,
+    "eer": 0.1444,
+    "failed": 6
+   }
+  }
+ },
+ "audio_test_sets_fixed_0_5": {
+  "In-the-Wild (real-world speech of public figures)": {
+   "All clips": {
+    "n": 31743,
+    "n_real": 19928,
+    "n_fake": 11815,
+    "accuracy": 0.7201,
+    "accuracy_ci95": [
+     0.7151,
+     0.725
+    ],
+    "fpr": 0.4423,
+    "fpr_ci95": [
+     0.4355,
+     0.4492
+    ],
+    "tpr": 0.994,
+    "auc": 0.96,
+    "eer": 0.102,
+    "failed": 36
+   }
+  }
+ },
  "conclusions": [
   "Video, field conditions (RTFS-10k test and SDFVD, scored once each): at original quality the results reproduce the frozen ones (SDFVD exactly: accuracy 90.6%, FPR 7.5%; RTFS-10k within the intervals after re-encoding on another machine). Dropping to 15 frames per second makes no difference.",
   "Compression and blur raise false positives sharply. At 480p and H.264 CRF 30 the false-positive rate rises to 17% on both sets; at 360p and CRF 38 to 43-53%; with motion blur to 26-41%. Detection of fakes stays high (TPR 77-99%), so the model drifts towards calling degraded real footage synthetic.",
   "Low light with sensor noise defeats the face step: no face was found in 76 of 200 RTFS-10k and 60 of 106 SDFVD videos, and of the videos it could score the model flagged no fakes at all (TPR 0%). On dark or noisy footage a video result of \"not flagged\" therefore carries almost no information.",
-  "These conditions resemble body-cam, phone and CCTV evidence. Until the video model is trained and validated on such footage, a video flag on degraded footage should be treated as a reason for an examiner to look closer, never as evidence on its own."
+  "These conditions resemble body-cam, phone and CCTV evidence. Until the video model is trained and validated on such footage, a video flag on degraded footage should be treated as a reason for an examiner to look closer, never as evidence on its own.",
+  "Audio, real-world speech (In-the-Wild, every clip, scored once): the voice model catches 99.4% of the deepfakes but also flags 44.2% of the real recordings (95% CI 43.6-44.9%), for an accuracy of 72.0%. It still ranks fakes above reals well (AUC 0.96), so its 0.5 cut-off, fitted on studio-quality ASVspoof audio, does not carry over to real-world recordings, as with the video model on Celeb-DF.",
+  "Recording conditions drive these false positives. By speaker, archival and low-fidelity recordings (decades-old speeches and interviews) have nearly all their real clips flagged, while clean modern recordings have 6-12% flagged. On the same 2,000 clips, room echo raises the false-positive rate from 45% to 99%, Opus at 16 kbit/s to 69%, and added noise to 38%; a telephone band lowers it to 33%. The voice model therefore reacts to recording conditions as well as to synthesis.",
+  "Until the voice model is calibrated and validated on real-world recordings like those DPS handles (body-cam, phone calls, interviews), an audio flag is weak evidence on its own, and on echoey, old or heavily compressed recordings it carries almost no information."
  ]
 }

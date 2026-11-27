@@ -273,6 +273,21 @@ def _field_conditions_note(report: dict) -> str:
             "below.</li>")
 
 
+def _audio_field_note(report: dict) -> str:
+    """Plain-language warning when the voice model set the result and real-world audio
+    results exist (it flags many real recordings, more so with echo or compression)."""
+    if "audio" not in (report["confidence"].get("headline_modules") or []):
+        return ""
+    pf = (report.get("validation_summary") or {}).get("post_freeze") or {}
+    for label, rows in (pf.get("audio_test_sets_fixed_0_5") or {}).items():
+        m = rows.get("All clips") if label.startswith("In-the-Wild") else None
+        if m and m.get("fpr") is not None:
+            return (f"<li>On real-world recordings (In-the-Wild) the voice model wrongly flagged {_pct(m['fpr'])} of "
+                    "real speech, most often in old, echoey or heavily compressed recordings. An audio flag is weak "
+                    "evidence on its own unless the recording is clean.</li>")
+    return ""
+
+
 def _independent_note(report: dict) -> str:
     """The video model's false-positive rate on independent footage, in plain words,
     when the video model helped set this result."""
@@ -429,7 +444,7 @@ def _tier1(report: dict, rid: str | None = None) -> str:
         f"<li>{_count(report.get('findings_count', 0), 'moment')} in the file crossed a flag threshold "
         f"(out of {_count(report.get('video_segments', 0), 'video segment')} and "
         f"{_count(report.get('audio_segments', 0), 'audio segment')} scored).</li>"
-        + _independent_note(report) + _field_conditions_note(report)
+        + _independent_note(report) + _field_conditions_note(report) + _audio_field_note(report)
         + "<li>This report is unsigned and contains no examiner opinion.</li></ul></div>")
     timeline = _timeline(report)
     return ("<section class='tier1'><div class='tier'>Tier 1: summary for investigators</div>"

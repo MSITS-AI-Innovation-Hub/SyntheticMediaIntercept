@@ -5,3 +5,9 @@ Compression and blur raise false positives sharply. At 480p and H.264 CRF 30 the
 Low light with sensor noise defeats the face step: no face was found in 76 of 200 RTFS-10k and 60 of 106 SDFVD videos, and of the videos it could score the model flagged no fakes at all (TPR 0%). On dark or noisy footage a video result of "not flagged" therefore carries almost no information.
 
 These conditions resemble body-cam, phone and CCTV evidence. Until the video model is trained and validated on such footage, a video flag on degraded footage should be treated as a reason for an examiner to look closer, never as evidence on its own.
+
+Audio, real-world speech (In-the-Wild, every clip, scored once): the voice model catches 99.4% of the deepfakes but also flags 44.2% of the real recordings (95% CI 43.6-44.9%), for an accuracy of 72.0%. It still ranks fakes above reals well (AUC 0.96), so its 0.5 cut-off, fitted on studio-quality ASVspoof audio, does not carry over to real-world recordings, as with the video model on Celeb-DF.
+
+Recording conditions drive these false positives. By speaker, archival and low-fidelity recordings (decades-old speeches and interviews) have nearly all their real clips flagged, while clean modern recordings have 6-12% flagged. On the same 2,000 clips, room echo raises the false-positive rate from 45% to 99%, Opus at 16 kbit/s to 69%, and added noise to 38%; a telephone band lowers it to 33%. The voice model therefore reacts to recording conditions as well as to synthesis.
+
+Until the voice model is calibrated and validated on real-world recordings like those DPS handles (body-cam, phone calls, interviews), an audio flag is weak evidence on its own, and on echoey, old or heavily compressed recordings it carries almost no information.

@@ -82,3 +82,12 @@ def test_unscored_files_are_named_and_field_warning_shown():
     assert "Heavy compression, motion blur and low light" in report_html._field_conditions_note(r)
     r["confidence"]["headline_modules"] = ["audio"]
     assert report_html._field_conditions_note(r) == ""
+
+
+def test_audio_real_world_warning_only_when_voice_model_set_the_result():
+    pf = {"audio_test_sets_fixed_0_5": {"In-the-Wild (real-world speech of public figures)": {
+        "All clips": {"n": 31743, "accuracy": 0.72, "fpr": 0.442, "fpr_ci95": [0.435, 0.449]}}}}
+    r = {"confidence": {"headline_modules": ["audio", "video"]}, "validation_summary": {"post_freeze": pf}}
+    assert "wrongly flagged 44.2% of real speech" in report_html._audio_field_note(r)
+    r["confidence"]["headline_modules"] = ["video"]
+    assert report_html._audio_field_note(r) == ""
