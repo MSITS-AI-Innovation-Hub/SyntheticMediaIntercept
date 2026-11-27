@@ -35,7 +35,7 @@ stroke-linejoin:round}
 gap:.5rem;align-items:center}.linkbtn:hover{color:var(--flag)}
 .content{min-width:0}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.5rem;
-border-bottom:1px solid var(--line);background:rgba(13,19,26,.7);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+border-bottom:1px solid var(--line);background:var(--topbar);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
 .topbar .crumbs{font:.8rem var(--mono);color:var(--muted)}.topbar .crumbs b{color:var(--fg)}
 .live{display:inline-flex;align-items:center;gap:.45rem;font:.74rem var(--mono);color:var(--ok)}
 .live:before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
@@ -52,14 +52,14 @@ label{display:block;font-weight:600;font-size:.86rem;margin:.75rem 0 .3rem}
 .hint{display:block;font-weight:400;color:var(--muted);font-size:.78rem;margin-top:.3rem}
 input[type=text],input[type=password],input[type=date],input[type=search],textarea{width:100%;padding:.6rem .7rem;
 border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit}
-input:hover,textarea:hover{border-color:#2c3b4c}
+input:hover,textarea:hover{border-color:var(--line-strong)}
 textarea{min-height:5rem}
-fieldset{border:1px solid var(--line);border-radius:12px;padding:.4rem 1rem 1rem;margin:1rem 0;background:rgba(0,0,0,.12)}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:.4rem 1rem 1rem;margin:1rem 0;background:var(--inset)}
 legend{font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:0 .4rem}
-details.section{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:1rem 0;background:rgba(0,0,0,.12)}
+details.section{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:1rem 0;background:var(--inset)}
 details.section summary{cursor:pointer}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
-.dropzone{display:flex;flex-direction:column;align-items:center;gap:.35rem;border:1.5px dashed #2c3b4c;border-radius:14px;
+.dropzone{display:flex;flex-direction:column;align-items:center;gap:.35rem;border:1.5px dashed var(--line-strong);border-radius:14px;
 padding:2.2rem 1rem;text-align:center;cursor:pointer;background:radial-gradient(ellipse at top,rgba(56,189,248,.08),transparent 70%);
 transition:border-color .2s,background .2s,transform .2s}
 .dropzone:hover{border-color:var(--accent)}
@@ -90,8 +90,8 @@ padding:1rem 1.1rem;position:relative;overflow:hidden}
 .stat.flag:after{background:var(--flag)}.stat.warn:after{background:var(--warn)}.stat.ok:after{background:var(--ok)}
 .stat.flag b{color:var(--flag)}.stat.warn b{color:var(--warn)}.stat.ok b{color:var(--ok)}
 .dash{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:start}
-.dash .card{margin:0}
-.login-wrap{min-height:100vh;display:grid;place-items:center;padding:1rem;
+.dash .card,.dash>div{margin:0;min-width:0}
+.login-wrap{min-height:100vh;max-width:none;margin:0;box-sizing:border-box;display:grid;place-items:center;padding:1rem;
 background:radial-gradient(ellipse at 20% 0%,rgba(56,189,248,.12),transparent 55%),
 radial-gradient(ellipse at 90% 100%,rgba(129,140,248,.12),transparent 55%),var(--bg)}
 .login{width:min(26rem,100%)}
@@ -103,17 +103,34 @@ radial-gradient(ellipse at 90% 100%,rgba(129,140,248,.12),transparent 55%),var(-
 .toolbar input{flex:1;min-width:12rem}
 td.mono{white-space:nowrap}
 td.mono,.mono{font-family:var(--mono);font-size:.8rem}
-@media (max-width:1100px){.dash{grid-template-columns:1fr}}
-@media (max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:10;height:auto;
+@media (max-width:640px){.cases,.cases tbody{display:block}.cases tr.head{display:none}
+.cases tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'case res' 'file file' 'score date';
+gap:.25rem .75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.cases tr:last-child{border-bottom:0}.cases td{border:0;padding:0}.cases .c-case{grid-area:case;font-weight:600}
+.cases .c-res{grid-area:res;justify-self:end}
+.cases .c-file{grid-area:file;overflow-wrap:anywhere}.cases .c-score{grid-area:score;color:var(--muted)}
+.cases .c-score:not(:empty)::before{content:attr(data-label) ' '}.cases .c-date{grid-area:date;justify-self:end;color:var(--muted)}
+.stack,.stack tbody,.stack tr,.stack td{display:block}.stack tr.head{display:none}
+.stack tr{padding:.7rem 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}
+.stack td{border:0;padding:.1rem 0;overflow-wrap:anywhere}.stack td.mono{color:var(--muted);white-space:normal}}
+@media (max-width:1100px){.dash{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr);align-content:start}.side{position:sticky;top:0;z-index:10;height:auto;
 flex-direction:row;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding:.55rem .8rem}
 .brand{font-size:1rem}.brand svg{width:1.5rem;height:1.5rem}.brand small,.who-label,.live{display:none}
 .side nav{flex-direction:row;gap:.1rem;order:3;width:100%}.side nav a{padding:.35rem .55rem;font-size:.88rem}
 .side .grow{display:none}.who{border:none;padding:0;margin-left:auto}
-.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}
 .topbar{position:static;padding:.6rem 1rem}}
 @media (prefers-reduced-motion:reduce){.steps li.active .dot{animation:none;border-top-color:var(--accent)}
 .dropzone,.steps li{transition:none}}
-@media print{.side,.topbar{display:none}.app{display:block}}
+.iconbtn{display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:9px;border:1px solid var(--line);
+background:var(--card);color:var(--muted);cursor:pointer}.iconbtn:hover{color:var(--accent);border-color:var(--accent)}
+:root[data-theme=light] .i-sun,:root[data-theme=dark] .i-moon{display:none}
+.top-right{display:flex;align-items:center;gap:.8rem}
+.skip{position:absolute;left:-999px;top:.5rem;z-index:50;background:var(--accent);color:#04111b;padding:.5rem .8rem;
+border-radius:8px;font-weight:700}.skip:focus{left:.5rem}
+.corner{position:fixed;top:1rem;right:1rem}
+@media print{.side,.topbar,.iconbtn,.skip{display:none}.app{display:block}}
 """
 
 ICONS = {
@@ -128,6 +145,15 @@ MARK = ("<svg viewBox='0 0 32 32' aria-hidden='true'><defs><linearGradient id='m
         "<path d='M16 2l11 4.5v8.2c0 7.1-4.8 12.3-11 15.3C9.8 27 5 21.8 5 14.7V6.5z' fill='url(#mk)'/>"
         "<path d='M10.5 16.2l3.6 3.6 7.4-7.6' fill='none' stroke='#04111b' stroke-width='2.6' "
         "stroke-linecap='round' stroke-linejoin='round'/></svg>")
+
+THEME_JS = "<script src='/static/theme.js'></script>"
+SUN = ("<svg class='ico i-sun' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='4'/>"
+       "<path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>")
+MOON = ("<svg class='ico i-moon' viewBox='0 0 24 24' aria-hidden='true'>"
+        "<path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>")
+TOGGLE = ("<button class='iconbtn' type='button' data-theme-toggle hidden aria-label='Switch between light and dark "
+          f"theme' title='Light or dark theme'>{SUN}{MOON}</button>")
+
 
 CONTEXT_GROUPS = (
     ("Case", (
@@ -175,13 +201,14 @@ def shell_open(user: str | None, active: str = "", crumbs: str = "") -> str:
     current = " aria-current='page'"
     nav = "".join(f"<a href='{href}'{current if key == active else ''}>{icon(ico)}{label}</a>"
                   for key, href, label, ico in links)
-    return ("<div class='app'><aside class='side'><a class='brand' href='/'>" + MARK
+    return ("<a class='skip' href='#main'>Skip to content</a><div class='app'><aside class='side'>"
+            "<a class='brand' href='/'>" + MARK
             + "<span>DeepTrace<small>Media forensics</small></span></a>"
             f"<nav aria-label='Main'>{nav}</nav><div class='grow'></div>"
             f"<div class='who'><span class='who-label'>Signed in as<b>{_e(user)}</b></span><form method='post' action='/logout'>"
             f"<button class='linkbtn'>{icon('out')}Sign out</button></form></div></aside>"
             f"<div class='content'><div class='topbar'><span class='crumbs'>{crumbs}</span>"
-            "<span class='live'>Analyser online</span></div>")
+            f"<span class='top-right'><span class='live'>Analyser online</span>{TOGGLE}</span></div>")
 
 
 def shell_close() -> str:
@@ -191,11 +218,11 @@ def shell_close() -> str:
 def layout(title: str, body: str, user: str | None = None, banner: str = "", active: str = "",
            script: bool = False, crumbs: str = "") -> str:
     js = "<script src='/static/app.js' defer></script>" if script else ""
-    inner = f"<main>{banner}{body}</main>"
+    inner = f"<main id='main'>{banner}{body}</main>"
     page = (shell_open(user, active, crumbs) + inner + shell_close()) if user else inner
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{_e(title)} · DeepTrace</title><style>{BASE_CSS}{UI_CSS}</style>{js}</head><body>"
+            f"<title>{_e(title)} · DeepTrace</title>{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style>{js}</head><body>"
             f"{page}</body></html>")
 
 
@@ -203,7 +230,8 @@ def login_page(banner: str, message: str = "") -> str:
     msg = f"<p class='error' role='alert'>{_e(message)}</p>" if message else ""
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in · DeepTrace</title>"
-            f"<style>{BASE_CSS}{UI_CSS}</style></head><body><div class='login-wrap'><div class='login'>"
+            f"{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style></head><body><span class='corner'>{TOGGLE}</span>"
+            "<main id='main' class='login-wrap'><div class='login'>"
             f"<a class='brand' href='/'>{MARK}<span>DeepTrace<small>Media forensics</small></span></a>{banner}"
             "<section class='card'><h1>Sign in</h1>"
             "<p class='lead'>Synthetic media analysis for audio and video evidence.</p>" + msg +
@@ -213,7 +241,7 @@ def login_page(banner: str, message: str = "") -> str:
             "autocomplete='current-password' required>"
             "<p><button class='btn'>Sign in</button></p></form></section>"
             "<p class='small center'>Every analysis is hashed and logged for chain of custody.</p>"
-            "</div></div></body></html>")
+            "</div></main></body></html>")
 
 
 def _field(name: str, label: str, hint: str) -> str:
@@ -258,15 +286,17 @@ def upload_card(max_bytes: int, allowed: set[str]) -> str:
 def _report_row(r: dict) -> str:
     label, cls = BAND_LABELS.get(r["band"], BAND_LABELS["no_score"])
     score = "" if r["score"] is None else f"{r['score']:.3f}"
-    return (f"<tr><td>{_e(r['case'])}</td><td><a href='/report/{_e(r['rid'])}'>{_e(r['file'])}</a></td>"
-            f"<td><span class='pill {cls}'>{_e(label)}</span></td><td class='mono'>{score}</td>"
-            f"<td class='mono'>{_e(r['date'])}</td></tr>")
+    return (f"<tr><td class='c-case'>{_e(r['case'])}</td>"
+            f"<td class='c-file'><a href='/report/{_e(r['rid'])}'>{_e(r['file'])}</a></td>"
+            f"<td class='c-res'><span class='pill {cls}'>{_e(label)}</span></td>"
+            f"<td class='mono c-score' data-label='Score'>{score}</td>"
+            f"<td class='mono c-date'>{_e(r['date'])}</td></tr>")
 
 
 def _table(rows: list[dict], empty: str) -> str:
     if not rows:
         return f"<p class='empty'>{_e(empty)}</p>"
-    return ("<div class='scroll'><table><tr><th>Case</th><th>File</th><th>Result</th><th>Score</th>"
+    return ("<div class='scroll'><table class='cases'><tr class='head'><th>Case</th><th>File</th><th>Result</th><th>Score</th>"
             "<th>Generated (UTC)</th></tr>" + "".join(_report_row(r) for r in rows) + "</table></div>")
 
 
@@ -322,8 +352,8 @@ def audit_page(user: str, banner: str, rid: str, events: list[dict]) -> str:
         f"<a href='/report/{_e(rid)}/audit.jsonl'>Raw audit log (JSON lines)</a></div>"
         "<h1>Chain of custody</h1><p class='lead'>Every step recorded for this file, in order. The log is "
         "append-only: each analysis of the same file adds to it.</p>"
-        "<section class='card'><div class='scroll'><table><tr><th>Time (UTC)</th><th>Event</th><th>Details</th>"
-        f"</tr>{rows}</table></div></section>"), user=user, banner=banner, active="reports",
+        "<section class='card'><div class='scroll'><table class='stack'><tr class='head'><th>Time (UTC)</th><th>Event</th>"
+        f"<th>Details</th></tr>{rows}</table></div></section>"), user=user, banner=banner, active="reports",
         crumbs=f"DeepTrace / Cases / <b>{_e(rid)}</b> / Audit")
 
 

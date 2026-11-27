@@ -47,7 +47,9 @@ CSS = """
 :root{--bg:#0a0e13;--panel:#0d131a;--card:#121a24;--card-2:#17212d;--fg:#e6edf3;--muted:#8a97a8;--line:#1f2b38;
 --accent:#38bdf8;--accent-2:#818cf8;--ok:#34d399;--ok-bg:rgba(52,211,153,.12);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);
 --flag:#f87171;--flag-bg:rgba(248,113,113,.13);--np:#fbbf24;--np-bg:rgba(251,191,36,.12);
---mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--line-strong:#2c3b4c;--code:#a5d8f5;--lane:rgba(255,255,255,.02);--inset:rgba(0,0,0,.12);--topbar:rgba(13,19,26,.7);--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+:root[data-theme=light]{--bg:#f3f5f8;--panel:#ffffff;--card:#ffffff;--card-2:#fbfcfe;--fg:#0f1720;--muted:#566273;--line:#dde3ea;--line-strong:#c3cdd9;--accent:#0284c7;--accent-2:#4f46e5;--ok:#047857;--ok-bg:#d1fae5;--warn:#a16207;--warn-bg:#fef3c7;--flag:#b91c1c;--flag-bg:#fee2e2;--np:#a16207;--np-bg:#fef3c7;--code:#0369a1;--lane:#f3f5f8;--inset:#f7f9fb;--topbar:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 16px rgba(16,24,40,.06);color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f5f8;--panel:#ffffff;--card:#ffffff;--card-2:#fbfcfe;--fg:#0f1720;--muted:#566273;--line:#dde3ea;--line-strong:#c3cdd9;--accent:#0284c7;--accent-2:#4f46e5;--ok:#047857;--ok-bg:#d1fae5;--warn:#a16207;--warn-bg:#fef3c7;--flag:#b91c1c;--flag-bg:#fee2e2;--np:#a16207;--np-bg:#fef3c7;--code:#0369a1;--lane:#f3f5f8;--inset:#f7f9fb;--topbar:rgba(255,255,255,.82);--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 16px rgba(16,24,40,.06);color-scheme:light}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 -webkit-font-smoothing:antialiased}
@@ -57,7 +59,7 @@ h1{font-size:1.55rem;margin:.2rem 0;letter-spacing:-.01em}
 h2{font-size:1.1rem;margin:0 0 .8rem;letter-spacing:-.005em}
 h3{font-size:.95rem;margin:1.2rem 0 .6rem;color:var(--fg)}
 .card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:14px;
-padding:1.15rem 1.3rem;margin:1rem 0;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25)}
+padding:1.15rem 1.3rem;margin:1rem 0;box-shadow:var(--shadow)}
 .card>h3:first-child,.card>h2:first-child{margin-top:0}
 .meta,.small{color:var(--muted);font-size:.84rem}
 .nav{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.88rem;margin-bottom:.8rem;align-items:center}
@@ -93,18 +95,22 @@ tr:hover td{background:rgba(56,189,248,.04)}
 .scroll{overflow-x:auto}
 dl{display:grid;grid-template-columns:minmax(8rem,14rem) 1fr;gap:.35rem 1rem;margin:0}
 dt{color:var(--muted);font-size:.86rem}dd{margin:0;overflow-wrap:anywhere}
-code,.hash{font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere;color:#a5d8f5}
+code,.hash{font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere;color:var(--code)}
+.copy{margin-left:.4rem;font:.7rem var(--mono);padding:.05rem .45rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;vertical-align:middle}.copy:hover{color:var(--accent);border-color:var(--accent)}
+.btnlink{font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:.3rem .7rem;background:var(--card);color:var(--accent);cursor:pointer}.btnlink:hover{border-color:var(--accent)}
+.js .js-hide{display:none}
 .np{color:var(--np);background:var(--np-bg);padding:0 .35rem;border-radius:4px;font-size:.8rem}
 .pass{color:var(--ok);font-weight:650}.miss{color:var(--flag);font-weight:650}
 .status{font:700 .78rem var(--mono);letter-spacing:.06em;color:var(--flag);text-transform:uppercase}
 footer{margin-top:2rem;font-size:.78rem;color:var(--muted)}
 .timeline,.wave{width:100%;height:auto;display:block;margin:.4rem 0}
-.tl-lane{fill:rgba(255,255,255,.02);stroke:var(--line)}.tl-label{fill:var(--muted);font:12px var(--mono)}
+.tl-lane{fill:var(--lane);stroke:var(--line)}.tl-label{fill:var(--muted);font:12px var(--mono)}
 .tl-ok{fill:var(--ok)}.tl-warn{fill:var(--warn)}.tl-flag{fill:var(--flag)}
 .key{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;vertical-align:middle;margin:0 .2rem 0 .6rem}
 .key.tl-ok{background:var(--ok)}.key.tl-warn{background:var(--warn)}.key.tl-flag{background:var(--flag)}
 .hero{display:grid;grid-template-columns:minmax(15rem,1fr) minmax(15rem,1.1fr) minmax(15rem,1.2fr);gap:1rem;margin:1rem 0}
-.hero .card{margin:0}
+.hero .card{margin:0;min-width:0}
+.hero dl{grid-template-columns:1fr;gap:.1rem}.hero dt{margin-top:.5rem}
 .verdict-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem}
 .gauge{width:170px;height:170px;display:block}
 .g-track{fill:none;stroke:var(--line);stroke-width:11}
@@ -115,8 +121,8 @@ animation:gfill 1.3s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px current
 .g-num{fill:var(--fg);font:700 26px var(--mono);text-anchor:middle}.g-cap{fill:var(--muted);font:11px var(--mono);text-anchor:middle}
 @keyframes gfill{from{stroke-dashoffset:339.3}}
 .bars{display:grid;gap:.85rem}
-.bar-row .bar-top{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:.3rem}
-.bar-row .bar-top b{font-family:var(--mono)}
+.bar-row .bar-top{display:flex;justify-content:space-between;gap:.75rem;font-size:.86rem;margin-bottom:.3rem}
+.bar-row .bar-top b{font-family:var(--mono);flex:none}
 .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:6px;width:var(--w);animation:grow 1.1s cubic-bezier(.2,.8,.2,1)}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.flag{background:var(--flag)}
@@ -136,7 +142,7 @@ object-fit:fill;margin-top:.5rem;background:#0b0f14}
 .axis{display:flex;justify-content:space-between;font:.72rem var(--mono);color:var(--muted);margin-top:.2rem}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .2rem}
 .chip{font:.74rem var(--mono);padding:.15rem .55rem;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--card)}
-@media (max-width:1000px){.hero{grid-template-columns:1fr}}
+@media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}main{padding:1rem}h1{font-size:1.2rem}}
 @media (prefers-reduced-motion:reduce){.g-val,.bar i{animation:none}}
 @media print{:root{--bg:#fff;--card:#fff;--card-2:#fff;--fg:#000;--muted:#444;--line:#bbb;--accent:#1f4e79;
@@ -312,6 +318,11 @@ def _timeline(report: dict) -> str:
             ).format(w=width, h=h, body="".join(parts) + axis)
 
 
+def _copy(value) -> str:
+    """A copy button for a hash; shown only when the page's script can use the clipboard."""
+    return f" <button class='copy noprint' type='button' data-copy='{_e(value)}' hidden>Copy</button>" if value else ""
+
+
 def _cls(score: float) -> str:
     return "flag" if score >= 0.5 else "warn" if score >= 0.3 else "ok"
 
@@ -405,7 +416,7 @@ def _tier1(report: dict, rid: str | None = None) -> str:
               + (_meter(score, conf.get("val_threshold_used_for_band")) if score is not None else "") + "</div>")
     evidence = ("<div class='card'><h3>File examined</h3><dl>"
                 f"<dt>File name</dt><dd>{_e(f.get('filename'))}</dd>"
-                f'<dt>SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}</dd>'
+                f'<dt>SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}{_copy(f.get("sha256"))}</dd>'
                 f"<dt>Size</dt><dd>{f.get('size_bytes', 0):,} bytes</dd>"
                 f"<dt>Contains</dt><dd>{_e(' and '.join(kinds) or 'no audio or video stream')}"
                 + (f", {media['duration_seconds']:.1f} s" if media.get("duration_seconds") else "") + "</dd></dl>"
@@ -533,8 +544,9 @@ def _custody(report: dict, rid: str | None) -> str:
     links = (f" Full trail: <a href='/report/{_e(rid)}/audit'>audit log</a>, "
              f"<a href='/report/{_e(rid)}.json'>JSON report</a>.") if rid else ""
     return ("<h3>Chain of custody</h3><dl>"
-            f'<dt>Original SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}</dd>'
-            f'<dt>Working copy SHA-256</dt><dd class="hash">{_e(wc.get("sha256") or "not recorded")}</dd>'
+            f'<dt>Original SHA-256</dt><dd class="hash">{_e(f.get("sha256"))}{_copy(f.get("sha256"))}</dd>'
+            f'<dt>Working copy SHA-256</dt><dd class="hash">{_e(wc.get("sha256") or "not recorded")}'
+            f'{_copy(wc.get("sha256"))}</dd>'
             f"<dt>Copy matches original</dt><dd>{_val(wc.get('matches_original')) if wc else 'not recorded'}</dd>"
             f"</dl><p class='small'>All analysis ran on the hash-verified working copy.{links}</p>")
 
@@ -578,19 +590,20 @@ def _tier2(report: dict, rid: str | None) -> str:
 
 
 def render_page(report: dict, rid: str | None = None, banner: str = "", header: str = "",
-                extra_css: str = "", footer: str = "") -> str:
+                extra_css: str = "", footer: str = "", head_extra: str = "") -> str:
     """The whole report as one HTML document. `banner` and `header` are trusted HTML."""
     general = (report.get("examination") or {}).get("5.1_general", {})
     auth = (report.get("examination") or {}).get("5.7_authorization", {})
     nav = (f"<div class='nav'><a href='/'>Analyse another file</a><a href='/report/{_e(rid)}.json'>JSON</a>"
-           f"<a href='/report/{_e(rid)}/audit'>Audit log</a><span class='noprint'>Print or save as PDF "
-           "with your browser's print command.</span></div>") if rid else ""
+           f"<a href='/report/{_e(rid)}/audit'>Audit log</a><button class='btnlink noprint' type='button' data-print "
+           "hidden>Print / Save PDF</button><span class='noprint js-hide'>Print or save as PDF with your browser's "
+           "print command.</span></div>") if rid else ""
     case = general.get("case_identifier")
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>DeepTrace report {_e(report['file'].get('sha256', '')[:12])}</title>"
-        f"<style>{CSS}{extra_css}</style></head><body>{header}<main>{banner}{nav}"
+        f"{head_extra}<style>{CSS}{extra_css}</style></head><body>{header}<main id='main'>{banner}{nav}"
         f"<p class='meta'>DeepTrace report v{_e(report.get('report_version'))} · generated "
         f"{_e(general.get('report_date_utc', 'date not recorded'))}"
         + (f" · case {_val(case)}" if case else "") + "</p>"

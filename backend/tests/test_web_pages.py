@@ -122,6 +122,22 @@ def test_upload_page_and_script(svc):
     assert "mode=async" in js.text
 
 
+def test_theme_script_toggle_and_copy_buttons(svc):
+    client, state, _ = svc
+    rid = client.post("/analyze", files={"media": ("clip.mp4", b"w")}).headers["location"].rsplit("/", 1)[1]
+    for page in (client.get("/").text, client.get(f"/report/{rid}").text):
+        assert "/static/theme.js" in page and "Skip to content" in page
+    assert "data-theme-toggle" in client.get("/").text
+    report = client.get(f"/report/{rid}").text
+    assert "data-copy=" in report and "data-print" in report
+    js = client.get("/static/theme.js")
+    assert js.status_code == 200 and "dt-theme" in js.text
+    for name in ("other.js", "..%2Fweb.py"):
+        assert client.get(f"/static/{name}").status_code == 404
+    state["user"] = None
+    assert "data-theme-toggle" in client.get("/").text  # sign-in page has it too
+
+
 def test_signed_out_pages_show_sign_in(svc):
     client, state, _ = svc
     state["user"] = None

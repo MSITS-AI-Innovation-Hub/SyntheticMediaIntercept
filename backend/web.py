@@ -154,9 +154,14 @@ def healthz():
     return PlainTextResponse("ok")
 
 
-@app.get("/static/app.js")
-def app_js():
-    return Response((Path(__file__).parent / "static" / "app.js").read_bytes(), media_type="text/javascript",
+STATIC_FILES = ("app.js", "theme.js")
+
+
+@app.get("/static/{name}")
+def static_js(name: str):
+    if name not in STATIC_FILES:
+        raise HTTPException(404, "not found")
+    return Response((Path(__file__).parent / "static" / name).read_bytes(), media_type="text/javascript",
                     headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"})
 
 
@@ -360,7 +365,7 @@ def report_view(request: Request, rid: str):
     crumbs = f"DeepTrace / Cases / <b>{html.escape(report.get('file', {}).get('filename') or rid)}</b>"
     return _html(report_html.render_page(report, rid, _banner(), header=ui.shell_open(_user_from(request), "reports",
                                                                                          crumbs),
-                                         extra_css=ui.UI_CSS, footer=ui.shell_close()))
+                                         extra_css=ui.UI_CSS, footer=ui.shell_close(), head_extra=ui.THEME_JS))
 
 
 VISUAL_RE = re.compile(r"^visuals/(frames/f\d{2}\.jpg|spectrogram\.png)$")
