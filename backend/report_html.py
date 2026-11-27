@@ -185,6 +185,13 @@ def _count(n: int, noun: str) -> str:
     return f"{n} {noun}{'' if n == 1 else 's'}"
 
 
+def _scored(report: dict) -> str:
+    """'out of 12 video segments and 2 audio segments scored', leaving out a kind with none."""
+    parts = [_count(n, noun) for n, noun in ((report.get("video_segments", 0), "video segment"),
+                                             (report.get("audio_segments", 0), "audio segment")) if n]
+    return f"out of {' and '.join(parts)} scored" if parts else "no segment was scored"
+
+
 def _ci(pair) -> str:
     return f" ({_pct(pair[0])} to {_pct(pair[1])})" if pair else ""
 
@@ -442,8 +449,7 @@ def _tier1(report: dict, rid: str | None = None) -> str:
         "<li>The score is not a probability that the file is fake, and the result is not a verdict.</li>"
         "<li>A result of not flagged does not show that the file is authentic.</li>"
         f"<li>{_count(report.get('findings_count', 0), 'moment')} in the file crossed a flag threshold "
-        f"(out of {_count(report.get('video_segments', 0), 'video segment')} and "
-        f"{_count(report.get('audio_segments', 0), 'audio segment')} scored).</li>"
+        f"({_scored(report)}).</li>"
         + _independent_note(report) + _field_conditions_note(report) + _audio_field_note(report)
         + "<li>This report is unsigned and contains no examiner opinion.</li></ul></div>")
     timeline = _timeline(report)

@@ -105,3 +105,9 @@ def test_visual_route_serves_only_known_images(monkeypatch, tmp_path):
         assert client.get(f"/report/{rid}/visuals/{bad}").status_code == 404
     monkeypatch.setattr(web, "_user_from", lambda request: None)
     assert client.get(f"/report/{rid}/visuals/frames/f00.jpg").status_code == 401
+
+
+def test_segment_summary_leaves_out_a_kind_with_none():
+    assert report_html._scored({"video_segments": 12, "audio_segments": 2}) == "out of 12 video segments and 2 audio segments scored"
+    assert report_html._scored({"video_segments": 0, "audio_segments": 1}) == "out of 1 audio segment scored"
+    assert report_html._scored({}) == "no segment was scored"
