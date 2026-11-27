@@ -107,3 +107,12 @@ def test_cli_writes_run_file(dataset, tmp_path, capsys):
     files = list(out.glob("*.json"))
     assert len(files) == 1
     assert "accuracy" in capsys.readouterr().out
+
+
+def test_commit_falls_back_to_the_job_commit_file(tmp_path, monkeypatch):
+    from deeptrace.benchmark import runner
+    monkeypatch.setattr(runner, "_repo_commit", lambda: None)
+    monkeypatch.setattr(runner, "JOB_COMMIT", tmp_path / "JOB_COMMIT")
+    assert runner._git_commit() is None
+    (tmp_path / "JOB_COMMIT").write_text("f432a09\n")
+    assert runner._git_commit() == "f432a09"

@@ -13,7 +13,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / "backend"))
 from deeptrace.benchmark.metrics import evaluate                          # noqa: E402
-from deeptrace.benchmark.runner import run_benchmark                      # noqa: E402
+from deeptrace.benchmark.runner import _json_safe, run_benchmark           # noqa: E402
 from deeptrace.detectors.base import DetectionResult, Detector, Modality, SegmentFinding  # noqa: E402
 from backend import audio_trained as at                                   # noqa: E402
 
@@ -64,7 +64,8 @@ def main():
         rec["metrics_by_group"] = by_group(rec["items"], cols)
     a.out.mkdir(parents=True, exist_ok=True)
     f = a.out / f"{a.dataset_name}.json"
-    f.write_text(json.dumps(rec, indent=2, default=lambda o: None), encoding="utf-8")
+    # metrics_by_group is added after run_benchmark, so it needs the same NaN-to-null pass.
+    f.write_text(json.dumps(_json_safe(rec), indent=2, default=lambda o: None), encoding="utf-8")
     m = rec["metrics"]
     print("run", rec["run_id"], "|", a.dataset_name, "| scored", rec["dataset"]["n_scored"],
           "failed", rec["dataset"]["n_failed"], flush=True)

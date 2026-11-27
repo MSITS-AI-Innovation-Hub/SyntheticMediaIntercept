@@ -91,3 +91,32 @@ def test_audio_real_world_warning_only_when_voice_model_set_the_result():
     assert "wrongly flagged 44.2% of real speech" in report_html._audio_field_note(r)
     r["confidence"]["headline_modules"] = ["video"]
     assert report_html._audio_field_note(r) == ""
+
+
+def test_breakdowns_with_real_clips_are_shown_and_nan_is_not_written(tmp_path):
+    m = {"n": 10, "n_authentic": 4, "n_synthetic": 6, "accuracy": {"estimate": 0.9, "lower": 0.6, "upper": 0.98},
+         "fpr": {"estimate": float("nan"), "lower": float("nan"), "upper": float("nan")},
+         "tpr": {"estimate": 1.0, "lower": 0.6, "upper": 1.0}}
+    assert sp.row(m)["fpr"] is None and sp.row(m)["fpr_ci95"] == [None, None]
+    real = {"n": 5, "n_real": 5, "n_fake": 0, "accuracy": 0.8, "accuracy_ci95": [0.4, 0.96], "fpr": 0.2,
+            "fpr_ci95": [0.04, 0.6]}
+    fake_only = {**real, "n_real": 0, "fpr": None, "fpr_ci95": [None, None]}
+    pf = {"status": "post_freeze_2026-11-26", "audio_breakdowns_fixed_0_5": {"Set": {
+        "source": {"vcc2018": real}, "codec": {"low_mp3": real, "x": fake_only}, "vocoder": {"v": real}}}}
+    html = report_html._post_freeze(pf)
+    assert "Audio model by where the speech came from: Set" in html
+    assert "Voice Conversion Challenge 2018 speech (5 real)" in html
+    assert "by codec" not in html  # one group has no real clips
+    assert "by vocoder" not in html  # not a breakdown the report shows
+
+
+def test_job_commit_fills_records_written_without_git(tmp_path):
+    runs, recs = records(tmp_path)
+    (runs / "jobs.json").write_text(json.dumps({"jobs": [{"job": "j1", "git_commit": "abc123",
+                                                           "records": ["InTheWild.json"]}]}))
+    for name in ("InTheWild.json",):
+        rec = json.loads((runs / name).read_text()); rec["environment"]["git_commit"] = None
+        (runs / name).write_text(json.dumps(rec))
+    s = sp.summarize([runs])
+    assert s["sources"]["InTheWild"]["git_commit"] == "abc123" and s["sources"]["InTheWild"]["job"] == "j1"
+    assert "jobs" not in s["sources"]

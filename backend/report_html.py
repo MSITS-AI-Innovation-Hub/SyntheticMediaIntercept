@@ -540,6 +540,15 @@ POST_FREEZE_SECTIONS = (
     ("audio_test_sets_fixed_0_5", "Audio model on further test sets"),
     ("audio_field_conditions_fixed_0_5", "Audio model under field conditions"),
 )
+# Breakdowns shown in the report; others (e.g. by vocoder, all fakes) stay in the JSON only.
+BREAKDOWN_TITLES = {"source": "where the speech came from", "codec": "codec"}
+GROUP_LABELS = {
+    "asvspoof": "ASVspoof 2019 LA speech (VCTK, as in training)", "vcc2018": "Voice Conversion Challenge 2018 speech",
+    "vcc2020": "Voice Conversion Challenge 2020 speech", "nocodec": "No codec",
+    "low_mp3": "MP3, low bit rate", "high_mp3": "MP3, high bit rate", "low_m4a": "M4A, low bit rate",
+    "high_m4a": "M4A, high bit rate", "low_ogg": "OGG, low bit rate", "high_ogg": "OGG, high bit rate",
+    "mp3m4a": "MP3 then M4A", "oggm4a": "OGG then M4A",
+}
 
 
 def _post_freeze(pf: dict | None) -> str:
@@ -554,6 +563,12 @@ def _post_freeze(pf: dict | None) -> str:
             shown = {(f"{name} (no score for {m['failed']} of {m['n'] + m['failed']} files)"
                       if m.get("failed") else name): m for name, m in rows.items()}
             parts.append(_metrics_table(f"{title}: {label}", shown))
+    for label, cols in (pf.get("audio_breakdowns_fixed_0_5") or {}).items():
+        for col, groups in cols.items():
+            # Only where every group has real clips, so each row has a false-positive rate.
+            if col in BREAKDOWN_TITLES and all(m.get("n_real") for m in groups.values()):
+                shown = {f"{GROUP_LABELS.get(g, g)} ({m['n_real']} real)": m for g, m in groups.items()}
+                parts.append(_metrics_table(f"Audio model by {BREAKDOWN_TITLES[col]}: {label}", shown))
     for note in pf.get("conclusions", []):
         parts.append(f"<div class='callout info'>{_e(note)}</div>")
     return "".join(parts)

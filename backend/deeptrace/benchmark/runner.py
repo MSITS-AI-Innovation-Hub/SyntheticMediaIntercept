@@ -58,7 +58,18 @@ def dataset_fingerprint(rows: list[dict], root: Path) -> tuple[str, list[str]]:
     return digest, file_hashes
 
 
+# deploy/gpu_job.py ships the code without .git and writes the commit it packaged here.
+JOB_COMMIT = Path(__file__).resolve().parents[3] / "JOB_COMMIT"
+
+
 def _git_commit() -> str | None:
+    commit = _repo_commit()
+    if commit is None and JOB_COMMIT.is_file():
+        commit = JOB_COMMIT.read_text().strip() or None
+    return commit
+
+
+def _repo_commit() -> str | None:
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"],

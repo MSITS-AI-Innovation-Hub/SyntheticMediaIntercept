@@ -33,7 +33,7 @@ CONDITIONS = {
 
 
 def row(m: dict) -> dict:
-    r = lambda x: None if x is None else round(x, 4)  # noqa: E731
+    r = lambda x: None if x is None or x != x else round(x, 4)  # noqa: E731  (x != x: NaN)
     out = {"n": m["n"], "n_real": m["n_authentic"], "n_fake": m["n_synthetic"],
            "accuracy": r(m["accuracy"]["estimate"]), "accuracy_ci95": [r(m["accuracy"]["lower"]), r(m["accuracy"]["upper"])],
            "fpr": r(m["fpr"]["estimate"]), "fpr_ci95": [r(m["fpr"]["lower"]), r(m["fpr"]["upper"])],
@@ -45,13 +45,25 @@ def row(m: dict) -> dict:
     return out
 
 
+def job_commits(run_dirs: list[Path]) -> dict:
+    """Record file name -> (job, commit) from each runs dir's jobs.json. Records written on a
+    job instance have no git checkout, so their own git_commit is empty; the job's is not."""
+    out = {}
+    for d in run_dirs:
+        f = Path(d) / "jobs.json"
+        for job in (json.loads(f.read_text())["jobs"] if f.exists() else []):
+            out.update({name: (job["job"], job["git_commit"]) for name in job["records"]})
+    return out
+
+
 def summarize(run_dirs: list[Path]) -> dict:
     out = {"status": "post_freeze_2026-11-26",
            "note": ("Added after the 2026-11-26 freeze under docs/post-freeze-evaluation-protocol.md, which was "
                     "written before these runs. Each set and condition was scored once; the frozen figures are "
                     "unchanged."),
            "sources": {}}
-    for path in sorted(p for d in run_dirs for p in Path(d).glob("*.json")):
+    jobs = job_commits(run_dirs)
+    for path in sorted(p for d in run_dirs for p in Path(d).glob("*.json") if p.name != "jobs.json"):
         rec = json.loads(path.read_text())
         name = rec.get("dataset", {}).get("name", "")
         set_name, _, cond = name.partition("__")
@@ -65,8 +77,9 @@ def summarize(run_dirs: list[Path]) -> dict:
         for col, groups in (rec.get("metrics_by_group") or {}).items():
             out.setdefault("audio_breakdowns_fixed_0_5", {}).setdefault(label, {})[col] = {
                 value: row(m) for value, m in groups.items()}
-        out["sources"][name] = {"run_id": rec.get("run_id"), "record": path.name,
-                                "git_commit": rec.get("environment", {}).get("git_commit"),
+        job, commit = jobs.get(path.name, (None, None))
+        out["sources"][name] = {"run_id": rec.get("run_id"), "record": path.name, "job": job,
+                                "git_commit": rec.get("environment", {}).get("git_commit") or commit,
                                 "detector": rec.get("detector", {})}
     if CONCLUSIONS.exists():
         out["conclusions"] = [" ".join(p.split()) for p in CONCLUSIONS.read_text().split("\n\n") if p.strip()]

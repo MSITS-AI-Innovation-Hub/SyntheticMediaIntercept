@@ -82,6 +82,15 @@ to 33%. **An audio flag is therefore weak evidence on its own, and on echoey, ol
 compressed recordings it carries almost no information.** Reports say this in their plain-language
 summary.
 
+**ASVspoof 2021 DF** (20,000 evaluation trials sampled with seed 0 before scoring, scored once;
+speech passed through MP3, M4A and OGG codecs): the voice model catches 99.9% of the deepfakes but
+flags **20.3% of the 536 real recordings** (95% CI 17.2-24.0%). Accuracy (99.4%) is not the figure to
+quote here: 97% of the trials are fake. Where the real speech came from drives the false positives,
+not the codec: speech from the corpus behind the training data is flagged 1.9% of the time
+(311 clips), Voice Conversion Challenge 2020 speech 27.1% (118) and VCC 2018 speech 66.4% (107).
+Together with In-the-Wild this shows the voice model has partly learned what its training recordings
+sound like, so real speech recorded differently is taken for synthetic.
+
 ## What DeepTrace does not claim
 - That a file is authentic or fake. Reports give observations and scores, not verdicts,
   and are unsigned until a qualified examiner completes and signs them.

@@ -1,0 +1,38 @@
+{
+ "note": "Run records written on a job instance carry no git commit (the code is shipped without .git). Each job's commit is from its environment.json in the artifacts bucket, jobs/<job>/out/.",
+ "jobs": [
+  {
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
+   "script": "deploy/jobs/postfreeze_eval.sh",
+   "records": [
+    "31077d72-4179-41f3-a909-fc47b6cfb4ef.json",
+    "34e1ecf4-4c9b-4485-8e70-d1bc9910fbe7.json",
+    "39df2c52-5339-47b6-9207-b816db4c077a.json",
+    "56a53c37-7e69-4dd7-82b0-6101da003440.json",
+    "5eb3d911-c241-4d9c-b8d5-df82ada8f49f.json",
+    "6d10e3dc-722d-4dc9-91db-36d474a4ddbf.json",
+    "InTheWild-sample2000__echo.json",
+    "InTheWild-sample2000__noise_10db.json",
+    "InTheWild-sample2000__opus_16k.json",
+    "InTheWild-sample2000__original.json",
+    "InTheWild-sample2000__telephone_8k.json",
+    "InTheWild.json",
+    "a32cecc3-019e-47ce-83e3-ee1ed382ed39.json",
+    "c93699ff-bf42-490f-a3ed-91c44cba13a6.json",
+    "ce2f11cb-3655-43f1-931b-905c9ecb1d2a.json",
+    "dde14f2e-d661-4bee-99ea-d1446ad2700e.json",
+    "e1f20d7c-ddf1-4f88-b917-62ea82279c8b.json",
+    "fc09471b-2ce7-4862-aaef-f04ce9326787.json"
+   ]
+  },
+  {
+   "job": "postfreeze_asv21-20261127T051735Z",
+   "git_commit": "f432a099fe230846259bc6bb904a5783c7e188a8",
+   "script": "deploy/jobs/postfreeze_asv21.sh",
+   "records": [
+    "ASVspoof2021-DF-eval-sample20000.json"
+   ]
+  }
+ ]
+}

@@ -5,7 +5,8 @@
   "SDFVD__low_light_noise": {
    "run_id": "31077d72-4179-41f3-a909-fc47b6cfb4ef",
    "record": "31077d72-4179-41f3-a909-fc47b6cfb4ef.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -15,7 +16,8 @@
   "RTFS-10k-test__motion_blur": {
    "run_id": "34e1ecf4-4c9b-4485-8e70-d1bc9910fbe7",
    "record": "34e1ecf4-4c9b-4485-8e70-d1bc9910fbe7.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -25,7 +27,8 @@
   "RTFS-10k-test__original": {
    "run_id": "39df2c52-5339-47b6-9207-b816db4c077a",
    "record": "39df2c52-5339-47b6-9207-b816db4c077a.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -35,7 +38,8 @@
   "RTFS-10k-test__15fps": {
    "run_id": "56a53c37-7e69-4dd7-82b0-6101da003440",
    "record": "56a53c37-7e69-4dd7-82b0-6101da003440.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -45,7 +49,8 @@
   "RTFS-10k-test__480p_crf30": {
    "run_id": "5eb3d911-c241-4d9c-b8d5-df82ada8f49f",
    "record": "5eb3d911-c241-4d9c-b8d5-df82ada8f49f.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -55,17 +60,30 @@
   "SDFVD__360p_crf38": {
    "run_id": "6d10e3dc-722d-4dc9-91db-36d474a4ddbf",
    "record": "6d10e3dc-722d-4dc9-91db-36d474a4ddbf.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
     "modality": "video"
    }
   },
+  "ASVspoof2021-DF-eval-sample20000": {
+   "run_id": "c1cbfc8e-249a-453c-b2b5-c2f6d03d4032",
+   "record": "ASVspoof2021-DF-eval-sample20000.json",
+   "job": "postfreeze_asv21-20261127T051735Z",
+   "git_commit": "f432a099fe230846259bc6bb904a5783c7e188a8",
+   "detector": {
+    "name": "w2v2-asvspoof-head",
+    "version": "head-119af2ef9e3d+1a640f32",
+    "modality": "audio"
+   }
+  },
   "InTheWild-sample2000__echo": {
    "run_id": "901abfb8-0d4f-4e58-bd53-3a9f2fe16f6c",
    "record": "InTheWild-sample2000__echo.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "w2v2-asvspoof-head",
     "version": "head-119af2ef9e3d+1a640f32",
@@ -75,7 +93,8 @@
   "InTheWild-sample2000__noise_10db": {
    "run_id": "411c6954-10a2-4900-a24e-a5adcfe79273",
    "record": "InTheWild-sample2000__noise_10db.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "w2v2-asvspoof-head",
     "version": "head-119af2ef9e3d+1a640f32",
@@ -85,7 +104,8 @@
   "InTheWild-sample2000__opus_16k": {
    "run_id": "9f424b25-ca96-43d9-9784-3a6dc7e3768b",
    "record": "InTheWild-sample2000__opus_16k.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "w2v2-asvspoof-head",
     "version": "head-119af2ef9e3d+1a640f32",
@@ -95,7 +115,8 @@
   "InTheWild-sample2000__original": {
    "run_id": "7b8734d4-10a0-4a05-bdea-e73f9a3775f2",
    "record": "InTheWild-sample2000__original.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "w2v2-asvspoof-head",
     "version": "head-119af2ef9e3d+1a640f32",
@@ -105,7 +126,8 @@
   "InTheWild-sample2000__telephone_8k": {
    "run_id": "0dad3ecb-e931-4e44-ac27-d5f5517d60df",
    "record": "InTheWild-sample2000__telephone_8k.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "w2v2-asvspoof-head",
     "version": "head-119af2ef9e3d+1a640f32",
@@ -115,7 +137,8 @@
   "InTheWild": {
    "run_id": "92be8bbe-641c-4320-a48f-5ab53c38d985",
    "record": "InTheWild.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "w2v2-asvspoof-head",
     "version": "head-119af2ef9e3d+1a640f32",
@@ -125,7 +148,8 @@
   "SDFVD__original": {
    "run_id": "a32cecc3-019e-47ce-83e3-ee1ed382ed39",
    "record": "a32cecc3-019e-47ce-83e3-ee1ed382ed39.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -135,7 +159,8 @@
   "SDFVD__480p_crf30": {
    "run_id": "c93699ff-bf42-490f-a3ed-91c44cba13a6",
    "record": "c93699ff-bf42-490f-a3ed-91c44cba13a6.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -145,7 +170,8 @@
   "SDFVD__motion_blur": {
    "run_id": "ce2f11cb-3655-43f1-931b-905c9ecb1d2a",
    "record": "ce2f11cb-3655-43f1-931b-905c9ecb1d2a.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -155,7 +181,8 @@
   "RTFS-10k-test__360p_crf38": {
    "run_id": "dde14f2e-d661-4bee-99ea-d1446ad2700e",
    "record": "dde14f2e-d661-4bee-99ea-d1446ad2700e.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -165,7 +192,8 @@
   "SDFVD__15fps": {
    "run_id": "e1f20d7c-ddf1-4f88-b917-62ea82279c8b",
    "record": "e1f20d7c-ddf1-4f88-b917-62ea82279c8b.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -175,7 +203,8 @@
   "RTFS-10k-test__low_light_noise": {
    "run_id": "fc09471b-2ce7-4862-aaef-f04ce9326787",
    "record": "fc09471b-2ce7-4862-aaef-f04ce9326787.json",
-   "git_commit": null,
+   "job": "postfreeze_eval-20261126T175938Z",
+   "git_commit": "54b254885f08e028fdae502c12737de7ec576181",
    "detector": {
     "name": "clip-vitl14-ml-head",
     "version": "head-aefc04461e74+platt-val+yunet-8f",
@@ -417,6 +446,372 @@
    }
   }
  },
+ "audio_test_sets_fixed_0_5": {
+  "ASVspoof 2021 DF eval sample (20,000 trials, seed 0; MP3/M4A/OGG codecs)": {
+   "All clips": {
+    "n": 20000,
+    "n_real": 536,
+    "n_fake": 19464,
+    "accuracy": 0.9935,
+    "accuracy_ci95": [
+     0.9922,
+     0.9945
+    ],
+    "fpr": 0.2034,
+    "fpr_ci95": [
+     0.1715,
+     0.2395
+    ],
+    "tpr": 0.9989,
+    "auc": 0.9971,
+    "eer": 0.0261,
+    "failed": 0
+   }
+  },
+  "In-the-Wild (real-world speech of public figures)": {
+   "All clips": {
+    "n": 31743,
+    "n_real": 19928,
+    "n_fake": 11815,
+    "accuracy": 0.7201,
+    "accuracy_ci95": [
+     0.7151,
+     0.725
+    ],
+    "fpr": 0.4423,
+    "fpr_ci95": [
+     0.4355,
+     0.4492
+    ],
+    "tpr": 0.994,
+    "auc": 0.96,
+    "eer": 0.102,
+    "failed": 36
+   }
+  }
+ },
+ "audio_breakdowns_fixed_0_5": {
+  "ASVspoof 2021 DF eval sample (20,000 trials, seed 0; MP3/M4A/OGG codecs)": {
+   "codec": {
+    "high_m4a": {
+     "n": 2046,
+     "n_real": 44,
+     "n_fake": 2002,
+     "accuracy": 0.9932,
+     "accuracy_ci95": [
+      0.9885,
+      0.9959
+     ],
+     "fpr": 0.2045,
+     "fpr_ci95": [
+      0.1115,
+      0.345
+     ],
+     "tpr": 0.9975,
+     "auc": 0.9982,
+     "eer": 0.0229
+    },
+    "high_mp3": {
+     "n": 1996,
+     "n_real": 34,
+     "n_fake": 1962,
+     "accuracy": 0.995,
+     "accuracy_ci95": [
+      0.9908,
+      0.9973
+     ],
+     "fpr": 0.2059,
+     "fpr_ci95": [
+      0.1035,
+      0.368
+     ],
+     "tpr": 0.9985,
+     "auc": 0.9976,
+     "eer": 0.0295
+    },
+    "high_ogg": {
+     "n": 2504,
+     "n_real": 91,
+     "n_fake": 2413,
+     "accuracy": 0.994,
+     "accuracy_ci95": [
+      0.9901,
+      0.9964
+     ],
+     "fpr": 0.0989,
+     "fpr_ci95": [
+      0.0529,
+      0.1774
+     ],
+     "tpr": 0.9975,
+     "auc": 0.9981,
+     "eer": 0.022
+    },
+    "low_m4a": {
+     "n": 2024,
+     "n_real": 49,
+     "n_fake": 1975,
+     "accuracy": 0.9926,
+     "accuracy_ci95": [
+      0.9878,
+      0.9955
+     ],
+     "fpr": 0.2857,
+     "fpr_ci95": [
+      0.1785,
+      0.4241
+     ],
+     "tpr": 0.9995,
+     "auc": 0.9985,
+     "eer": 0.0203
+    },
+    "low_mp3": {
+     "n": 1933,
+     "n_real": 42,
+     "n_fake": 1891,
+     "accuracy": 0.9922,
+     "accuracy_ci95": [
+      0.9872,
+      0.9953
+     ],
+     "fpr": 0.3571,
+     "fpr_ci95": [
+      0.2299,
+      0.5083
+     ],
+     "tpr": 1.0,
+     "auc": 0.9932,
+     "eer": 0.0476
+    },
+    "low_ogg": {
+     "n": 2473,
+     "n_real": 92,
+     "n_fake": 2381,
+     "accuracy": 0.9927,
+     "accuracy_ci95": [
+      0.9885,
+      0.9954
+     ],
+     "fpr": 0.1848,
+     "fpr_ci95": [
+      0.1187,
+      0.2761
+     ],
+     "tpr": 0.9996,
+     "auc": 0.9988,
+     "eer": 0.0218
+    },
+    "mp3m4a": {
+     "n": 2468,
+     "n_real": 65,
+     "n_fake": 2403,
+     "accuracy": 0.9935,
+     "accuracy_ci95": [
+      0.9895,
+      0.996
+     ],
+     "fpr": 0.2308,
+     "fpr_ci95": [
+      0.1451,
+      0.3464
+     ],
+     "tpr": 0.9996,
+     "auc": 0.9932,
+     "eer": 0.0439
+    },
+    "nocodec": {
+     "n": 2005,
+     "n_real": 40,
+     "n_fake": 1965,
+     "accuracy": 0.995,
+     "accuracy_ci95": [
+      0.9908,
+      0.9973
+     ],
+     "fpr": 0.175,
+     "fpr_ci95": [
+      0.0875,
+      0.3195
+     ],
+     "tpr": 0.9985,
+     "auc": 0.9968,
+     "eer": 0.025
+    },
+    "oggm4a": {
+     "n": 2551,
+     "n_real": 79,
+     "n_fake": 2472,
+     "accuracy": 0.9929,
+     "accuracy_ci95": [
+      0.9889,
+      0.9955
+     ],
+     "fpr": 0.2025,
+     "fpr_ci95": [
+      0.1287,
+      0.304
+     ],
+     "tpr": 0.9992,
+     "auc": 0.9984,
+     "eer": 0.0154
+    }
+   },
+   "source": {
+    "asvspoof": {
+     "n": 3055,
+     "n_real": 311,
+     "n_fake": 2744,
+     "accuracy": 0.9941,
+     "accuracy_ci95": [
+      0.9907,
+      0.9963
+     ],
+     "fpr": 0.0193,
+     "fpr_ci95": [
+      0.0089,
+      0.0414
+     ],
+     "tpr": 0.9956,
+     "auc": 0.9997,
+     "eer": 0.0065
+    },
+    "vcc2018": {
+     "n": 6962,
+     "n_real": 107,
+     "n_fake": 6855,
+     "accuracy": 0.9898,
+     "accuracy_ci95": [
+      0.9872,
+      0.9919
+     ],
+     "fpr": 0.6636,
+     "fpr_ci95": [
+      0.5697,
+      0.746
+     ],
+     "tpr": 1.0,
+     "auc": 0.9989,
+     "eer": 0.0165
+    },
+    "vcc2020": {
+     "n": 9983,
+     "n_real": 118,
+     "n_fake": 9865,
+     "accuracy": 0.9958,
+     "accuracy_ci95": [
+      0.9943,
+      0.9969
+     ],
+     "fpr": 0.2712,
+     "fpr_ci95": [
+      0.1991,
+      0.3577
+     ],
+     "tpr": 0.999,
+     "auc": 0.9982,
+     "eer": 0.0183
+    }
+   },
+   "vocoder": {
+    "bonafide": {
+     "n": 536,
+     "n_real": 536,
+     "n_fake": 0,
+     "accuracy": 0.7966,
+     "accuracy_ci95": [
+      0.7605,
+      0.8285
+     ],
+     "fpr": 0.2034,
+     "fpr_ci95": [
+      0.1715,
+      0.2395
+     ],
+     "tpr": null
+    },
+    "neural_vocoder_autoregressive": {
+     "n": 5051,
+     "n_real": 0,
+     "n_fake": 5051,
+     "accuracy": 0.9968,
+     "accuracy_ci95": [
+      0.9949,
+      0.998
+     ],
+     "fpr": null,
+     "fpr_ci95": [
+      0.0,
+      1.0
+     ],
+     "tpr": 0.9968
+    },
+    "neural_vocoder_nonautoregressive": {
+     "n": 4314,
+     "n_real": 0,
+     "n_fake": 4314,
+     "accuracy": 0.9998,
+     "accuracy_ci95": [
+      0.9987,
+      1.0
+     ],
+     "fpr": null,
+     "fpr_ci95": [
+      0.0,
+      1.0
+     ],
+     "tpr": 0.9998
+    },
+    "traditional_vocoder": {
+     "n": 8818,
+     "n_real": 0,
+     "n_fake": 8818,
+     "accuracy": 0.9994,
+     "accuracy_ci95": [
+      0.9987,
+      0.9998
+     ],
+     "fpr": null,
+     "fpr_ci95": [
+      0.0,
+      1.0
+     ],
+     "tpr": 0.9994
+    },
+    "unknown": {
+     "n": 1068,
+     "n_real": 0,
+     "n_fake": 1068,
+     "accuracy": 1.0,
+     "accuracy_ci95": [
+      0.9964,
+      1.0
+     ],
+     "fpr": null,
+     "fpr_ci95": [
+      0.0,
+      1.0
+     ],
+     "tpr": 1.0
+    },
+    "waveform_concatenation": {
+     "n": 213,
+     "n_real": 0,
+     "n_fake": 213,
+     "accuracy": 1.0,
+     "accuracy_ci95": [
+      0.9823,
+      1.0
+     ],
+     "fpr": null,
+     "fpr_ci95": [
+      0.0,
+      1.0
+     ],
+     "tpr": 1.0
+    }
+   }
+  }
+ },
  "audio_field_conditions_fixed_0_5": {
   "In-the-Wild sample (2,000 clips, seed 1)": {
    "Room echo": {
@@ -516,29 +911,6 @@
    }
   }
  },
- "audio_test_sets_fixed_0_5": {
-  "In-the-Wild (real-world speech of public figures)": {
-   "All clips": {
-    "n": 31743,
-    "n_real": 19928,
-    "n_fake": 11815,
-    "accuracy": 0.7201,
-    "accuracy_ci95": [
-     0.7151,
-     0.725
-    ],
-    "fpr": 0.4423,
-    "fpr_ci95": [
-     0.4355,
-     0.4492
-    ],
-    "tpr": 0.994,
-    "auc": 0.96,
-    "eer": 0.102,
-    "failed": 36
-   }
-  }
- },
  "conclusions": [
   "Video, field conditions (RTFS-10k test and SDFVD, scored once each): at original quality the results reproduce the frozen ones (SDFVD exactly: accuracy 90.6%, FPR 7.5%; RTFS-10k within the intervals after re-encoding on another machine). Dropping to 15 frames per second makes no difference.",
   "Compression and blur raise false positives sharply. At 480p and H.264 CRF 30 the false-positive rate rises to 17% on both sets; at 360p and CRF 38 to 43-53%; with motion blur to 26-41%. Detection of fakes stays high (TPR 77-99%), so the model drifts towards calling degraded real footage synthetic.",
@@ -546,6 +918,8 @@
   "These conditions resemble body-cam, phone and CCTV evidence. Until the video model is trained and validated on such footage, a video flag on degraded footage should be treated as a reason for an examiner to look closer, never as evidence on its own.",
   "Audio, real-world speech (In-the-Wild, every clip, scored once): the voice model catches 99.4% of the deepfakes but also flags 44.2% of the real recordings (95% CI 43.6-44.9%), for an accuracy of 72.0%. It still ranks fakes above reals well (AUC 0.96), so its 0.5 cut-off, fitted on studio-quality ASVspoof audio, does not carry over to real-world recordings, as with the video model on Celeb-DF.",
   "Recording conditions drive these false positives. By speaker, archival and low-fidelity recordings (decades-old speeches and interviews) have nearly all their real clips flagged, while clean modern recordings have 6-12% flagged. On the same 2,000 clips, room echo raises the false-positive rate from 45% to 99%, Opus at 16 kbit/s to 69%, and added noise to 38%; a telephone band lowers it to 33%. The voice model therefore reacts to recording conditions as well as to synthesis.",
-  "Until the voice model is calibrated and validated on real-world recordings like those DPS handles (body-cam, phone calls, interviews), an audio flag is weak evidence on its own, and on echoey, old or heavily compressed recordings it carries almost no information."
+  "Until the voice model is calibrated and validated on real-world recordings like those DPS handles (body-cam, phone calls, interviews), an audio flag is weak evidence on its own, and on echoey, old or heavily compressed recordings it carries almost no information.",
+  "Audio, ASVspoof 2021 DF (20,000 evaluation trials sampled with seed 0 before scoring, scored once; speech passed through MP3, M4A and OGG codecs at several bit rates): the voice model catches 99.9% of the 19,464 deepfakes but flags 20.3% of the 536 real recordings (95% CI 17.2-24.0%). Its accuracy of 99.4% only reflects that 97% of the trials are fake; the false-positive rate is the figure that matters. It ranks fakes above reals almost perfectly (AUC 0.997, EER 2.6%), so again the 0.5 cut-off is what fails.",
+  "Where the real speech came from, not the codec, drives these false positives. Real speech from the corpus behind the training data (ASVspoof 2019 LA, VCTK speakers) is flagged 1.9% of the time (95% CI 0.9-4.1%, 311 clips); from the Voice Conversion Challenge 2020 corpus 27.1% (19.9-35.8%, 118 clips) and from VCC 2018 66.4% (57.0-74.6%, 107 clips). Across the nine codec conditions the rate ranges from 9.9% to 35.7% with overlapping intervals, on 34 to 92 real clips each, too few to tell codecs apart. Every vocoder family is caught at 99.7% or more. With the In-the-Wild results this shows the voice model has partly learned what its training recordings sound like, so real speech recorded differently is taken for synthetic."
  ]
 }
