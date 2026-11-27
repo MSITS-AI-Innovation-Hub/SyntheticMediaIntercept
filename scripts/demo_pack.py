@@ -23,7 +23,7 @@ from build_eval_manifests import VIDEO, _audio_condition  # noqa: E402  the eval
 SDFVD = ("SDFVD (Mendeley Data, DOI 10.17632/bcmkfgct2s.1)", "CC BY 4.0")
 LIBRI = ("LibriSpeech (codec-check clip 02)", "CC BY 4.0")
 TTS = ("macOS text-to-speech, made by the team (codec-check clip 16)", "team's own")
-FLAG, CLEAR, NONE = "flagged_at_fixed_0.5", "not_flagged", "no_score"
+FLAG, CLEAR = "flagged_at_fixed_0.5", "not_flagged"
 # file, source kind, source path, condition, expected band, what it shows
 CLIPS = [
     ("01-real-face.mp4", "sdfvd", "real/v47.mp4", "original", CLEAR,
@@ -33,9 +33,9 @@ CLIPS = [
     ("03-real-face-motion-blur.mp4", "sdfvd", "real/v47.mp4", "motion_blur", FLAG,
      "The same real face with motion blur is wrongly flagged (0.987); the report's field-conditions "
      "note says why such a flag is weak."),
-    ("04-real-face-low-light.mp4", "sdfvd", "real/v47.mp4", "low_light_noise", NONE,
-     "The same real face in low light: no usable face, so the trained model gives no score instead "
-     "of guessing."),
+    ("04-real-face-low-light.mp4", "sdfvd", "real/v47.mp4", "low_light_noise", CLEAR,
+     "The same real face in low light: the score rises from 0.004 to 0.403, close to the line, and "
+     "the report's field-conditions note says low light makes the result unreliable."),
     ("05-real-voice.wav", "speech", "real/02.flac", "original", CLEAR,
      "Real read speech (12.5 s): the trained voice model scores it low (0.020 in the codec check)."),
     ("06-synthetic-voice.wav", "speech", "tts/16.aiff", "original", FLAG,

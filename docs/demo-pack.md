@@ -12,7 +12,7 @@ accuracy. The error rates are in the report's known-error-rate tables.
 | 01-real-face.mp4 | SDFVD `real/v47.mp4` | unchanged | not flagged | A real face scored low by the trained video model (0.0034 in post-freeze run a32cecc3). |
 | 02-fake-face.mp4 | SDFVD `fake/vs53.mp4` | unchanged | flagged | A face swap, flagged (0.998 in the same run). |
 | 03-real-face-motion-blur.mp4 | SDFVD `real/v47.mp4` | motion blur | flagged (wrongly) | The same real face, blurred, is wrongly flagged (0.987). The report's field-conditions note says why. |
-| 04-real-face-low-light.mp4 | SDFVD `real/v47.mp4` | low light with sensor noise | no score | No usable face, so the trained model gives no score instead of guessing. |
+| 04-real-face-low-light.mp4 | SDFVD `real/v47.mp4` | low light with sensor noise | not flagged (0.403) | The score rises from 0.004 to 0.403, close to the line. The report's field-conditions note says low light makes the result unreliable. |
 | 05-real-voice.wav | LibriSpeech, codec-check clip 02 | WAV | not flagged | Real read speech (12.5 s), scored low (0.020). |
 | 06-synthetic-voice.wav | macOS text-to-speech, codec-check clip 16 | WAV | flagged | Synthetic speech, flagged (1.000). |
 | 07-real-voice-room-echo.wav | LibriSpeech, codec-check clip 02 | room echo | flagged (wrongly) | The same real speech with room echo is wrongly flagged (0.997), as 99% of real In-the-Wild clips were. |
@@ -35,7 +35,13 @@ Six of the seven clips gave the expected result: 0.001, 0.999, 0.984 for the fac
 1.000, 0.997 for the voices. `04` did not: the service, which then scored 16 frames per video,
 found a face in 3 dark frames and scored it 0.403 (not flagged), while the benchmark's 8 frames
 had found none. The video models were validated on 8 frames, so the service was changed to
-match (PR #21). Run the check again once that is deployed.
+match (PR #21).
+
+After #21 was deployed, `01` scored 0.004 (0.0034 in the benchmark) and `04` still scored 0.403
+from faces found in its 8 frames. `04` is not byte-identical to the benchmark's low-light copy:
+it was re-encoded on a newer ffmpeg build, and in that copy the face detector finds a face where
+in the benchmark's it did not. Its expected result was therefore changed to what the validated
+setting gives on this file, not to a different clip. All seven then gave the expected result.
 
 ## Licences
 
