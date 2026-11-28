@@ -20,7 +20,7 @@ from .audio import _mel_filterbank
 
 SR = 16000
 MAX_FRAMES = 16
-THUMB_WIDTH = 240
+THUMB_WIDTH = 640  # sharp enough to enlarge in the report's frame viewer
 WAVE_BINS = 600
 SPEC_COLUMNS = 800
 N_MELS = 40

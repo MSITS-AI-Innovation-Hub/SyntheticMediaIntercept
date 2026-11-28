@@ -10,6 +10,7 @@ it is printed with the browser's own print command.
 from __future__ import annotations
 
 import html
+import json
 
 from .report import BAND_TEXT, NP
 
@@ -146,6 +147,22 @@ object-fit:fill;margin-top:.5rem;background:#0b0f14}
 @media (max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}main{padding:1rem}h1{font-size:1.2rem}}
 @media (prefers-reduced-motion:reduce){.g-val,.bar i{animation:none}}
 td.nw{white-space:nowrap}
+.js .frame{cursor:zoom-in}.frame:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.frame.hl{outline:3px solid var(--accent);outline-offset:2px;transform:translateY(-2px)}
+.timeline rect.tl-hl{stroke:var(--fg);stroke-width:2.5}
+.scrub{position:relative;cursor:crosshair}.scrub .ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;
+background:var(--fg);opacity:.85;pointer-events:none;box-shadow:0 0 6px rgba(0,0,0,.4)}
+.scrub-read{min-height:1.3em;margin:.35rem 0 0;font-family:var(--mono)}
+.lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem;
+background:rgba(4,9,14,.88);backdrop-filter:blur(4px)}.lb[hidden]{display:none}
+.lb figure{margin:0;max-width:min(980px,100%);border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#000}
+.lb figure.flag{border-color:var(--flag)}.lb figure.warn{border-color:var(--warn)}.lb figure.ok{border-color:var(--ok)}
+.lb img{display:block;width:100%;max-height:78vh;object-fit:contain}
+.lb figcaption{display:flex;justify-content:space-between;gap:1rem;padding:.6rem .9rem;font:.9rem var(--mono);color:#e6edf3;background:#0d131a}
+.lb-btn{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(13,19,26,.8);
+color:#fff;font-size:1.6rem;line-height:1;cursor:pointer}.lb-btn:hover{border-color:#38bdf8}
+.lb-close{position:absolute;top:1rem;right:1rem}body.lb-open{overflow:hidden}
+@media (max-width:640px){.lb{flex-wrap:wrap}.lb-prev,.lb-next{order:2}}
 .jump{display:flex;gap:.4rem;flex-wrap:wrap;margin:.2rem 0 1.2rem}
 .jump a{font-size:.8rem;padding:.3rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);
 text-decoration:none;background:var(--card)}.jump a:hover{color:var(--accent);border-color:var(--accent)}
@@ -160,6 +177,15 @@ details.fold>summary h3{display:inline;margin:0}details.fold>summary .small{disp
 details.fold[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.4rem}
 @media print{details.fold{border:0;padding:0;background:none}details.fold>summary::before{display:none}
 details.fold>summary{padding-left:0}}
+.print-only{display:none}
+@media print{.print-only{display:block}
+.cover{break-after:page;page-break-after:always;padding-top:2cm}
+.cover-brand{font:600 .8rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#1f4e79;margin:0 0 .4rem}
+.cover h1{font-size:1.9rem;margin:0 0 .3rem}.cover .status{margin:0 0 1.4rem}
+.cover-result{display:flex;align-items:center;gap:1rem;margin:0 0 .3rem}.cover-result .pill{font-size:1.2rem;padding:.35rem .9rem}
+.cover-score{font:600 1.2rem var(--mono)}.cover dl{grid-template-columns:9rem 1fr;margin:1.4rem 0}
+.cover-qr{display:flex;align-items:center;gap:1.2rem;margin:1.4rem 0;padding:1rem;border:1px solid #bbb;border-radius:10px}
+.cover-qr svg{flex:none;width:3.2cm;height:3.2cm}.cover-note{margin-top:2rem}}
 @media print{:root{--bg:#fff;--card:#fff;--card-2:#fff;--fg:#000;--muted:#444;--line:#bbb;--accent:#1f4e79;
 --ok:#1e6b3a;--ok-bg:#e3f2e8;--warn:#8a5a00;--warn-bg:#fdf1d6;--flag:#a3261c;--flag-bg:#fbe3e0;color-scheme:light}
 body{font-size:11pt}main{max-width:none;padding:0}.nav,.noprint{display:none}
@@ -342,7 +368,8 @@ def _timeline(report: dict) -> str:
             cls = "tl-flag" if score >= 0.5 else "tl-warn" if score >= 0.3 else "tl-ok"
             x = left + start * scale
             w = max(3.0, (stop - start) * scale)
-            parts.append(f"<rect x='{x:.1f}' y='{y + 4}' width='{w:.1f}' height='{lane_h - 8}' class='{cls}'>"
+            parts.append(f"<rect x='{x:.1f}' y='{y + 4}' width='{w:.1f}' height='{lane_h - 8}' class='{cls}' "
+                         f"data-lane='{_e(name)}' data-t='{start:.2f}'>"
                          f"<title>{_e(name)} {start:.1f}-{stop:.1f} s: score {score:.3f}</title></rect>")
     h = 8 + len(lanes) * (lane_h + 10) + 18
     axis = f"<text x='{left}' y='{h - 2}' class='tl-label'>0 s</text>" \
@@ -397,7 +424,8 @@ def _frames(report: dict, rid: str | None) -> str:
     names = dict(zip(("video", "audio"), report.get("modules_used") or []))
     kind = MODULE_TEXT.get(names.get("video"), "video check")
     cells = "".join(
-        f"<figure class='frame {_cls(fr['score'])}'><img src='{_src(rid, fr['file'])}' loading='lazy' "
+        f"<figure class='frame {_cls(fr['score'])}' data-t='{fr['t']:.2f}' tabindex='0'>"
+        f"<img src='{_src(rid, fr['file'])}' loading='lazy' "
         f"alt='Frame at {fr['t']:.1f} seconds, score {fr['score']:.2f}'><figcaption><span>{fr['t']:.1f} s</span>"
         f"<b>{fr['score']:.2f}</b></figcaption></figure>" for fr in frames)
     return (f"<div class='card' id='frames'><h3>What the {_e(kind)} saw</h3><p class='small'>The video frames that were scored, "
@@ -433,7 +461,10 @@ def _audio_panel(report: dict, rid: str | None) -> str:
            "pitch bottom to top'>") if spec else ""
     return (f"<div class='card' id='audio'><h3>What the {_e(kind)} heard</h3><p class='small'>The waveform, with windows "
             "scored 0.3 or above shaded (red 0.5 or above), and the spectrogram beneath it: time runs left to "
-            f"right, pitch bottom to top.</p>{svg}{img}<div class='axis'><span>0 s</span><span>{secs:.1f} s</span>"
+            f"right, pitch bottom to top.</p><div class='scrub' data-seconds='{secs:.2f}' data-windows='"
+            + _e(json.dumps([[round(a, 2), round(b, 2), round(s, 4)] for a, b, s in (report.get("segments") or {}).get("audio", [])]))
+            + f"'>{svg}{img}</div><p class='scrub-read small' aria-live='polite'></p>"
+            f"<div class='axis'><span>0 s</span><span>{secs:.1f} s</span>"
             "</div></div>")
 
 
@@ -658,8 +689,44 @@ def _jump(body: str) -> str:
     return f"<nav class='jump noprint' aria-label='Report sections'>{links}</nav>"
 
 
+def _qr(text: str) -> str:
+    """A QR code as inline SVG, or nothing where the optional segno package is missing."""
+    try:
+        import segno
+    except ImportError:
+        return ""
+    return segno.make(text, error="m").svg_inline(scale=3, dark="#0f1720", light="#ffffff", border=2)
+
+
+def _cover(report: dict, rid: str | None, link: str | None) -> str:
+    """The first printed page: what was examined, the result and how to find the live report.
+    Hidden on screen."""
+    conf, f = report["confidence"], report["file"]
+    general = (report.get("examination") or {}).get("5.1_general", {})
+    auth = (report.get("examination") or {}).get("5.7_authorization", {})
+    label, cls = BANDS.get(conf.get("decision_band"), BANDS["no_score"])
+    score = conf.get("overall_score")
+    wc = ((report.get("examination") or {}).get("5.4_results_and_details") or {}).get("working_copy") or {}
+    rows = [("Case", _val(general.get("case_identifier"))), ("File", _e(f.get("filename"))),
+            ("Generated", _e(general.get("report_date_utc", "not recorded"))), ("Report ID", _e(rid or "local file")),
+            ("SHA-256", f"<span class='hash'>{_e(f.get('sha256'))}</span>"),
+            ("Working copy", "verified: hashes match" if wc.get("matches_original") else "not recorded")]
+    qr = _qr(link) if link else ""
+    find = (f"<div class='cover-qr'>{qr}<p class='small'>Scan to open this report online (sign-in required):"
+            f"<br><span class='hash'>{_e(link)}</span></p></div>") if link else ""
+    return ("<section class='cover print-only'><p class='cover-brand'>DeepTrace · Media forensics</p>"
+            "<h1>Synthetic media analysis report</h1>"
+            f"<p class='status'>{_e(auth.get('status', 'UNSIGNED'))}</p>"
+            f"<div class='cover-result'><span class='pill {cls}'>{_e(label)}</span>"
+            + (f"<span class='cover-score'>score {score:.3f} of 1.000</span>" if score is not None else "")
+            + f"</div>{_basis(report)}<dl>" + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
+            + find + "<p class='small cover-note'>The score is not a probability that the file is fake, and the "
+            "result is not a verdict. Known error rates, the chain of custody and the examination record follow.</p>"
+            "</section>")
+
+
 def render_page(report: dict, rid: str | None = None, banner: str = "", header: str = "",
-                extra_css: str = "", footer: str = "", head_extra: str = "") -> str:
+                extra_css: str = "", footer: str = "", head_extra: str = "", link: str | None = None) -> str:
     """The whole report as one HTML document. `banner` and `header` are trusted HTML."""
     general = (report.get("examination") or {}).get("5.1_general", {})
     auth = (report.get("examination") or {}).get("5.7_authorization", {})
@@ -674,7 +741,8 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>DeepTrace report {_e(report['file'].get('sha256', '')[:12])}</title>"
-        f"{head_extra}<style>{CSS}{extra_css}</style></head><body>{header}<main id='main'>{banner}{nav}"
+        f"{head_extra}<style>{CSS}{extra_css}</style></head><body>{header}<main id='main'>{_cover(report, rid, link)}"
+        f"{banner}{nav}"
         f"<p class='meta'>DeepTrace report v{_e(report.get('report_version'))} · generated "
         f"{_e(general.get('report_date_utc', 'date not recorded'))}"
         + (f" · case {_val(case)}" if case else "") + "</p>"

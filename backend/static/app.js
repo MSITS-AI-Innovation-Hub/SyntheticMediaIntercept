@@ -62,6 +62,52 @@
     });
   }
 
+  // What the audit log has recorded so far, filled in as each step lands.
+  var factsBox = document.getElementById("facts");
+  var elapsed = document.getElementById("elapsed");
+  var shown = {};
+  function band(x) { return x >= 0.5 ? "flag" : x >= 0.3 ? "warn" : "ok"; }
+  function fact(key, label, build) {
+    if (!factsBox || shown[key]) return;
+    shown[key] = true;
+    var dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = label; dt.className = dd.className = "new";
+    build(dd);
+    factsBox.appendChild(dt); factsBox.appendChild(dd);
+    factsBox.hidden = false;
+  }
+  function text(node, value, cls) {
+    var s = document.createElement("span");
+    if (cls) s.className = cls;
+    s.textContent = value;
+    node.appendChild(s);
+  }
+  function score(node, x, what) {
+    var dot = document.createElement("span");
+    dot.className = "sdot " + band(x);
+    dot.setAttribute("aria-hidden", "true");
+    node.appendChild(dot);
+    text(node, x.toFixed(3), "mono");
+    text(node, " " + what);
+  }
+  function showFacts(f) {
+    if (!f) return;
+    if (f.sha256) fact("sha", "SHA-256", function (dd) { text(dd, f.sha256.slice(0, 24) + "\u2026", "mono"); });
+    if (f.has_video !== undefined) fact("kind", "Contains", function (dd) {
+      var kinds = [f.has_video ? "video" : "", f.has_audio ? "audio" : ""].filter(Boolean).join(" and ") || "no stream";
+      text(dd, kinds + (f.duration_seconds ? ", " + Number(f.duration_seconds).toFixed(1) + " s" : ""));
+    });
+    if (f.working_copy_ok !== undefined) fact("copy", "Working copy", function (dd) {
+      text(dd, f.working_copy_ok ? "verified: hashes match" : "hashes differ");
+    });
+    if (f.video) fact("video", "Face model", function (dd) { score(dd, f.video.score, "from " + f.video.frames + " frames"); });
+    if (f.audio) fact("audio", "Voice model", function (dd) {
+      score(dd, f.audio.score, "from " + f.audio.windows + " window" + (f.audio.windows === 1 ? "" : "s"));
+    });
+  }
+  var started = 0, ticker = null;
+  function tick() { if (elapsed) elapsed.textContent = ((Date.now() - started) / 1000).toFixed(1) + " s"; }
+
   function fail(message) {
     progressError.textContent = message + " ";
     var again = document.createElement("a");
@@ -70,12 +116,21 @@
     progressError.appendChild(again);
     progressError.hidden = false;
     mark([], null);
+    if (ticker) clearInterval(ticker);
   }
 
+  // A status check that keeps failing ends in a message, never an endless wait.
+  var misses = 0;
   function poll(url) {
     fetch(url, { credentials: "same-origin", cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
+      .then(function (r) {
+        if (r.status === 404) { var gone = new Error("gone"); gone.gone = true; throw gone; }
+        if (!r.ok) throw new Error("status " + r.status);
+        return r.json();
+      })
       .then(function (s) {
+        misses = 0;
+        showFacts(s.facts);
         var done = ["upload"].concat(s.steps);
         if (s.state === "done") {
           order.forEach(function (key) {
@@ -83,6 +138,7 @@
           });
           mark(done, null);
           note.textContent = "Done. Opening the report…";
+          if (ticker) clearInterval(ticker);
           window.location.assign(s.report_url);
           return;
         }
@@ -93,7 +149,12 @@
           "Waiting for the analyser (another file may be in progress).";
         setTimeout(function () { poll(url); }, 1500);
       })
-      .catch(function () { setTimeout(function () { poll(url); }, 3000); });
+      .catch(function (e) {
+        misses += 1;
+        if (e && e.gone) { fail("The analyser lost track of this upload."); return; }
+        if (misses >= 10) { fail("Lost contact with the analyser."); return; }
+        setTimeout(function () { poll(url); }, 3000);
+      });
   }
 
   form.addEventListener("submit", function (ev) {
@@ -112,8 +173,13 @@
       fail("The upload was refused: " + detail + ".");
     };
     xhr.onerror = function () { fail("The upload did not reach the server."); };
+    // A stalled connection would otherwise leave the page on "Uploading" for ever.
+    xhr.timeout = 120000;
+    xhr.ontimeout = function () { fail("The upload timed out."); };
     form.hidden = true;
     progress.hidden = false;
+    started = Date.now();
+    ticker = setInterval(tick, 100);
     mark([], "upload");
     xhr.send(new FormData(form));
   });

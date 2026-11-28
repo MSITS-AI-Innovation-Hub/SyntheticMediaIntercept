@@ -111,3 +111,13 @@ def test_segment_summary_leaves_out_a_kind_with_none():
     assert report_html._scored({"video_segments": 12, "audio_segments": 2}) == "out of 12 video segments and 2 audio segments scored"
     assert report_html._scored({"video_segments": 0, "audio_segments": 1}) == "out of 1 audio segment scored"
     assert report_html._scored({}) == "no segment was scored"
+
+
+def test_report_gives_the_explorer_its_hooks():
+    v = {"frames": [{"t": 1.0, "score": 0.7, "file": "visuals/frames/f00.jpg", "sha256": "x"}],
+         "waveform": {"seconds": 8.0, "peaks": [[-0.5, 0.5]] * 10},
+         "spectrogram": {"file": "visuals/spectrogram.png", "sha256": "y", "seconds": 8.0, "n_mels": 40}}
+    page = report_html.render_page(_report(v), rid="0123456789ab")
+    assert "class='frame flag' data-t='1.00' tabindex='0'" in page
+    assert "class='scrub' data-seconds='8.00' data-windows='[[0, 4, 0.9], [4, 8, 0.1]]'" in page
+    assert "class='scrub-read small'" in page

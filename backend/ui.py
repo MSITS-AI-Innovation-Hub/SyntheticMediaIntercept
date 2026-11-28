@@ -78,6 +78,17 @@ details.more>summary{font-size:.92rem}details.more fieldset{background:transpare
 .error{color:var(--flag);background:var(--flag-bg);border:1px solid rgba(248,113,113,.35);border-radius:10px;
 padding:.6rem .9rem;margin:1rem 0}
 .steps{list-style:none;padding:0;margin:1rem 0}
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start}
+.elapsed{margin:.4rem 0 0;font:600 .8rem var(--mono);color:var(--muted);text-align:right}
+.facts{margin:1rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--inset);
+display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55rem 1rem;align-items:center}
+.facts .facts-title{grid-column:1/-1;font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.facts dt{color:var(--muted);font-size:.86rem}.facts dd{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.facts dt.new,.facts dd.new{animation:factin .45s ease-out both}
+@keyframes factin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sdot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.4rem;vertical-align:baseline}
+.sdot.flag{background:var(--flag)}.sdot.warn{background:var(--warn)}.sdot.ok{background:var(--ok)}
+@media (max-width:860px){.live-grid{grid-template-columns:minmax(0,1fr);gap:0}}
 .steps li{display:flex;gap:.8rem;align-items:center;padding:.65rem .2rem;border-bottom:1px solid var(--line);
 color:var(--muted);transition:color .3s,transform .3s}
 .steps .dot{width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;
@@ -102,6 +113,28 @@ padding:1rem 1.1rem;position:relative;overflow:hidden}
 background:radial-gradient(ellipse at 20% 0%,rgba(56,189,248,.12),transparent 55%),
 radial-gradient(ellipse at 90% 100%,rgba(129,140,248,.12),transparent 55%),var(--bg)}
 .login{width:min(26rem,100%)}
+.login-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,26rem);gap:4rem;align-items:center;
+width:min(68rem,100%)}
+.login-story .brand{font-size:1.4rem;margin-bottom:1.6rem}.login-story h2{font-size:clamp(1.6rem,3vw,2.3rem);
+line-height:1.15;margin:0 0 .8rem;letter-spacing:-.02em}
+.proof{list-style:none;padding:0;margin:1.4rem 0;display:grid;gap:.9rem}
+.proof li{display:flex;gap:.8rem;align-items:flex-start}.proof .ico{width:1.4rem;height:1.4rem;flex:none;color:var(--accent);
+margin-top:.15rem}.proof b{display:block}.proof small{color:var(--muted);font-size:.86rem}
+.dash-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
+margin:0 0 1rem;padding:1.5rem 1.8rem;border:1px solid var(--line);border-radius:18px;
+background:radial-gradient(ellipse at 0% 0%,rgba(56,189,248,.16),transparent 60%),
+radial-gradient(ellipse at 100% 100%,rgba(129,140,248,.16),transparent 55%),var(--card)}
+.dash-hero h1{font-size:clamp(1.35rem,2.4vw,1.9rem);line-height:1.2;margin:.1rem 0 .4rem;letter-spacing:-.02em;max-width:34ch}
+.dash-hero .lead{margin:0;max-width:62ch}.dash-hero .eyebrow{margin:0}
+.eyebrow{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.hero-mark{position:relative;flex:none;width:5.5rem;height:5.5rem;opacity:.95}.hero-mark svg{width:100%;height:100%}
+.hero-mark .scan{position:absolute;left:8%;right:8%;top:20%;height:2px;border-radius:2px;
+background:linear-gradient(90deg,transparent,#38bdf8,transparent);box-shadow:0 0 12px #38bdf8;animation:scan 2.8s ease-in-out infinite}
+@keyframes scan{0%,100%{top:22%;opacity:.2}50%{top:72%;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero-mark .scan{animation:none;top:46%}}
+@media (max-width:900px){.login-split{grid-template-columns:minmax(0,1fr);gap:1.6rem;justify-items:center}
+.login-story{max-width:26rem}.login-story h2{font-size:1.5rem}}
+@media (max-width:640px){.hero-mark{display:none}.dash-hero{padding:1.1rem 1.2rem}}
 .login .brand{justify-content:center;font-size:1.4rem;margin-bottom:.4rem}
 .login .card{padding:1.6rem}
 .center{text-align:center}
@@ -249,8 +282,13 @@ def login_page(banner: str, message: str = "") -> str:
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in · DeepTrace</title>"
             f"{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style></head><body><span class='corner'>{TOGGLE}</span>"
-            "<main id='main' class='login-wrap'><div class='login'>"
-            f"<a class='brand' href='/'>{MARK}<span>DeepTrace<small>Media forensics</small></span></a>{banner}"
+            "<main id='main' class='login-wrap'><div class='login-split'><div class='login-story'>"
+            f"<a class='brand' href='/about'>{MARK}<span>DeepTrace<small>Media forensics</small></span></a>"
+            "<h2>Is the face real? Is the voice real? And how sure can you be?</h2>"
+            "<p class='lead'>DeepTrace checks video and audio evidence for signs of AI manipulation and reports every "
+            "result with its known error rate and a chain of custody.</p>" + _proof("proof") +
+            "<p class='small'><a href='/about'>How it works and how often it is wrong</a></p></div>"
+            f"<div class='login'>{banner}"
             "<section class='card'><h1>Sign in</h1>"
             "<p class='lead'>Synthetic media analysis for audio and video evidence.</p>" + msg +
             "<form method='post' action='/login'>"
@@ -260,7 +298,7 @@ def login_page(banner: str, message: str = "") -> str:
             "<p><button class='btn'>Sign in</button></p></form></section>"
             "<p class='small center'>Every analysis is hashed and logged for chain of custody. "
             "<a href='/about'>What is DeepTrace?</a></p>"
-            "</div></main></body></html>")
+            "</div></div></main></body></html>")
 
 
 def _field(name: str, label: str, hint: str) -> str:
@@ -303,7 +341,9 @@ def upload_card(max_bytes: int, allowed: set[str]) -> str:
         f"{more}</form>"
         "<section id='progress' class='card' hidden aria-live='polite'><h2>Analysing</h2>"
         "<p class='lead' id='progress-note'>Keep this page open. Large videos can take a minute.</p>"
-        f"<progress id='upload-bar' max='1' value='0'></progress><ol class='steps'>{steps}</ol>"
+        f"<progress id='upload-bar' max='1' value='0'></progress><p class='elapsed' id='elapsed' aria-hidden='true'></p>"
+        f"<div class='live-grid'><ol class='steps'>{steps}</ol>"
+        "<dl class='facts' id='facts' hidden><dt class='facts-title'>Recorded so far</dt></dl></div>"
         "<div id='progress-error' class='error' role='alert' hidden></div></section>")
 
 
@@ -324,6 +364,28 @@ def _table(rows: list[dict], empty: str, compact: bool = False) -> str:
             "<th>Generated (UTC)</th></tr>" + "".join(_report_row(r) for r in rows) + "</table></div>")
 
 
+PROOF = (("lock", "SHA-256 on arrival", "Analysis runs on a copy whose fingerprint must match."),
+         ("chart", "Known error rates", "Every result says how often the model is wrong on files like it."),
+         ("log", "Chain of custody", "Every step goes into an append-only audit log."))
+PROOF_ICONS = {
+    "lock": "<path d='M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5zM12 15v2'/>",
+    "chart": "<path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/>",
+    "log": "<path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/>",
+}
+
+
+def _proof(cls: str) -> str:
+    return (f"<ul class='{cls}'>" + "".join(
+        f"<li><svg class='ico' viewBox='0 0 24 24' aria-hidden='true'>{PROOF_ICONS[k]}</svg><span><b>{_e(t)}</b>"
+        f"<small>{_e(d)}</small></span></li>" for k, t, d in PROOF) + "</ul>")
+
+
+HERO = ("<section class='dash-hero'><div class='hero-copy'><p class='eyebrow'>Media forensics</p>"
+        "<h1>Check video and audio evidence for AI manipulation</h1><p class='lead'>A score for the face and the voice, "
+        "the error rate that comes with it, and a chain of custody for the file. Never a verdict.</p></div>"
+        f"<div class='hero-mark' aria-hidden='true'>{MARK}<span class='scan'></span></div></section>")
+
+
 def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, allowed: set[str]) -> str:
     def count(band: str) -> int:
         return sum(1 for r in rows if r["band"] == band)
@@ -333,7 +395,7 @@ def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, all
     recent = ("<section class='card'><h2>Recent cases</h2>" + _table(rows[:6], "No analyses yet.", compact=True)
               + ("<p class='small'><a href='/reports'>All cases</a></p>" if rows else "") + "</section>")
     return layout("Dashboard", (
-        "<h1>Dashboard</h1><p class='lead'>Evidence analysed by this system and the result of each.</p>"
+        HERO +
         f"<div class='stats'>{cards}</div><div class='dash'><div>{upload_card(max_bytes, allowed)}</div>"
         f"{recent}</div>"), user=user, banner=banner, active="dashboard", script=True,
         crumbs="DeepTrace / <b>Dashboard</b>")
@@ -457,8 +519,9 @@ def _side(rep: dict, rid: str, tag: str) -> str:
     kinds = " and ".join(k for k, on in (("video", media.get("has_video")), ("audio", media.get("has_audio"))) if on)
     case = ((rep.get("examination") or {}).get("5.1_general") or {}).get("case_identifier")
     gauge = report_html._gauge(score, cls) if score is not None else ""
+    # The report's warnings, minus its pointer to tables this page does not show.
     notes = (report_html._independent_note(rep) + report_html._field_conditions_note(rep)
-             + report_html._audio_field_note(rep))
+             + report_html._audio_field_note(rep)).replace(" See the known error rates below.", "")
     # The report page gives these panels ids for its section bar; two on one page would clash.
     visual = (report_html._frames(rep, rid) + report_html._audio_panel(rep, rid)).replace(
         " id='frames'", "").replace(" id='audio'", "")

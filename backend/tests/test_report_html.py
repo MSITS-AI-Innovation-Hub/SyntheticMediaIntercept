@@ -202,8 +202,10 @@ def test_timeline_marks_each_segment_by_band():
     assert r["segments"]["video"] == [[0.0, 0.04, 0.1], [2.0, 2.04, 0.4], [4.0, 4.04, 0.9]]
     page = report_html.render_page(r)
     assert "Where in the file" in page and "<svg class='timeline'" in page
-    assert page.count("class='tl-ok'>") == 1 and page.count("class='tl-warn'>") == 1
-    assert page.count("class='tl-flag'>") == 1 and "video 4.0-4.0 s: score 0.900" in page
+    assert page.count("class='tl-ok' ") == 1 and page.count("class='tl-warn' ") == 1
+    assert page.count("class='tl-flag' ") == 1 and "video 4.0-4.0 s: score 0.900" in page
+    # Each mark carries its lane and time, so the page script can light up the matching frame.
+    assert "data-lane='video' data-t='4.00'" in page
 
 
 def test_reports_without_segments_have_no_timeline():
@@ -222,3 +224,18 @@ def test_section_bar_folds_and_notes():
     assert "<details class='fold' id='error-rates' open>" in page
     assert '<div class="callout info">Note from the analysis: no audio stream</div>' in page
     assert '<div class="callout">Note from the analysis' not in page
+
+
+def test_printed_cover_has_the_result_hash_and_link(monkeypatch):
+    r = build(clip_video(0.7), NONE)
+    page = report_html.render_page(r, rid="0123456789ab", link="https://demo.example/report/0123456789ab")
+    cover = page[page.index("<section class='cover print-only'>"):page.index("</section>", page.index("class='cover"))]
+    assert ">Flagged<" in cover and "score 0.700 of 1.000" in cover and SHA in cover
+    assert "https://demo.example/report/0123456789ab" in cover and "0123456789ab" in cover
+    # Without the optional QR package the link is still printed, as text.
+    monkeypatch.setitem(sys.modules, "segno", None)
+    page = report_html.render_page(r, rid="0123456789ab", link="https://demo.example/report/0123456789ab")
+    assert "<svg" not in page[page.index("cover-qr"):page.index("</div>", page.index("cover-qr"))]
+    assert "https://demo.example/report/0123456789ab" in page
+    # No public address: no link section at all.
+    assert "class='cover-qr'" not in report_html.render_page(r, rid="0123456789ab")

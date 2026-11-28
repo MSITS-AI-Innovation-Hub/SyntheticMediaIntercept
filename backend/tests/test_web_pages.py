@@ -18,7 +18,7 @@ pytest.importorskip("httpx")  # needed by fastapi.testclient
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from backend import ingest, web  # noqa: E402
+from backend import ingest, ui, web  # noqa: E402
 
 EVENTS = ("ingest", "working_copy_created", "video_analysis", "audio_analysis", "report_generated")
 
@@ -172,3 +172,44 @@ def test_about_is_open_and_charts_the_measured_rates(svc):
     assert "Show as a table" in page
     state["user"] = "tester"
     assert "Signed in as" in client.get("/about").text
+
+
+def test_compare_drops_the_reports_pointer_to_tables_it_does_not_show():
+    rep = {"file": {"filename": "a.mp4", "sha256": "ab" * 32},
+           "confidence": {"decision_band": "flagged_at_fixed_0.5", "overall_score": 0.9, "headline_modules": ["video"]},
+           "validation_summary": {"post_freeze": {"video_robustness_fixed_0_5": {"x": {}}}}}
+    from backend import report_html
+    assert "See the known error rates below." in report_html._field_conditions_note(rep)
+    side = ui._side(rep, "0123456789ab", "First")
+    assert "Heavy compression" in side and "See the known error rates below." not in side
+
+
+def test_job_status_reports_what_the_audit_log_recorded():
+    events = [{"event": "ingest", "sha256": "ab" * 32, "size_bytes": 10, "has_video": True, "has_audio": False,
+               "duration_seconds": 3.1},
+              {"event": "working_copy_created", "matches_original": True},
+              {"event": "video_fallback", "model": "cnn"},
+              {"event": "video_analysis", "frames_scored": 8, "video_score": 0.0035},
+              {"event": "audio_analysis", "segments_analyzed": 0, "model_version": "audio-baseline-0.1"}]
+    f = web._facts(events)
+    assert f["sha256"] == "ab" * 32 and f["has_video"] and not f["has_audio"] and f["duration_seconds"] == 3.1
+    assert f["working_copy_ok"] is True and f["video"] == {"score": 0.0035, "frames": 8}
+    assert "audio" not in f  # a heuristic score is not shown as a model score
+
+
+def test_progress_panel_and_report_script(svc):
+    client, _, _ = svc
+    assert "id='facts'" in client.get("/").text and "id='elapsed'" in client.get("/").text
+    rid = client.post("/analyze", files={"media": ("clip.mp4", b"w")}).headers["location"].rsplit("/", 1)[1]
+    assert "/static/report.js" in client.get(f"/report/{rid}").text
+    js = client.get("/static/report.js")
+    assert js.status_code == 200 and "Frame viewer" in js.text
+
+
+def test_dashboard_hero_and_sign_in_story(svc):
+    client, state, _ = svc
+    page = client.get("/").text
+    assert "class='dash-hero'" in page and "Check video and audio evidence for AI manipulation" in page
+    state["user"] = None
+    page = client.get("/").text
+    assert "class='login-split'" in page and "Known error rates" in page and "action='/login'" in page

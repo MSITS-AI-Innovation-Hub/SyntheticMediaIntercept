@@ -51,6 +51,8 @@ _fails: dict[str, list[float]] = {}
 _fails_lock = threading.Lock()  # /login is a sync route, so it runs on several threads
 app = FastAPI(title="DeepTrace", docs_url=None, redoc_url=None, openapi_url=None)
 ORIGIN_SECRET = os.environ.get("DEEPTRACE_ORIGIN_SECRET", "")
+# The demo's public address, for the report link printed on a report's cover; empty: no link.
+PUBLIC_URL = os.environ.get("DEEPTRACE_PUBLIC_URL", "").rstrip("/")
 
 
 @app.middleware("http")
@@ -154,7 +156,7 @@ def healthz():
     return PlainTextResponse("ok")
 
 
-STATIC_FILES = ("app.js", "theme.js")
+STATIC_FILES = ("app.js", "theme.js", "report.js")
 
 
 @app.get("/static/{name}")
@@ -289,8 +291,27 @@ def job_status(request: Request, jid: str):
     log = REPORTS / job["rid"] / "audit.jsonl"
     events = ui.parse_audit(log.read_text())[job["offset"]:] if log.exists() else []
     steps = list(dict.fromkeys(EVENT_STEP[e["event"]] for e in events if e.get("event") in EVENT_STEP))
-    return JSONResponse({"state": job["state"], "steps": steps, "report_url": job.get("report_url"),
-                         "error": job.get("error")}, headers={"Cache-Control": "no-store"})
+    return JSONResponse({"state": job["state"], "steps": steps, "facts": _facts(events),
+                         "report_url": job.get("report_url"), "error": job.get("error")},
+                        headers={"Cache-Control": "no-store"})
+
+
+def _facts(events: list[dict]) -> dict:
+    """What the audit log already shows about this run, for the live view: the fingerprint, the
+    working-copy check and each trained model's score as soon as it is recorded."""
+    out: dict = {}
+    for e in events:
+        ev = e.get("event")
+        if ev == "ingest":
+            out.update(sha256=e.get("sha256"), size_bytes=e.get("size_bytes"), has_video=bool(e.get("has_video")),
+                       has_audio=bool(e.get("has_audio")), duration_seconds=e.get("duration_seconds"))
+        elif ev == "working_copy_created":
+            out["working_copy_ok"] = bool(e.get("matches_original"))
+        elif ev == "video_analysis" and e.get("video_score") is not None:
+            out["video"] = {"score": e["video_score"], "frames": e.get("frames_scored")}
+        elif ev == "audio_analysis" and e.get("audio_score") is not None:
+            out["audio"] = {"score": e["audio_score"], "windows": e.get("windows_scored")}
+    return out
 
 
 @app.post("/analyze")
@@ -365,7 +386,9 @@ def report_view(request: Request, rid: str):
     crumbs = f"DeepTrace / Cases / <b>{html.escape(report.get('file', {}).get('filename') or rid)}</b>"
     return _html(report_html.render_page(report, rid, _banner(), header=ui.shell_open(_user_from(request), "reports",
                                                                                          crumbs),
-                                         extra_css=ui.UI_CSS, footer=ui.shell_close(), head_extra=ui.THEME_JS))
+                                         extra_css=ui.UI_CSS, footer=ui.shell_close(),
+                                         head_extra=ui.THEME_JS + "<script src='/static/report.js' defer></script>",
+                                         link=f"{PUBLIC_URL}/report/{rid}" if PUBLIC_URL else None))
 
 
 VISUAL_RE = re.compile(r"^visuals/(frames/f\d{2}\.jpg|spectrogram\.png)$")

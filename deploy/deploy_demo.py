@@ -64,7 +64,7 @@ useradd -r -m -d /opt/deeptrace deeptrace || true
 python3 -m venv /opt/deeptrace/venv
 /opt/deeptrace/venv/bin/pip install -q --upgrade pip
 /opt/deeptrace/venv/bin/pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-/opt/deeptrace/venv/bin/pip install -q transformers numpy scipy opencv-python-headless fastapi "uvicorn[standard]" python-multipart pydantic boto3
+/opt/deeptrace/venv/bin/pip install -q transformers numpy scipy opencv-python-headless fastapi "uvicorn[standard]" python-multipart pydantic boto3 "segno>=1.5,<2"
 /opt/deeptrace/venv/bin/python - <<'PY'
 import boto3
 boto3.client("s3", region_name="us-east-1").download_file("__BUCKET__", "demo/app.tar.gz", "/tmp/app.tar.gz")
@@ -190,6 +190,11 @@ rm -rf /tmp/dt_new && mkdir /tmp/dt_new && tar xzf /tmp/app.tar.gz -C /tmp/dt_ne
 /opt/deeptrace/venv/bin/python -m compileall -q /tmp/dt_new/backend /tmp/dt_new/scripts || { echo "COMPILE_FAILED: live code left as it was"; exit 1; }
 rm -rf /opt/deeptrace/backend /opt/deeptrace/models /opt/deeptrace/scripts /opt/deeptrace/docs
 cp -a /tmp/dt_new/. /opt/deeptrace/
+# QR codes on report covers, and the public address they point to (idempotent).
+/opt/deeptrace/venv/bin/pip install -q "segno>=1.5,<2" || echo "segno not installed: covers print without a QR code"
+if [ -n "__PUBLIC_URL__" ]; then
+  sed -i '/^DEEPTRACE_PUBLIC_URL=/d' /etc/deeptrace.env && echo "DEEPTRACE_PUBLIC_URL=__PUBLIC_URL__" >> /etc/deeptrace.env
+fi
 export HF_HOME=/opt/deeptrace/hf PYTHONPATH=/opt/deeptrace
 /opt/deeptrace/venv/bin/python -c "
 from transformers import AutoModel, CLIPModel
@@ -223,7 +228,8 @@ def update():
         iid = running[0]
     s3.put_object(Bucket=BUCKET, Key="demo/app.tar.gz", Body=build_tar(), ServerSideEncryption="AES256")
     cid = ssm.send_command(InstanceIds=[iid], DocumentName="AWS-RunShellScript", TimeoutSeconds=600,
-                           Parameters={"commands": [UPDATE_SCRIPT.replace("__BUCKET__", BUCKET)],
+                           Parameters={"commands": [UPDATE_SCRIPT.replace("__BUCKET__", BUCKET).replace(
+                               "__PUBLIC_URL__", f"https://{state()['domain']}" if state().get("domain") else "")],
                                        "executionTimeout": ["3600"]})["Command"]["CommandId"]
     print("update sent to", iid, "command", cid)
     while True:

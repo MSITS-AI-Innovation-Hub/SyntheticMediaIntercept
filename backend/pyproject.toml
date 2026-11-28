@@ -15,6 +15,8 @@ dependencies = [
 
 [project.optional-dependencies]
 web = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9"]
+# QR code on a printed report's cover; without it the cover prints the link as text.
+qr = ["segno>=1.5,<2"]
 # httpx is needed by fastapi.testclient; without these the web tests skip.
 dev = ["deeptrace[web]", "httpx>=0.27", "pytest>=7.4", "scikit-learn>=1.3"]
 
