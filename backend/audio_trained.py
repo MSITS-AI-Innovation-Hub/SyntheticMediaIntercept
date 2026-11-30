@@ -1,23 +1,17 @@
-"""Frozen wav2vec2 XLS-R audio scorer with the ASVspoof 2019 LA head.
+"""Frozen wav2vec2 XLS-R voice scorer with a trained logistic head.
 
-Features: layer 6 hidden states of facebook/wav2vec2-xls-r-300m (pinned
-revision), mean and std over time, from 4 s clips prepared exactly as in
-training: scripts/audio_asvspoof.py prep_clip and pool_layers are called
-here, not copied. Head: logistic regression fitted on LA train, chosen on
-LA dev; see models/audio_w2v2_head.cfg.json for provenance and results.
+Features: hidden states of facebook/wav2vec2-xls-r-300m (pinned revision) at the layers the head's
+config names, mean and std over time, from 4 s clips prepared exactly as in training:
+scripts/audio_asvspoof.py prep_clip and pool_layers are called here, not copied.
 
-A file is cut into 4 s windows, up to MAX_WINDOWS spread evenly across
-it, and near-silent windows are skipped. The file score is the sigmoid of
-the mean window logit, as the video model averages frame decision values.
-The head has only been tested on ASVspoof read speech; its error rates on
-body-cam or phone audio are unknown.
+The head in use is v2.1 (models/audio_w2v2_head.cfg.json): layers 3, 6 and 9, fitted on ASVspoof 2019
+LA and In-the-Wild training speakers with a degraded copy of every clip (MP3, Opus, AAC, telephone,
+noise or reverberation), and validated on two test sets no model had been scored on
+(docs/v2-protocol.md). It replaced v1 (layer 6, ASVspoof 2019 LA with MP3 copies) on 2026-11-29.
 
-The first head flagged most real speech once it was MP3-encoded (ASVspoof
-audio is uncompressed). The current head was refit with an MP3 copy of
-every training utterance (docs/audio-codec-protocol.md): in the codec check
-it flags 4/30 real MP3 clips, against 1/30 as WAV and 3/30 as AAC. A codec
-listed in UNRELIABLE_CODECS is marked unreliable, so scoring keeps it out of
-the headline; none is listed now.
+A file is cut into 4 s windows, up to MAX_WINDOWS spread evenly across it, and near-silent windows
+are skipped. The file score is the sigmoid of the mean window logit. A codec listed in
+UNRELIABLE_CODECS is marked unreliable, so scoring keeps it out of the headline; none is listed now.
 """
 from __future__ import annotations
 
@@ -67,10 +61,10 @@ def _load():
 
 def info() -> dict:
     cfg = json.loads(CFG.read_text())
-    return {"name": "w2v2-asvspoof-head", "backbone": f"{cfg['backbone']} (frozen)",
+    return {"name": cfg.get("version", "w2v2-asvspoof-head"), "backbone": f"{cfg['backbone']} (frozen)",
             "backbone_revision": cfg["backbone_revision"], "layers": cfg["layer_ids"],
             "head_sha256": _sha(HEAD), "fitted_on": cfg["fitted_on"],
-            "val_threshold": None, "calibration": "logistic_head_asvspoof_train"}
+            "val_threshold": None, "calibration": cfg.get("calibration", "logistic_head_asvspoof_train")}
 
 
 def read_audio(path: Path) -> np.ndarray:

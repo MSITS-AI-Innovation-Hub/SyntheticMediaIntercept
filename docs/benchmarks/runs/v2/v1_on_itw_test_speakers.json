@@ -1,0 +1,19 @@
+{
+ "set": "In-the-Wild test speakers (sha1(name) mod 10 < 4), v1 scores from run record InTheWild.json",
+ "run_id": "92be8bbe-641c-4320-a48f-5ab53c38d985",
+ "n_scored": 21408,
+ "n_failed_in_v1_run": 32,
+ "n_real": 14782,
+ "n_fake": 6626,
+ "fpr": 0.3697,
+ "fpr_ci95": [
+  0.362,
+  0.3775
+ ],
+ "tpr": 0.9899,
+ "tpr_ci95": [
+  0.9872,
+  0.992
+ ],
+ "accuracy": 0.7416
+}

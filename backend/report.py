@@ -48,6 +48,17 @@ def _validation_summary() -> dict:
     later = REPO / "docs" / "benchmarks" / "post_freeze_results.json"
     if later.exists():
         summary["post_freeze"] = json.loads(later.read_text())
+    # The voice model in use since 2026-11-29 is v2.1, validated after the freeze under its own
+    # protocol (docs/v2-protocol.md). Its figures replace v1's audio section; v1's stay as history.
+    cfg = REPO / "models" / "audio_w2v2_head.cfg.json"
+    v21 = REPO / "docs" / "benchmarks" / "audio_v21_validation.json"
+    if v21.exists() and cfg.exists() and json.loads(cfg.read_text()).get("version") == "w2v2-head-v2.1":
+        summary["previous_audio_model"] = {k: summary.pop(k) for k in ("audio_model", "audio_test_sets_fixed_0_5",
+                                                                     "audio_conclusion", "audio_source") if k in summary}
+        later21 = json.loads(v21.read_text())
+        summary.update({k: later21[k] for k in ("audio_model", "audio_test_sets_fixed_0_5", "audio_conclusion",
+                                                 "audio_field_warning", "audio_breakdowns_fixed_0_5") if k in later21})
+        summary["audio_status"] = later21.get("status")
     return summary
 
 

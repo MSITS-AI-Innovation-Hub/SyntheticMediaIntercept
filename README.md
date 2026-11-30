@@ -77,7 +77,7 @@ Re-analysing a file keeps the earlier report under `previous/`.
 | Stream | Model | Weights |
 |---|---|---|
 | Video | Frozen CLIP ViT-L/14 face-crop features + logistic head, Platt scaled | `models/clip_ml_head.npz` |
-| Audio | Frozen wav2vec2 XLS-R 300M (layer 6) + logistic head, ASVspoof 2019 LA | `models/audio_w2v2_head.npz` |
+| Audio | Voice v2.1: frozen wav2vec2 XLS-R 300M (layers 3, 6, 9) + logistic head, ASVspoof 2019 LA and In-the-Wild training speakers with degraded copies | `models/audio_w2v2_head.npz` |
 
 Pretrained backbones are pinned to exact Hugging Face revisions and listed
 in `models/registry.json`. If a trained model cannot run, the pipeline falls
@@ -89,11 +89,12 @@ models never saw, are in `docs/benchmarks/validation_summary.json` and in
 every report. In short: the video model meets the 85% accuracy / <10% FPR
 targets as point estimates only on sources it was trained on, and on the
 independent Celeb-DF v2 test it flags 70% of real videos (accuracy 73%,
-AUC 0.82); the audio model meets them on ASVspoof 2019 LA, clean and as MP3
-(accuracy 99.5-99.7%, FPR 0.27-0.33%), but not on real speech recorded
-differently from its training data: tested after the freeze, it flags 44.2% of
-real recordings in In-the-Wild and 20.3% in an ASVspoof 2021 DF sample, while
-still catching 99%+ of fakes. Post-freeze results, including the video model under
+AUC 0.82). The first voice model (v1) met them on ASVspoof 2019 LA but flagged
+44.2% of real recordings in In-the-Wild after the freeze. Voice v2.1, retrained
+under a protocol written first (`docs/v2-protocol.md`), replaced it: on two test
+sets no model had seen it wrongly flags 18.5% and 16.0% of real recordings
+(v1: 25.8% and 22.0%) while catching 99.5%+ of fakes. That still misses the 10%
+target, and real GSM phone audio is flagged 71% of the time. Post-freeze results, including the video model under
 compression, blur and low light, are in `docs/validation-statement.md` and
 `docs/benchmarks/post_freeze_results.json`. The methodology and the full history are in
 `docs/week5-status.md`; Weeks 1-4 are in `docs/week1-4-status.md`.

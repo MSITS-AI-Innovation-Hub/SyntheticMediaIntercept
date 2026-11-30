@@ -168,7 +168,8 @@ def test_about_is_open_and_charts_the_measured_rates(svc):
     assert "About DeepTrace" in page and "How often it is wrong" in page and "href='/'>Sign in</a>" in page
     # Rates come from the frozen and post-freeze summaries, not from text typed into the page.
     assert "Face · Celeb-DF v2, a source it never saw" in page and "70%" in page
-    assert "Voice · real-world recordings (In-the-Wild)" in page and "44%" in page
+    assert "Voice v2.1 · phone and VoIP codecs (ASVspoof 2021 LA)" in page and "19%" in page
+    assert "Voice v2.1 · other corpora and codecs (ASVspoof 2021 DF)" in page and "16%" in page
     assert "Show as a table" in page
     state["user"] = "tester"
     assert "Signed in as" in client.get("/about").text

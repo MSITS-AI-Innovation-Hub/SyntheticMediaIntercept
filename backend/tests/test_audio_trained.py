@@ -139,6 +139,8 @@ def test_listed_codecs_are_marked_unreliable(monkeypatch, codec, unreliable):
     assert audit.events[-1][1]["source_audio_codec"] == codec
 
 
-def test_no_codec_is_unreliable_with_the_mp3_augmented_head():
+def test_no_codec_is_unreliable_with_the_v21_head():
     assert at.UNRELIABLE_CODECS == {}
-    assert json.loads(at.CFG.read_text())["version"] == "w2v2-asvspoof-head-2"
+    cfg = json.loads(at.CFG.read_text())
+    assert cfg["version"] == "w2v2-head-v2.1" and cfg["layer_ids"] == [3, 6, 9]
+    assert at.info()["name"] == "w2v2-head-v2.1" and at.info()["calibration"] == "logistic_head_v21"

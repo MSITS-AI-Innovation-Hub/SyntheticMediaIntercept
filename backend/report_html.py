@@ -23,6 +23,8 @@ BANDS = {
 CALIBRATION_TEXT = {
     "platt_scaled_val_only": "Trained model, calibrated on validation data only",
     "logistic_head_asvspoof_train": "Trained model, logistic head fitted on ASVspoof 2019 training data",
+    "logistic_head_v21": "Trained model (voice v2.1), logistic head fitted on ASVspoof 2019 LA and In-the-Wild "
+                         "training speakers with degraded copies",
     "uncalibrated_poc_score": "Heuristic baseline, uncalibrated and not validated",
 }
 MODULE_TEXT = {
@@ -325,6 +327,9 @@ def _audio_field_note(report: dict) -> str:
     results exist (it flags many real recordings, more so with echo or compression)."""
     if "audio" not in (report["confidence"].get("headline_modules") or []):
         return ""
+    warning = (report.get("validation_summary") or {}).get("audio_field_warning")
+    if warning:
+        return f"<li>{_e(warning)}</li>"
     pf = (report.get("validation_summary") or {}).get("post_freeze") or {}
     for label, rows in (pf.get("audio_test_sets_fixed_0_5") or {}).items():
         m = rows.get("All clips") if label.startswith("In-the-Wild") else None
@@ -577,11 +582,22 @@ def _validation(report: dict) -> str:
     if v.get("conclusion"):
         parts.append(f"<div class='callout info'>{_e(v['conclusion'])}</div>")
     if isinstance(audio, dict):
-        parts += [f"<p class='small'>Audio model: {_e(v.get('audio_model'))}.</p>",
-                  _metrics_table("Audio model test sets", audio)]
+        parts += [f"<p class='small'>Audio model: {_e(v.get('audio_model'))}.</p>"]
+        if v.get("audio_status"):
+            parts.append(f"<p class='small'>Status: {_e(v['audio_status'].replace('_', ' '))}.</p>")
+        parts.append(_metrics_table("Audio model test sets", audio))
+        for label, cols in (v.get("audio_breakdowns_fixed_0_5") or {}).items():
+            for col, groups in cols.items():
+                if col in BREAKDOWN_TITLES and all(m.get("n_real") for m in groups.values()):
+                    shown = {f"{GROUP_LABELS.get(g, g)} ({m['n_real']} real)": m for g, m in groups.items()}
+                    parts.append(_metrics_table(f"Audio model by {BREAKDOWN_TITLES[col]}: {label}", shown))
         if v.get("audio_conclusion"):
             parts.append(f"<div class='callout info'>{_e(v['audio_conclusion'])}</div>")
-    parts.append("</details>" + _post_freeze(v.get("post_freeze")))
+    prev = v.get("previous_audio_model") or {}
+    if isinstance(prev.get(AUDIO_SETS), dict):
+        parts += [f"<p class='small'>Previous voice model, replaced on 2026-11-29: {_e(prev.get('audio_model'))}.</p>",
+                  _metrics_table("Previous voice model (v1) test sets", prev[AUDIO_SETS])]
+    parts.append("</details>" + _post_freeze(v.get("post_freeze"), replaced="previous_audio_model" in v))
     return "".join(parts)
 
 
@@ -598,17 +614,21 @@ GROUP_LABELS = {
     "low_mp3": "MP3, low bit rate", "high_mp3": "MP3, high bit rate", "low_m4a": "M4A, low bit rate",
     "high_m4a": "M4A, high bit rate", "low_ogg": "OGG, low bit rate", "high_ogg": "OGG, high bit rate",
     "mp3m4a": "MP3 then M4A", "oggm4a": "OGG then M4A",
+    "alaw": "A-law (telephone)", "ulaw": "\u03bc-law (telephone)", "gsm": "GSM (mobile phone)",
+    "g722": "G.722 (wideband VoIP)", "opus": "Opus (VoIP)", "pstn": "PSTN (landline)", "none": "No codec",
 }
 
 
-def _post_freeze(pf: dict | None) -> str:
+def _post_freeze(pf: dict | None, replaced: bool = False) -> str:
     """Results added after the freeze, as their own dated section."""
     if not isinstance(pf, dict):
         return ""
+    v1_note = ("<div class='callout info'>The audio results in this section are for voice model v1, which v2.1 "
+               "replaced on 2026-11-29; v2.1's results are under Known error rates.</div>") if replaced else ""
     parts = ["<details class='fold' id='post-freeze' open><summary>"
              f"<h3>Added after the freeze ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>"
              "<span class='small'>field conditions, real-world audio and further test sets</span></summary>",
-             f"<p class='small'>{_e(pf.get('note'))}</p>"]
+             f"<p class='small'>{_e(pf.get('note'))}</p>", v1_note]
     for key, title in POST_FREEZE_SECTIONS:
         for label, rows in (pf.get(key) or {}).items():
             # Files the model could not score (e.g. no face found) are named, not hidden.

@@ -1,0 +1,169 @@
+{
+ "model": "facebook/wav2vec2-xls-r-300m frozen, layers [3, 6, 9] mean+std pooled, logistic head, trained on ASVspoof 2019 LA train and In-the-Wild training speakers, each clip also degraded once",
+ "version": "w2v2-head-v2",
+ "backbone": "facebook/wav2vec2-xls-r-300m",
+ "backbone_revision": "1a640f32ac3e39899438a2931f9924c02f080a54",
+ "layer_ids": [
+  3,
+  6,
+  9
+ ],
+ "clip_seconds": 4,
+ "sample_rate": 16000,
+ "weight_decay": 0.01,
+ "bias_shift_for_val_fpr": {
+  "target_fpr": 0.05,
+  "shift": -3.4088971614837646
+ },
+ "fitted_on": "ASVspoof 2019 LA train and In-the-Wild speakers with sha1(name) mod 10 >= 5, each clip clean and once degraded (MP3, Opus, AAC, telephone, noise or reverberation, by hash); chosen on LA dev and In-the-Wild speakers mod 10 = 4",
+ "protocol": "docs/v2-protocol.md (written before the run)",
+ "selection": [
+  {
+   "layers": [
+    6
+   ],
+   "weight_decay": 0.01,
+   "val_eer_la_dev": 0.0007961245274792613,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0033590167739052314
+  },
+  {
+   "layers": [
+    6
+   ],
+   "weight_decay": 0.001,
+   "val_eer_la_dev": 0.0007961245274792613,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0033590167739052314
+  },
+  {
+   "layers": [
+    6
+   ],
+   "weight_decay": 0.0001,
+   "val_eer_la_dev": 0.0010820590553021858,
+   "val_eer_itw": 0.006397646413290287,
+   "val_eer_mean": 0.0037398527342962368
+  },
+  {
+   "layers": [
+    3,
+    6,
+    9
+   ],
+   "weight_decay": 0.01,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    3,
+    6,
+    9
+   ],
+   "weight_decay": 0.001,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    3,
+    6,
+    9
+   ],
+   "weight_decay": 0.0001,
+   "val_eer_la_dev": 0.0004653389052896987,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.00319362396281045
+  },
+  {
+   "layers": [
+    6,
+    9,
+    12
+   ],
+   "weight_decay": 0.01,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    6,
+    9,
+    12
+   ],
+   "weight_decay": 0.001,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    6,
+    9,
+    12
+   ],
+   "weight_decay": 0.0001,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "weight_decay": 0.01,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "weight_decay": 0.001,
+   "val_eer_la_dev": 0.0003980622637396584,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031599856420354297
+  },
+  {
+   "layers": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "weight_decay": 0.0001,
+   "val_eer_la_dev": 0.00044291335810635194,
+   "val_eer_itw": 0.0059219090203312015,
+   "val_eer_mean": 0.0031824111892187765
+  }
+ ],
+ "validation_at_0_5": {
+  "ASVspoof 2019 LA dev": {
+   "n_real": 2548,
+   "n_fake": 22296,
+   "fpr": 0.14913657770800628,
+   "tpr": 1.0,
+   "eer": 0.0003980622637396584
+  },
+  "In-the-Wild validation speakers": {
+   "n_real": 815,
+   "n_fake": 1051,
+   "fpr": 0.05030674846625767,
+   "tpr": 0.994291151284491,
+   "eer": 0.0059219090203312015
+  }
+ },
+ "n_train": 67706,
+ "n_val": 26710
+}

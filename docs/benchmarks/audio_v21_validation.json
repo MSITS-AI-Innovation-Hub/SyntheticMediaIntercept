@@ -1,0 +1,294 @@
+{
+ "status": "validated_2026-11-29_protocol_written_before_testing",
+ "audio_model": "voice model v2.1: frozen wav2vec2 XLS-R 300M layers 3, 6 and 9, mean+std pooled, logistic head trained on ASVspoof 2019 LA and In-the-Wild training speakers, each clip also degraded once (w2v2-head-v2.1)",
+ "audio_test_sets_fixed_0_5": {
+  "ASVspoof 2021 LA eval sample (20,000 trials, seed 0; telephone and VoIP codecs; never used before)": {
+   "n": 19999,
+   "n_real": 1915,
+   "n_fake": 18084,
+   "accuracy": 0.978,
+   "accuracy_ci95": [
+    0.9759,
+    0.9799
+   ],
+   "fpr": 0.1854,
+   "fpr_ci95": [
+    0.1686,
+    0.2034
+   ],
+   "tpr": 0.9953,
+   "auc": 0.9923,
+   "eer": 0.0422
+  },
+  "ASVspoof 2021 DF eval fresh sample (20,000 trials, disjoint from the post-freeze sample)": {
+   "n": 20000,
+   "n_real": 586,
+   "n_fake": 19414,
+   "accuracy": 0.9937,
+   "accuracy_ci95": [
+    0.9925,
+    0.9947
+   ],
+   "fpr": 0.1604,
+   "fpr_ci95": [
+    0.1329,
+    0.1923
+   ],
+   "tpr": 0.9984,
+   "auc": 0.9981,
+   "eer": 0.0204
+  }
+ },
+ "audio_breakdowns_fixed_0_5": {
+  "ASVspoof 2021 LA eval sample (20,000 trials, seed 0; telephone and VoIP codecs; never used before)": {
+   "codec": {
+    "alaw": {
+     "n": 2586,
+     "n_real": 222,
+     "n_fake": 2364,
+     "accuracy": 0.9896,
+     "accuracy_ci95": [
+      0.9849,
+      0.9928
+     ],
+     "fpr": 0.0405,
+     "fpr_ci95": [
+      0.0215,
+      0.0752
+     ],
+     "tpr": 0.9924,
+     "auc": 0.9986,
+     "eer": 0.0139
+    },
+    "g722": {
+     "n": 2550,
+     "n_real": 252,
+     "n_fake": 2298,
+     "accuracy": 0.9933,
+     "accuracy_ci95": [
+      0.9893,
+      0.9958
+     ],
+     "fpr": 0.0119,
+     "fpr_ci95": [
+      0.0041,
+      0.0344
+     ],
+     "tpr": 0.9939,
+     "auc": 0.9997,
+     "eer": 0.0079
+    },
+    "gsm": {
+     "n": 3178,
+     "n_real": 346,
+     "n_fake": 2832,
+     "accuracy": 0.921,
+     "accuracy_ci95": [
+      0.9111,
+      0.9299
+     ],
+     "fpr": 0.711,
+     "fpr_ci95": [
+      0.6611,
+      0.7562
+     ],
+     "tpr": 0.9982,
+     "auc": 0.9875,
+     "eer": 0.0462
+    },
+    "none": {
+     "n": 2546,
+     "n_real": 234,
+     "n_fake": 2312,
+     "accuracy": 0.9949,
+     "accuracy_ci95": [
+      0.9913,
+      0.997
+     ],
+     "fpr": 0.0043,
+     "fpr_ci95": [
+      0.0008,
+      0.0238
+     ],
+     "tpr": 0.9948,
+     "auc": 0.9999,
+     "eer": 0.0043
+    },
+    "opus": {
+     "n": 3141,
+     "n_real": 285,
+     "n_fake": 2856,
+     "accuracy": 0.9952,
+     "accuracy_ci95": [
+      0.9921,
+      0.9971
+     ],
+     "fpr": 0.0175,
+     "fpr_ci95": [
+      0.0075,
+      0.0404
+     ],
+     "tpr": 0.9965,
+     "auc": 0.9982,
+     "eer": 0.014
+    },
+    "pstn": {
+     "n": 2626,
+     "n_real": 260,
+     "n_fake": 2366,
+     "accuracy": 0.9695,
+     "accuracy_ci95": [
+      0.9622,
+      0.9755
+     ],
+     "fpr": 0.2654,
+     "fpr_ci95": [
+      0.2154,
+      0.3222
+     ],
+     "tpr": 0.9954,
+     "auc": 0.9945,
+     "eer": 0.0342
+    },
+    "ulaw": {
+     "n": 3372,
+     "n_real": 316,
+     "n_fake": 3056,
+     "accuracy": 0.989,
+     "accuracy_ci95": [
+      0.9849,
+      0.992
+     ],
+     "fpr": 0.0696,
+     "fpr_ci95": [
+      0.0464,
+      0.1032
+     ],
+     "tpr": 0.9951,
+     "auc": 0.9958,
+     "eer": 0.0222
+    }
+   }
+  },
+  "ASVspoof 2021 DF eval fresh sample (20,000 trials, disjoint from the post-freeze sample)": {
+   "source": {
+    "asvspoof": {
+     "n": 3120,
+     "n_real": 321,
+     "n_fake": 2799,
+     "accuracy": 0.9891,
+     "accuracy_ci95": [
+      0.9848,
+      0.9922
+     ],
+     "fpr": 0.053,
+     "fpr_ci95": [
+      0.0333,
+      0.0832
+     ],
+     "tpr": 0.9939,
+     "auc": 0.9984,
+     "eer": 0.0186
+    },
+    "vcc2018": {
+     "n": 6992,
+     "n_real": 158,
+     "n_fake": 6834,
+     "accuracy": 0.9911,
+     "accuracy_ci95": [
+      0.9886,
+      0.9931
+     ],
+     "fpr": 0.3924,
+     "fpr_ci95": [
+      0.3197,
+      0.4702
+     ],
+     "tpr": 1.0,
+     "auc": 0.999,
+     "eer": 0.018
+    },
+    "vcc2020": {
+     "n": 9888,
+     "n_real": 107,
+     "n_fake": 9781,
+     "accuracy": 0.997,
+     "accuracy_ci95": [
+      0.9957,
+      0.9979
+     ],
+     "fpr": 0.1402,
+     "fpr_ci95": [
+      0.0868,
+      0.2185
+     ],
+     "tpr": 0.9985,
+     "auc": 0.9986,
+     "eer": 0.0187
+    }
+   }
+  }
+ },
+ "audio_conclusion": "On two sets no model had been scored on, v2.1 wrongly flags 18.5% (phone and VoIP codecs) and 16.0% (other corpora and codecs) of real recordings, against 25.8% and 22.0% for v1 on the same trials, and catches 99.5% and 99.8% of fakes. The 10% false-positive target is not met. Real GSM mobile-phone audio is wrongly flagged 71% of the time. Protocol and every run: docs/v2-protocol.md.",
+ "audio_field_warning": "On speech sent through phone and VoIP networks (ASVspoof 2021 LA) the voice model wrongly flagged 18.5% of real recordings, and 71% of real GSM mobile-phone audio. An audio flag on phone or heavily compressed audio is weak evidence on its own.",
+ "v1_on_the_same_trials_fixed_0_5": {
+  "ASVspoof 2021 LA eval sample (20,000 trials, seed 0; telephone and VoIP codecs; never used before)": {
+   "n": 19999,
+   "n_real": 1915,
+   "n_fake": 18084,
+   "accuracy": 0.9724,
+   "accuracy_ci95": [
+    0.9701,
+    0.9746
+   ],
+   "fpr": 0.258,
+   "fpr_ci95": [
+    0.2389,
+    0.278
+   ],
+   "tpr": 0.9968,
+   "auc": 0.991,
+   "eer": 0.0465
+  },
+  "ASVspoof 2021 DF eval fresh sample (20,000 trials, disjoint from the post-freeze sample)": {
+   "n": 20000,
+   "n_real": 586,
+   "n_fake": 19414,
+   "accuracy": 0.9924,
+   "accuracy_ci95": [
+    0.9911,
+    0.9935
+   ],
+   "fpr": 0.2201,
+   "fpr_ci95": [
+    0.1885,
+    0.2554
+   ],
+   "tpr": 0.9988,
+   "auc": 0.9959,
+   "eer": 0.0323
+  }
+ },
+ "sources": {
+  "v21 LA": {
+   "run_id": "e907c918-4b17-4f8f-ad42-471dac148751",
+   "git_commit": "80fcb43f9d48fb83e4c14b44036950c76951a0d5",
+   "job": "voice_v21_eval-20261129T040043Z"
+  },
+  "v21 DF": {
+   "run_id": "7d40c5bd-a06a-445c-95ca-3b830933a598",
+   "git_commit": "80fcb43f9d48fb83e4c14b44036950c76951a0d5",
+   "job": "voice_v21_eval-20261129T040043Z"
+  },
+  "v1 LA": {
+   "run_id": "d2dcab1d-947f-4459-957a-f78fe0170ed2",
+   "git_commit": "80fcb43f9d48fb83e4c14b44036950c76951a0d5",
+   "job": "voice_v21_eval-20261129T040043Z"
+  },
+  "v1 DF": {
+   "run_id": "a6e50522-515b-4cb7-a98d-b7b818b74ee1",
+   "git_commit": "80fcb43f9d48fb83e4c14b44036950c76951a0d5",
+   "job": "voice_v21_eval-20261129T040043Z"
+  }
+ }
+}

@@ -91,6 +91,24 @@ not the codec: speech from the corpus behind the training data is flagged 1.9% o
 Together with In-the-Wild this shows the voice model has partly learned what its training recordings
 sound like, so real speech recorded differently is taken for synthetic.
 
+## Voice model v2.1, in use from 2026-11-29
+The voice model was retrained after the freeze, under a protocol written before any training or
+testing (`docs/v2-protocol.md`): ASVspoof 2019 LA plus In-the-Wild training speakers, with a degraded
+copy of every clip (MP3, Opus, AAC, telephone, noise or reverberation). The first version, v2, failed
+one of its own deployment rules (61.4% false positives on ASVspoof 2021 DF, from a cut-off rule that
+backfired) and was not used. v2.1 is the same head with the cut-off the training fitted; its rule was
+written down first and it was tested once, with v1 on the same trials, on two sets no model had been
+scored on:
+
+| Test set | v1 false positives | v2.1 false positives | v2.1 true positives |
+|---|---|---|---|
+| ASVspoof 2021 LA, phone and VoIP codecs (1,915 real) | 25.8% | **18.5%** (16.9-20.3%) | 99.5% |
+| ASVspoof 2021 DF, fresh sample (586 real) | 22.0% | **16.0%** (13.3-19.2%) | 99.8% |
+
+It passed its rule on both and replaced v1. **It still does not meet the 10% false-positive target**,
+and real GSM mobile-phone audio is wrongly flagged 71% of the time; reports say so in their
+plain-language summary. v1's frozen figures and post-freeze results above stay on record as v1's.
+
 ## What DeepTrace does not claim
 - That a file is authentic or fake. Reports give observations and scores, not verdicts,
   and are unsigned until a qualified examiner completes and signs them.

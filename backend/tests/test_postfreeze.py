@@ -120,3 +120,16 @@ def test_job_commit_fills_records_written_without_git(tmp_path):
     s = sp.summarize([runs])
     assert s["sources"]["InTheWild"]["git_commit"] == "abc123" and s["sources"]["InTheWild"]["job"] == "j1"
     assert "jobs" not in s["sources"]
+
+
+def test_reports_describe_the_voice_model_in_use_with_v1_as_history():
+    s = report._validation_summary()
+    assert s["audio_status"].startswith("validated_2026-11-29")
+    assert any(k.startswith("ASVspoof 2021 LA") for k in s["audio_test_sets_fixed_0_5"])
+    assert any(k.startswith("ASVspoof 2019 LA eval") for k in s["previous_audio_model"]["audio_test_sets_fixed_0_5"])
+    r = {"confidence": {"headline_modules": ["audio"]}, "validation_summary": s}
+    note = report_html._audio_field_note(r)
+    assert "phone and VoIP networks" in note and "GSM" in note and "In-the-Wild" not in note
+    html = report_html._validation({"validation_summary": s})
+    assert "Previous voice model (v1) test sets" in html and "GSM (mobile phone)" in html
+    assert "for voice model v1, which v2.1 replaced on 2026-11-29" in html

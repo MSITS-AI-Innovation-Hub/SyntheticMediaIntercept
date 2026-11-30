@@ -571,19 +571,16 @@ def compare_page(user: str, banner: str, rows: list[dict], picked: list[str], re
 
 # The rates shown on the About page: label, where it sits in the summary, and the condition.
 ABOUT_RATES = (
-    ("built", "Voice · ASVspoof 2019 LA evaluation", ("audio_test_sets_fixed_0_5",), "ASVspoof 2019 LA eval, clean", None),
     ("built", "Face · FaceForensics++ c23", ("in_distribution_test_sets_fixed_0_5",), "FF++ c23", None),
     ("built", "Face · DFD actor split", ("in_distribution_test_sets_fixed_0_5",), "DFD actor split", None),
     ("built", "Face · RTFS-10k test", ("in_distribution_test_sets_fixed_0_5",), "RTFS-10k test", None),
-    ("away", "Voice · ASVspoof 2021 DF, other corpora and codecs",
-     ("post_freeze", "audio_test_sets_fixed_0_5"), "ASVspoof 2021 DF", "All clips"),
-    ("away", "Voice · real-world recordings (In-the-Wild)",
-     ("post_freeze", "audio_test_sets_fixed_0_5"), "In-the-Wild", "All clips"),
+    ("away", "Voice v2.1 · phone and VoIP codecs (ASVspoof 2021 LA)", ("audio_test_sets_fixed_0_5",),
+     "ASVspoof 2021 LA", None),
+    ("away", "Voice v2.1 · other corpora and codecs (ASVspoof 2021 DF)", ("audio_test_sets_fixed_0_5",),
+     "ASVspoof 2021 DF", None),
     ("away", "Face · RTFS-10k at 360p, heavy compression",
      ("post_freeze", "video_robustness_fixed_0_5"), "RTFS-10k test", "360p, H.264 CRF 38"),
     ("away", "Face · Celeb-DF v2, a source it never saw", ("independent_test_sets_fixed_0_5",), "Celeb-DF v2", None),
-    ("away", "Voice · real-world recordings with room echo",
-     ("post_freeze", "audio_field_conditions_fixed_0_5"), "In-the-Wild sample", "Room echo"),
 )
 
 

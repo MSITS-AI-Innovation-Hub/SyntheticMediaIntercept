@@ -1,0 +1,2 @@
+8437b8cfd3be8a0ccfe3cf7891c12579e1a1ba88f812f5c6b3683a0062e45d49  models/v21/audio_w2v2_head.npz
+119af2ef9e3db3789b3367adb81303f414f1012eb07d8ff2fdd61814f79ac747  models/v1/audio_w2v2_head.npz

@@ -40,9 +40,9 @@ CLIPS = [
      "Real read speech (12.5 s): the trained voice model scores it low (0.020 in the codec check)."),
     ("06-synthetic-voice.wav", "speech", "tts/16.aiff", "original", FLAG,
      "Text-to-speech: flagged (every TTS clip scored 1.0 in the codec check)."),
-    ("07-real-voice-room-echo.wav", "speech", "real/02.flac", "echo", FLAG,
-     "The same real speech with room echo is wrongly flagged, as 99% of real In-the-Wild clips "
-     "were; the report warns that an audio flag is weak evidence on its own."),
+    ("07-real-voice-room-echo.wav", "speech", "real/02.flac", "echo", CLEAR,
+     "The same real speech with room echo: voice v1 wrongly flagged it (0.997); voice v2.1, retrained on "
+     "degraded speech, scores it 0.219, not flagged."),
 ]
 
 

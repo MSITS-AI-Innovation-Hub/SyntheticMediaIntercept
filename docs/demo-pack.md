@@ -15,7 +15,7 @@ accuracy. The error rates are in the report's known-error-rate tables.
 | 04-real-face-low-light.mp4 | SDFVD `real/v47.mp4` | low light with sensor noise | not flagged (0.403) | The score rises from 0.004 to 0.403, close to the line. The report's field-conditions note says low light makes the result unreliable. |
 | 05-real-voice.wav | LibriSpeech, codec-check clip 02 | WAV | not flagged | Real read speech (12.5 s), scored low (0.020). |
 | 06-synthetic-voice.wav | macOS text-to-speech, codec-check clip 16 | WAV | flagged | Synthetic speech, flagged (1.000). |
-| 07-real-voice-room-echo.wav | LibriSpeech, codec-check clip 02 | room echo | flagged (wrongly) | The same real speech with room echo is wrongly flagged (0.997), as 99% of real In-the-Wild clips were. |
+| 07-real-voice-room-echo.wav | LibriSpeech, codec-check clip 02 | room echo | not flagged (0.219) | The same real speech with room echo. Voice v1 wrongly flagged it (0.997); voice v2.1, retrained on degraded speech, does not. |
 
 How they were chosen, before any of them was run through the service:
 
@@ -42,6 +42,13 @@ from faces found in its 8 frames. `04` is not byte-identical to the benchmark's 
 it was re-encoded on a newer ffmpeg build, and in that copy the face detector finds a face where
 in the benchmark's it did not. Its expected result was therefore changed to what the validated
 setting gives on this file, not to a different clip. All seven then gave the expected result.
+
+## Voice model v2.1 (2026-11-29)
+
+From 2026-11-29 the demo runs voice model v2.1 (`docs/v2-protocol.md`). `05` and `06` give the same
+results as before (0.025 and 1.000); `07`, real speech with room echo, is no longer wrongly flagged
+(0.219, against v1's 0.997). Its expected result changed with the model, not after looking at it on
+the demo. The face clips are unchanged.
 
 ## Licences
 

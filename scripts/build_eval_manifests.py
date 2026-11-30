@@ -2,7 +2,10 @@
 (docs/post-freeze-evaluation-protocol.md).
 
   itw      --root DIR                         In-the-Wild meta.csv -> DIR/manifest.csv
-  asv21df  --keys trial_metadata.txt --n 20000 --seed 0 --out DIR
+  asv21df  --keys trial_metadata.txt --n 20000 --seed 0 [--skip K] --out DIR
+                                              (--skip K takes the next N after the first K of the
+                                              same shuffle, so samples never overlap)
+  asv21la  --keys trial_metadata.txt --n 20000 --seed 0 --out DIR
                                               uniform sample of the eval subset -> DIR/manifest.csv
                                               and DIR/members.txt (tar members to extract)
   sample   --manifest M --n N --seed S --out M2
@@ -56,11 +59,28 @@ def asv21df(a):
             rows.append({"path": f"ASVspoof2021_DF_eval/flac/{t[1]}.flac", "label": int(t[5] == "spoof"),
                          "codec": t[2], "source": t[3], "attack": t[4], "vocoder": t[8]})
     random.Random(a.seed).shuffle(rows)
-    rows = sorted(rows[:a.n], key=lambda r: r["path"])
+    rows = sorted(rows[a.skip:a.skip + a.n], key=lambda r: r["path"])
     out = Path(a.out)
     write_rows(out / "manifest.csv", rows, ["path", "label", "codec", "source", "attack", "vocoder"])
     (out / "members.txt").write_text("".join(r["path"] + "\n" for r in rows))
     print("asvspoof2021 DF eval sample", len(rows), "of eval subset; spoof", sum(r["label"] for r in rows))
+
+
+def asv21la(a):
+    # speaker trial codec transmission attack label trim subset
+    rows = []
+    for line in open(a.keys):
+        t = line.split()
+        if len(t) >= 8 and t[7] == "eval":
+            assert t[5] in ("bonafide", "spoof"), t
+            rows.append({"path": f"ASVspoof2021_LA_eval/flac/{t[1]}.flac", "label": int(t[5] == "spoof"),
+                         "codec": t[2], "transmission": t[3], "attack": t[4]})
+    random.Random(a.seed).shuffle(rows)
+    rows = sorted(rows[:a.n], key=lambda r: r["path"])
+    out = Path(a.out)
+    write_rows(out / "manifest.csv", rows, ["path", "label", "codec", "transmission", "attack"])
+    (out / "members.txt").write_text("".join(r["path"] + "\n" for r in rows))
+    print("asvspoof2021 LA eval sample", len(rows), "of eval subset; spoof", sum(r["label"] for r in rows))
 
 
 def sample(a):
@@ -145,9 +165,12 @@ if __name__ == "__main__":
     p = sub.add_parser("itw"); p.add_argument("--root", required=True)
     p = sub.add_parser("asv21df"); p.add_argument("--keys", required=True); p.add_argument("--out", required=True)
     p.add_argument("--n", type=int, default=20000); p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--skip", type=int, default=0)
+    p = sub.add_parser("asv21la"); p.add_argument("--keys", required=True); p.add_argument("--out", required=True)
+    p.add_argument("--n", type=int, default=20000); p.add_argument("--seed", type=int, default=0)
     p = sub.add_parser("sample"); p.add_argument("--manifest", required=True); p.add_argument("--out", required=True)
     p.add_argument("--n", type=int, required=True); p.add_argument("--seed", type=int, required=True)
     p = sub.add_parser("degrade"); p.add_argument("--manifest", required=True); p.add_argument("--out", required=True)
     p.add_argument("--kind", choices=["video", "audio"], required=True)
     a = ap.parse_args()
-    {"itw": itw, "asv21df": asv21df, "sample": sample, "degrade": degrade}[a.cmd](a)
+    {"itw": itw, "asv21df": asv21df, "asv21la": asv21la, "sample": sample, "degrade": degrade}[a.cmd](a)
