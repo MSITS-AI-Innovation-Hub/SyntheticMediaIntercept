@@ -34,6 +34,23 @@
         });
       });
     });
+    // Dashboard tallies count up once. They are counts of reports, never a score: scores are
+    // always shown as written. Skipped when the device asks for reduced motion.
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calm && window.requestAnimationFrame) {
+      document.querySelectorAll(".stats .stat b").forEach(function (el) {
+        var end = Number(el.textContent);
+        if (!(end > 0) || end !== Math.round(end)) return;
+        var t0 = null;
+        el.textContent = "0";
+        (function step(now) {
+          if (t0 === null) t0 = now;
+          var k = Math.min(1, (now - t0) / 700);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(step); else el.textContent = String(end);
+        })(performance.now());
+      });
+    }
     document.querySelectorAll("[data-print]").forEach(function (button) {
       button.hidden = false;
       button.addEventListener("click", function () { window.print(); });
