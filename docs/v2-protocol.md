@@ -145,8 +145,8 @@ sets (an earlier launch stopped at the manifest step, reading the wrong keys fil
 was scored). Fixed cut-off 0.5; 95% intervals.
 
 The job scripts are `deploy/jobs/voice_v2_eval.sh`, `voice_v2_asv21.sh` and `voice_v21_eval.sh`.
-Each expects `models/` as it was in its launch commit, so run it from that commit: f3265fa and
-d566195 are on the branch `eval/voice-v2`, 80fcb43 on `eval/voice-v2.1`. Keep both branches.
+Each expects `models/` as it was in its launch commit, so run it from that commit. Each launch
+commit has a tag named after its job, for example `jobs/voice_v21_eval-20261129T040043Z`.
 
 | Fresh test set | v1 false positives | v2.1 false positives | v1 / v2.1 true positives | Rule |
 |---|---|---|---|---|
