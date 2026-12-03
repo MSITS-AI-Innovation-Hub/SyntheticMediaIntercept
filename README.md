@@ -6,7 +6,7 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 
 ## What it looks like
 
-| Dashboard | Report (a real recording with room echo, wrongly flagged, and the report says so) |
+| Dashboard | Report (a real face with motion blur, wrongly flagged, and the report says so) |
 |---|---|
 | ![Dashboard: drop zone, case number and recent cases](docs/screenshots/dashboard-dark.png) | ![Report: score gauge, model scores, file examined and plain-language warnings](docs/screenshots/report-light.png) |
 | **Compare**: the same speech, clean and with echo | **About**: how often it wrongly flags real files |
@@ -102,6 +102,9 @@ compression, blur and low light, are in `docs/validation-statement.md` and
 ## Showcase
 
 - `docs/demo-pack.md` — seven clips with known results and a check that runs them through the live demo
+- `docs/showcase-deck/` — the 11 slides: open `index.html` in a browser (arrows to move, N for speaker
+  notes, T for the light theme, F for full screen), or `deeptrace-showcase.pdf` without a network
+- `docs/showcase-talk-script.md` — what to say on each slide, with shorter versions for less time
 - `docs/showcase-demo-script.md` — the three-minute demo, beat by beat, with fallbacks
 - `docs/showcase-qa.md` — likely questions and short answers, every figure measured
 

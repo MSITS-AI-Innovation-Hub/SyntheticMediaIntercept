@@ -495,6 +495,57 @@ white-space:nowrap;padding:0 .3rem 0 .45rem;background:var(--card);border-radius
 UI_CSS += COMPARE_CSS
 
 
+# Showcase polish: page-to-page fades, cards that rise in, hover states and a soft glow behind the
+# content. Screen only, so printing and saved PDFs are untouched, and all movement is skipped when
+# the device asks for reduced motion. Nothing here changes what a page says.
+POLISH_CSS = """
+@media screen{
+.content{background:radial-gradient(64rem 26rem at 72% -9rem,rgba(56,189,248,.08),transparent 70%),
+radial-gradient(40rem 22rem at 0% 110%,rgba(129,140,248,.05),transparent 70%)}
+.side nav a{position:relative;transition:color .15s,background .15s,border-color .15s}
+.side nav a[aria-current]::before{content:"";position:absolute;left:-.9rem;top:22%;bottom:22%;width:3px;
+border-radius:0 3px 3px 0;background:var(--accent)}
+.btn{transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(56,189,248,.32)}.btn:active{transform:translateY(0)}
+.stat,.frame,.nav a,.jump a,.btnlink,.iconbtn{transition:transform .18s,border-color .18s,box-shadow .18s,color .18s}
+.stat:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.js .frame:hover{transform:translateY(-2px) scale(1.02);z-index:1}
+.cases tr{transition:background .15s}
+.dropzone:hover .ico{transform:translateY(-3px)}.dropzone .ico{transition:transform .25s}
+progress{appearance:none;-webkit-appearance:none;border:0;border-radius:99px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;
+transition:width .3s}
+progress::-moz-progress-bar{background:var(--accent);border-radius:99px}
+.steps li.active{background:linear-gradient(90deg,transparent,rgba(56,189,248,.1),transparent) no-repeat;
+background-size:60% 100%;border-radius:8px}
+}
+@media (max-width:860px){.side nav a[aria-current]::before{display:none}}
+@media screen and (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+.side{view-transition-name:dt-side}.topbar{view-transition-name:dt-top}
+main>.card,main>section,main>form,main>.dash-hero,main>.hero>.card,main>.stats>.stat,main>.dash>*,main>.callout,
+.login-story,.login{animation:dt-rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+main>:nth-child(2),main>.stats>:nth-child(2),main>.hero>:nth-child(2),main>.dash>:nth-child(2),.login{animation-delay:.07s}
+main>:nth-child(3),main>.stats>:nth-child(3),main>.hero>:nth-child(3){animation-delay:.14s}
+main>:nth-child(4),main>.stats>:nth-child(4){animation-delay:.21s}
+main>:nth-child(n+5){animation-delay:.26s}
+.frames .frame{animation:dt-rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+.frames .frame:nth-child(2){animation-delay:.05s}.frames .frame:nth-child(3){animation-delay:.1s}
+.frames .frame:nth-child(4){animation-delay:.15s}.frames .frame:nth-child(5){animation-delay:.2s}
+.frames .frame:nth-child(6){animation-delay:.25s}.frames .frame:nth-child(7){animation-delay:.3s}
+.frames .frame:nth-child(n+8){animation-delay:.35s}
+.live:before{animation:dt-pulse 2.4s ease-out infinite}
+.steps li.active{animation:dt-sweep 1.6s linear infinite}
+}
+@keyframes dt-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes dt-pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%,100%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+@keyframes dt-sweep{from{background-position:-150% 0}to{background-position:250% 0}}
+"""
+UI_CSS += POLISH_CSS
+
+
 def _option(r: dict, picked: str) -> str:
     label, _ = BAND_LABELS.get(r["band"], BAND_LABELS["no_score"])
     score = "" if r["score"] is None else f" {r['score']:.3f}"
