@@ -144,6 +144,10 @@ Job `voice_v21_eval-20261129T040043Z` (commit 80fcb43) scored v2.1 and v1 once e
 sets (an earlier launch stopped at the manifest step, reading the wrong keys file, before any trial
 was scored). Fixed cut-off 0.5; 95% intervals.
 
+The job scripts are `deploy/jobs/voice_v2_eval.sh`, `voice_v2_asv21.sh` and `voice_v21_eval.sh`.
+Each expects `models/` as it was in its launch commit, so run it from that commit: f3265fa and
+d566195 are on the branch `eval/voice-v2`, 80fcb43 on `eval/voice-v2.1`. Keep both branches.
+
 | Fresh test set | v1 false positives | v2.1 false positives | v1 / v2.1 true positives | Rule |
 |---|---|---|---|---|
 | ASVspoof 2021 LA (1,915 real, 18,084 fake) | 25.8% (23.9-27.8) | **18.5%** (16.9-20.3) | 99.7% / 99.5% | pass |
