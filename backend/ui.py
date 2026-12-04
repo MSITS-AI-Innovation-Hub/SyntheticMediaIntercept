@@ -619,6 +619,7 @@ background:var(--card-2);color:var(--fg);text-decoration:none;border-left:3px so
 .clip-name{font-weight:600;line-height:1.3}
 .clip-res{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .clip-res b{font-size:.9rem}
+.clip-res .pill{white-space:nowrap}
 @media screen{.clip{transition:transform .18s,border-color .18s}.clip:hover{transform:translateY(-2px)}}
 @media (max-width:860px){
 .side{view-transition-name:none}
@@ -637,7 +638,8 @@ input[type=text],input[type=password],input[type=date],input[type=search],textar
 .demo .clips{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}
 }
 @media (max-width:420px){.demo .clips{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.55rem}
-.clip{padding:.7rem .75rem}.clip-name{font-size:.9rem}}
+.clip{padding:.7rem .75rem}.clip-name{font-size:.9rem}
+.clip-res{flex-direction:column;align-items:flex-start;gap:.35rem}.clip-res .pill{font-size:.7rem;padding-inline:.5rem}}
 @media print{.demo,.guest-note{display:none}}
 """
 UI_CSS += MOBILE_CSS
