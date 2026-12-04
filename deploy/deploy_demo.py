@@ -15,11 +15,15 @@ Usage: python deploy/deploy_demo.py up --user NAME --password-file FILE | update
       read -s P && printf '%s' "$P" > ~/.deeptrace_demo_password && chmod 600 ~/.deeptrace_demo_password
   update ships the current code to the running demo (same instance, CloudFront address and
     login), downloads the pinned models, restarts the service and runs a smoke test.
+    --guest-code-file FILE --guest-until 2026-12-05T06:00:00Z also turns on the guest link
+    /guest/<code> (for a QR code) until that UTC time; FILE holds the code, at least 16 letters
+    or digits. --public-url sets the address printed on report covers when this machine did
+    not run `up`.
   retire disables a named old CloudFront distribution and terminates a named old instance,
     leaving everything else (including the current demo's settings) alone.
 Needs AWS profile `deeptrace` and the network file %TEMP%/net.txt ("vpc subnet sg"), subnet2.txt for a 2nd AZ.
 """
-import io, json, os, secrets, sys, tarfile, tempfile, time
+import io, json, os, re, secrets, sys, tarfile, tempfile, time
 from pathlib import Path
 import boto3
 
@@ -195,6 +199,11 @@ cp -a /tmp/dt_new/. /opt/deeptrace/
 if [ -n "__PUBLIC_URL__" ]; then
   sed -i '/^DEEPTRACE_PUBLIC_URL=/d' /etc/deeptrace.env && echo "DEEPTRACE_PUBLIC_URL=__PUBLIC_URL__" >> /etc/deeptrace.env
 fi
+# The guest link behind the Showcase QR code, when asked for (idempotent).
+if [ -n "__GUEST_CODE__" ]; then
+  sed -i '/^DEEPTRACE_GUEST_CODE=/d;/^DEEPTRACE_GUEST_UNTIL=/d' /etc/deeptrace.env
+  printf 'DEEPTRACE_GUEST_CODE=%s\nDEEPTRACE_GUEST_UNTIL=%s\n' "__GUEST_CODE__" "__GUEST_UNTIL__" >> /etc/deeptrace.env
+fi
 export HF_HOME=/opt/deeptrace/hf PYTHONPATH=/opt/deeptrace
 /opt/deeptrace/venv/bin/python -c "
 from transformers import AutoModel, CLIPModel
@@ -217,8 +226,26 @@ echo UPDATE_DONE
 """
 
 
-def update():
+def _guest_settings(code_file: str | None, until: str | None) -> tuple[str, str]:
+    """The guest code and expiry, checked here so nothing odd reaches the server's shell."""
+    if not code_file and not until:
+        return "", ""
+    if not (code_file and until):
+        raise SystemExit("--guest-code-file and --guest-until go together")
+    code = Path(code_file).expanduser().read_text().strip()
+    if not re.fullmatch(r"[A-Za-z0-9]{16,128}", code):
+        raise SystemExit("the guest code must be 16 to 128 letters or digits")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", until):
+        raise SystemExit("--guest-until must look like 2026-12-05T06:00:00Z")
+    return code, until
+
+
+def update(guest_code_file: str | None = None, guest_until: str | None = None, public_url: str | None = None):
     """Ship the current code to the running demo; the address and login stay the same."""
+    guest_code, guest_until = _guest_settings(guest_code_file, guest_until)
+    if public_url and not re.fullmatch(r"https://[A-Za-z0-9.-]+", public_url):
+        raise SystemExit("--public-url must look like https://example.cloudfront.net")
+    url = public_url or (f"https://{state()['domain']}" if state().get("domain") else "")
     running = [i["InstanceId"] for r in ec2.describe_instances(Filters=[
         {"Name": "tag:Name", "Values": [NAME]}, {"Name": "instance-state-name", "Values": ["running"]}])["Reservations"]
         for i in r["Instances"]]
@@ -229,7 +256,8 @@ def update():
     s3.put_object(Bucket=BUCKET, Key="demo/app.tar.gz", Body=build_tar(), ServerSideEncryption="AES256")
     cid = ssm.send_command(InstanceIds=[iid], DocumentName="AWS-RunShellScript", TimeoutSeconds=600,
                            Parameters={"commands": [UPDATE_SCRIPT.replace("__BUCKET__", BUCKET).replace(
-                               "__PUBLIC_URL__", f"https://{state()['domain']}" if state().get("domain") else "")],
+                               "__PUBLIC_URL__", url).replace("__GUEST_CODE__", guest_code).replace(
+                               "__GUEST_UNTIL__", guest_until)],
                                        "executionTimeout": ["3600"]})["Command"]["CommandId"]
     print("update sent to", iid, "command", cid)
     while True:
@@ -307,12 +335,16 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("up"); p.add_argument("--user", required=True); p.add_argument("--password-file", required=True)
     p = sub.add_parser("retire"); p.add_argument("--instance", required=True); p.add_argument("--distribution", required=True)
-    for name in ("update", "down", "status"):
+    p = sub.add_parser("update"); p.add_argument("--guest-code-file"); p.add_argument("--guest-until")
+    p.add_argument("--public-url")
+    for name in ("down", "status"):
         sub.add_parser(name)
     a = ap.parse_args()
     if a.cmd == "up":
         up(a.user, a.password_file)
     elif a.cmd == "retire":
         retire(a.instance, a.distribution)
+    elif a.cmd == "update":
+        update(a.guest_code_file, a.guest_until, a.public_url)
     else:
-        {"update": update, "down": down, "status": status}[a.cmd]()
+        {"down": down, "status": status}[a.cmd]()
