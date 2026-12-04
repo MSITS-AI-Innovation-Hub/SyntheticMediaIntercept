@@ -7,6 +7,7 @@ Environment:
   DEEPTRACE_MAX_MB           max upload size, default 200
   DEEPTRACE_RETENTION_HOURS  demo mode only: reports older than this are deleted, default 24
   DEEPTRACE_DEMO             "1" shows the no-real-case-media banner and deletes the working copy
+                             (the playback copy stays with the report until the report is deleted)
   DEEPTRACE_COOKIE_SECURE    "0" only for local http testing; default "1"
   DEEPTRACE_ORIGIN_SECRET    if set, requests must carry a matching X-Origin-Verify header (CloudFront)
   DEEPTRACE_GUEST_CODE       if set, /guest/<code> signs a visitor in as "guest" with no password (for a QR code)
@@ -35,7 +36,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import report, report_html, ui
+from . import playback, report, report_html, ui
 from .ingest import AuditLog, sha256_of
 from .pipeline import analyze
 
@@ -154,8 +155,8 @@ def _purge() -> None:
 
 
 BANNER = ('<p class="banner"><b>Demonstration system.</b> Do not upload DPS data or real case media. '
-          'Scores are not validated for forensic use and are not a verdict. Uploads are deleted after analysis; '
-          'reports are deleted after 24 hours.</p>')
+          'Scores are not validated for forensic use and are not a verdict. Reports, and the copy of each '
+          'file kept for playback, are deleted after 24 hours.</p>')
 
 
 def _html(doc: str) -> HTMLResponse:
@@ -306,8 +307,20 @@ def _analyze_one(path: Path, ctx: dict) -> dict:
         return analyze(path, ctx, REPORTS)
 
 
+def _playback(rid: str) -> None:
+    """The copy a browser can play, made from the verified working copy after the analysis."""
+    d = REPORTS / rid
+    try:
+        f = json.loads((d / "report.json").read_text())["file"]
+        work = d / "working_copy" / (f.get("stored_as") or f["filename"])
+        playback.make(work, f.get("media") or {}, d, AuditLog(d / "audit.jsonl"))
+    except Exception as exc:  # playback is a convenience; the report stands without it
+        _audit("playback_copy_failed", report_id=rid, reason=f"{type(exc).__name__}: {exc}")
+
+
 def _finish(result: dict, user: str) -> str:
     rid = Path(result["files"]["report_json"]).parent.name
+    _playback(rid)
     if DEMO:
         shutil.rmtree(REPORTS / rid / "working_copy", ignore_errors=True)
         _audit("working_copy_deleted_demo_mode", report_id=rid)
@@ -321,7 +334,8 @@ _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
 EVENT_STEP = {"ingest": "hashed", "working_copy_created": "working_copy", "video_analysis": "video",
               "video_fallback": "video", "audio_analysis": "audio", "audio_fallback": "audio",
-              "report_generated": "report"}
+              "report_generated": "report", "playback_copy_created": "playback",
+              "playback_copy_failed": "playback"}
 
 
 def _run_job(jid: str, tmp: Path, path: Path, ctx: dict, user: str) -> None:
@@ -454,13 +468,29 @@ def report_json(request: Request, rid: str):
 
 @app.get("/report/{rid}", response_class=HTMLResponse)
 def report_view(request: Request, rid: str):
-    report = json.loads((_require(request, rid) / "report.json").read_text())
+    d = _require(request, rid)
+    report = json.loads((d / "report.json").read_text())
+    pb = playback.find(d)
     crumbs = f"DeepTrace / Cases / <b>{html.escape(report.get('file', {}).get('filename') or rid)}</b>"
     return _html(report_html.render_page(report, rid, _banner(), header=ui.shell_open(_user_from(request), "reports",
                                                                                          crumbs),
                                          extra_css=ui.UI_CSS, footer=ui.shell_close(),
                                          head_extra=ui.THEME_JS + "<script src='/static/report.js' defer></script>",
-                                         link=f"{PUBLIC_URL}/report/{rid}" if PUBLIC_URL else None))
+                                         link=f"{PUBLIC_URL}/report/{rid}" if PUBLIC_URL else None,
+                                         playback=({"url": f"/report/{rid}/media", "kind": pb["kind"],
+                                                    "mime": pb["mime"], "converted": pb["converted"]}
+                                                   if pb else None)))
+
+
+@app.get("/report/{rid}/media")
+def report_media(request: Request, rid: str):
+    """The playback copy, with byte ranges so a phone can seek in it."""
+    pb = playback.find(_require(request, rid))
+    if not pb:
+        raise HTTPException(404, "no playback copy")
+    return FileResponse(pb["path"], media_type=pb["mime"],
+                        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+                                 "Content-Disposition": "inline"})
 
 
 VISUAL_RE = re.compile(r"^visuals/(frames/f\d{2}\.jpg|spectrogram\.png)$")
