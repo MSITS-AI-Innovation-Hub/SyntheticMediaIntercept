@@ -12,7 +12,8 @@ viewer --HTTPS--> CloudFront (default certificate)
                      v  HTTP :8000, only from CloudFront's origin-facing IP list
                   EC2 c6i.xlarge (Ubuntu 22.04, IMDSv2 only, encrypted EBS, no SSH, no key pair)
                      FastAPI app: login, upload limit 100 MB, reports deleted after 24 h,
-                     working copy deleted right after analysis
+                     working copy deleted right after analysis; a copy for playing
+                     in the browser is kept with the report and deleted with it
 ```
 
 | Control | Demo state |
