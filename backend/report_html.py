@@ -759,7 +759,7 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
     body = _tier1(report, rid) + _tier2(report, rid)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         f"<title>DeepTrace report {_e(report['file'].get('sha256', '')[:12])}</title>"
         f"{head_extra}<style>{CSS}{extra_css}</style></head><body>{header}<main id='main'>{_cover(report, rid, link)}"
         f"{banner}{nav}"

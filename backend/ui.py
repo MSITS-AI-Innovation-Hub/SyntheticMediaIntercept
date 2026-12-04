@@ -182,6 +182,12 @@ MARK = ("<svg viewBox='0 0 32 32' aria-hidden='true'><defs><linearGradient id='m
         "stroke-linecap='round' stroke-linejoin='round'/></svg>")
 
 THEME_JS = "<script src='/static/theme.js'></script>"
+# viewport-fit=cover lets the phone tab bar sit above the iPhone home indicator (see MOBILE_CSS).
+VIEWPORT = "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
+HEAD_META = (VIEWPORT + "<meta name='theme-color' content='#0d131a' media='(prefers-color-scheme: dark)'>"
+             "<meta name='theme-color' content='#ffffff' media='(prefers-color-scheme: light)'>"
+             "<meta name='apple-mobile-web-app-title' content='DeepTrace'><meta name='format-detection' "
+             "content='telephone=no'>")
 SUN = ("<svg class='ico i-sun' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='4'/>"
        "<path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>")
 MOON = ("<svg class='ico i-moon' viewBox='0 0 24 24' aria-hidden='true'>"
@@ -246,12 +252,14 @@ def icon(name: str) -> str:
 
 def shell_open(user: str | None, active: str = "", crumbs: str = "") -> str:
     """Sidebar and top bar around a signed-in page; close with shell_close()."""
-    links = (("dashboard", "/", "Dashboard", "dashboard"), ("new", "/#new", "New analysis", "new"),
-             ("reports", "/reports", "Cases", "cases"), ("compare", "/compare", "Compare", "compare"),
-             ("about", "/about", "About", "about"))
+    links = (("dashboard", "/", "Dashboard", "Home", "dashboard"), ("new", "/#new", "New analysis", "New", "new"),
+             ("reports", "/reports", "Cases", "Cases", "cases"), ("compare", "/compare", "Compare", "Compare", "compare"),
+             ("about", "/about", "About", "About", "about"))
     current = " aria-current='page'"
-    nav = "".join(f"<a href='{href}'{current if key == active else ''}>{icon(ico)}{label}</a>"
-                  for key, href, label, ico in links)
+    # On phones the nav becomes a tab bar along the bottom, with the short labels.
+    nav = "".join(f"<a href='{href}'{current if key == active else ''}>{icon(ico)}<span class='full'>{label}</span>"
+                  f"<span class='short' aria-hidden='true'>{short}</span></a>"
+                  for key, href, label, short, ico in links)
     return ("<a class='skip' href='#main'>Skip to content</a><div class='app'><aside class='side'>"
             "<a class='brand' href='/'>" + MARK
             + "<span>DeepTrace<small>Media forensics</small></span></a>"
@@ -272,15 +280,14 @@ def layout(title: str, body: str, user: str | None = None, banner: str = "", act
     inner = f"<main id='main'>{banner}{body}</main>"
     page = (shell_open(user, active, crumbs) + inner + shell_close()) if user else inner
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{_e(title)} · DeepTrace</title>{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style>{js}</head><body>"
+            f"{HEAD_META}<title>{_e(title)} · DeepTrace</title>{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style>{js}</head><body>"
             f"{page}</body></html>")
 
 
 def login_page(banner: str, message: str = "") -> str:
     msg = f"<p class='error' role='alert'>{_e(message)}</p>" if message else ""
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-            "<meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in · DeepTrace</title>"
+            f"{HEAD_META}<title>Sign in · DeepTrace</title>"
             f"{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style></head><body><span class='corner'>{TOGGLE}</span>"
             "<main id='main' class='login-wrap'><div class='login-split'><div class='login-story'>"
             f"<a class='brand' href='/about'>{MARK}<span>DeepTrace<small>Media forensics</small></span></a>"
@@ -299,6 +306,16 @@ def login_page(banner: str, message: str = "") -> str:
             "<p class='small center'>Every analysis is hashed and logged for chain of custody. "
             "<a href='/about'>What is DeepTrace?</a></p>"
             "</div></div></main></body></html>")
+
+
+def guest_page() -> str:
+    """Shown for a moment after the guest link: sets nothing itself, the response carries the cookie."""
+    return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+            f"{HEAD_META}<meta http-equiv='refresh' content='0;url=/'><title>Signing in · DeepTrace</title>"
+            f"{THEME_JS}<style>{BASE_CSS}{UI_CSS}</style></head><body><main id='main' class='login-wrap'>"
+            f"<div class='login center'><a class='brand' href='/'>{MARK}<span>DeepTrace<small>Media forensics</small>"
+            "</span></a><p class='lead'>Signing you in as a guest…</p><p><a class='btn' href='/'>Continue</a></p>"
+            "</div></main></body></html>")
 
 
 def _field(name: str, label: str, hint: str) -> str:
@@ -386,7 +403,47 @@ HERO = ("<section class='dash-hero'><div class='hero-copy'><p class='eyebrow'>Me
         f"<div class='hero-mark' aria-hidden='true'>{MARK}<span class='scan'></span></div></section>")
 
 
-def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, allowed: set[str]) -> str:
+def _clip_name(filename: str | None) -> str:
+    """'03-real-face-motion-blur.mp4' -> 'Real face motion blur'."""
+    stem = (filename or "").rsplit(".", 1)[0].lstrip("0123456789").lstrip("-_ ").replace("-", " ").replace("_", " ")
+    return (stem[:1].upper() + stem[1:]) or (filename or "")
+
+
+def demo_clips(rows: list[dict]) -> str:
+    """The Showcase clips (case numbers DEMO-01 to DEMO-07), as cards a visitor can open on a phone.
+    Each shows the result and score its report recorded, nothing more."""
+    demo = sorted((r for r in rows if str(r.get("case") or "").upper().startswith("DEMO-")), key=lambda r: r["case"])
+    if not demo:
+        return ""
+    seen, cards = set(), []
+    for r in demo:
+        if r["case"] in seen:
+            continue
+        seen.add(r["case"])
+        label, cls = BAND_LABELS.get(r["band"], BAND_LABELS["no_score"])
+        score = "" if r["score"] is None else f"{r['score']:.3f}"
+        kind = "voice" if str(r.get("file") or "").lower().endswith((".wav", ".mp3", ".m4a")) else "face"
+        cards.append(f"<a class='clip {cls}' href='/report/{_e(r['rid'])}'><span class='clip-top'>"
+                     f"<span class='clip-id'>{_e(r['case'])}</span><span class='clip-kind'>{kind}</span></span>"
+                     f"<span class='clip-name'>{_e(_clip_name(r['file']))}</span>"
+                     f"<span class='clip-res'><span class='pill {cls}'>{_e(label)}</span>"
+                     f"<b class='mono'>{score}</b></span></a>")
+    return ("<section class='card demo'><h2>Demo clips</h2><p class='lead'>Seven clips we know the answer to, "
+            "already analysed. Open one to see its full report, including the one the system gets wrong.</p>"
+            f"<div class='clips'>{''.join(cards)}</div></section>")
+
+
+def _guest_note(until: float) -> str:
+    from datetime import datetime, timezone
+    dt = datetime.fromtimestamp(until, timezone.utc)
+    when = f"{dt.day} {dt:%b, %H:%M} UTC"
+    return ("<p class='guest-note'><b>You are signed in as a guest</b> until " + _e(when) + ". Open a demo clip "
+            "below, or analyse a short clip of your own. Please don't upload real case media or anything personal: "
+            "other visitors can see the reports here.</p>")
+
+
+def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, allowed: set[str],
+                   guest_until: float | None = None) -> str:
     def count(band: str) -> int:
         return sum(1 for r in rows if r["band"] == band)
     stats = (("", len(rows), "Analyses"), ("flag", count("flagged_at_fixed_0.5"), "Flagged"),
@@ -394,9 +451,10 @@ def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, all
     cards = "".join(f"<div class='stat {cls}'><span>{label}</span><b>{n}</b></div>" for cls, n, label in stats)
     recent = ("<section class='card'><h2>Recent cases</h2>" + _table(rows[:6], "No analyses yet.", compact=True)
               + ("<p class='small'><a href='/reports'>All cases</a></p>" if rows else "") + "</section>")
+    note = _guest_note(guest_until) if guest_until else ""
     return layout("Dashboard", (
-        HERO +
-        f"<div class='stats'>{cards}</div><div class='dash'><div>{upload_card(max_bytes, allowed)}</div>"
+        note + HERO +
+        f"<div class='stats'>{cards}</div>{demo_clips(rows)}<div class='dash'><div>{upload_card(max_bytes, allowed)}</div>"
         f"{recent}</div>"), user=user, banner=banner, active="dashboard", script=True,
         crumbs="DeepTrace / <b>Dashboard</b>")
 
@@ -544,6 +602,45 @@ main>:nth-child(n+5){animation-delay:.26s}
 @keyframes dt-sweep{from{background-position:-150% 0}to{background-position:250% 0}}
 """
 UI_CSS += POLISH_CSS
+
+# Phones: the nav becomes a tab bar along the bottom (thumb reach), form fields use 16px text so
+# iPhone Safari does not zoom in on focus, and nothing sits under the home indicator.
+MOBILE_CSS = """
+.side nav a .short{display:none}
+.guest-note{margin:0 0 1rem;padding:.75rem 1rem;border-radius:12px;border:1px solid rgba(56,189,248,.35);
+background:rgba(56,189,248,.08);font-size:.9rem}
+.demo .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.75rem;margin-top:.4rem}
+.clip{display:flex;flex-direction:column;gap:.45rem;padding:.85rem .95rem;border:1px solid var(--line);border-radius:12px;
+background:var(--card-2);color:var(--fg);text-decoration:none;border-left:3px solid var(--line-strong);min-width:0}
+.clip.flag{border-left-color:var(--flag)}.clip.ok{border-left-color:var(--ok)}.clip.warn{border-left-color:var(--warn)}
+.clip:hover{border-color:var(--accent)}
+.clip-top{display:flex;justify-content:space-between;font:600 .7rem var(--mono);letter-spacing:.08em;color:var(--muted)}
+.clip-kind{text-transform:uppercase}
+.clip-name{font-weight:600;line-height:1.3}
+.clip-res{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.clip-res b{font-size:.9rem}
+@media screen{.clip{transition:transform .18s,border-color .18s}.clip:hover{transform:translateY(-2px)}}
+@media (max-width:860px){
+.side{view-transition-name:none}
+.side nav{position:fixed;left:0;right:0;bottom:0;z-index:30;order:0;width:auto;display:grid;
+grid-template-columns:repeat(5,minmax(0,1fr));gap:.15rem;padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom));
+background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.side nav a{flex-direction:column;justify-content:center;gap:.18rem;padding:.4rem .1rem;font-size:.68rem;font-weight:600;
+text-align:center;border-radius:10px;min-height:3rem}
+.side nav a .ico{width:1.35rem;height:1.35rem}
+.side nav a .full{display:none}.side nav a .short{display:inline}
+.side nav a[aria-current]{background:rgba(56,189,248,.12);border-color:transparent;color:var(--accent)}
+main{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+.side{padding-top:calc(.55rem + env(safe-area-inset-top))}
+input[type=text],input[type=password],input[type=date],input[type=search],textarea,select{font-size:16px}
+.btn{min-height:2.75rem}
+.demo .clips{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}
+}
+@media (max-width:420px){.demo .clips{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.55rem}
+.clip{padding:.7rem .75rem}.clip-name{font-size:.9rem}}
+@media print{.demo,.guest-note{display:none}}
+"""
+UI_CSS += MOBILE_CSS
 
 
 def _option(r: dict, picked: str) -> str:
