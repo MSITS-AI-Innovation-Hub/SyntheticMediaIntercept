@@ -222,7 +222,8 @@ STATEMENT_FIELDS = (
 DATE_FIELDS = {"request_date", "date_collected"}
 STEPS = (("upload", "Uploading the file"), ("hashed", "SHA-256 fingerprint recorded"),
          ("working_copy", "Working copy made and verified"), ("video", "Video checked by the face model"),
-         ("audio", "Audio checked by the voice model"), ("report", "Report written"))
+         ("audio", "Audio checked by the voice model"), ("report", "Report written"),
+         ("playback", "Playable copy made for the report page"))
 BAND_LABELS = {"flagged_at_fixed_0.5": ("Flagged", "flag"), "inconclusive": ("Inconclusive", "warn"),
                "not_flagged": ("Not flagged", "ok"), "no_score": ("No score", "muted")}
 
@@ -439,7 +440,7 @@ def _guest_note(until: float) -> str:
     when = f"{dt.day} {dt:%b, %H:%M} UTC"
     return ("<p class='guest-note'><b>You are signed in as a guest</b> until " + _e(when) + ". Open a demo clip "
             "below, or analyse a short clip of your own. Please don't upload real case media or anything personal: "
-            "other visitors can see the reports here.</p>")
+            "other visitors can see the reports here and play the files.</p>")
 
 
 def dashboard_page(user: str, banner: str, rows: list[dict], max_bytes: int, allowed: set[str],
@@ -479,6 +480,8 @@ AUDIT_LABELS = {
     "visuals_failed": "Frame thumbnails or spectrogram could not be made",
     "previous_report_archived": "Earlier report of this file archived",
     "report_generated": "Report written and its SHA-256 recorded",
+    "playback_copy_created": "Copy for playing in a browser made from the working copy and hashed",
+    "playback_copy_failed": "Copy for playing in a browser could not be made",
 }
 
 

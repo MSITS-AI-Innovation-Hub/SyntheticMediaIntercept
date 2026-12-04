@@ -15,7 +15,7 @@
   var progressError = document.getElementById("progress-error");
   var maxBytes = Number(form.dataset.maxBytes);
   var allowed = form.dataset.allowed.split(",");
-  var order = ["upload", "hashed", "working_copy", "video", "audio", "report"];
+  var order = ["upload", "hashed", "working_copy", "video", "audio", "report", "playback"];
 
   function size(n) {
     return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
