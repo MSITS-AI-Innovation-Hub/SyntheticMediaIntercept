@@ -702,8 +702,9 @@ def _post_freeze(pf: dict | None, replaced: bool = False) -> str:
     v1_note = ("<div class='callout info'>The audio results in this section are for voice model v1, which v2.1 "
                "replaced on 2026-11-29; v2.1's results are under Known error rates.</div>") if replaced else ""
     parts = ["<details class='fold' id='post-freeze' open><summary>"
-             f"<h3>Added after the freeze ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>"
-             "<span class='small'>field conditions, real-world audio and further test sets</span></summary>",
+             f"<h3>Later tests, on harder files ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>"
+             "<span class='small'>blur, compression, low light, real-world audio and further test sets. Run after "
+             "the main results were locked, each with its plan written first</span></summary>",
              f"<p class='small'>{_e(pf.get('note'))}</p>", v1_note]
     for key, title in POST_FREEZE_SECTIONS:
         for label, rows in (pf.get(key) or {}).items():
@@ -774,7 +775,7 @@ def _tier2(report: dict, rid: str | None) -> str:
 
 
 JUMPS = (("summary", "Summary"), ("frames", "Frames"), ("audio", "Voice"), ("timeline", "Timeline"),
-         ("technical", "How it was reached"), ("error-rates", "Error rates"), ("post-freeze", "After the freeze"),
+         ("technical", "How it was reached"), ("error-rates", "Error rates"), ("post-freeze", "Later tests"),
          ("custody", "Chain of custody"))
 
 

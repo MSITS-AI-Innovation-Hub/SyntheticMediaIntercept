@@ -6,7 +6,15 @@ import boto3
 
 S = boto3.Session(profile_name="deeptrace", region_name="us-east-1")
 ssm = S.client("ssm")
-iid = json.loads((Path(tempfile.gettempdir()) / "deeptrace_demo_state.json").read_text())["instance"]
+state = Path(tempfile.gettempdir()) / "deeptrace_demo_state.json"
+if state.exists():
+    iid = json.loads(state.read_text())["instance"]
+else:  # not the machine that ran `up`: the one running instance tagged deeptrace-demo
+    running = [i["InstanceId"] for r in S.client("ec2").describe_instances(Filters=[
+        {"Name": "tag:Name", "Values": ["deeptrace-demo"]}, {"Name": "instance-state-name", "Values": ["running"]}])[
+        "Reservations"] for i in r["Instances"]]
+    assert len(running) == 1, f"running demo instances: {running}"
+    iid = running[0]
 cid = ssm.send_command(InstanceIds=[iid], DocumentName="AWS-RunShellScript",
                        Parameters={"commands": [sys.argv[1]]})["Command"]["CommandId"]
 for _ in range(30):

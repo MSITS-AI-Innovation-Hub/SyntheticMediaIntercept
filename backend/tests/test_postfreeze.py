@@ -65,7 +65,7 @@ def test_report_shows_post_freeze_section_and_frozen_file_is_untouched(tmp_path,
                             {"overall_score": None, "decision_band": "no_score", "breakdown": {}},
                             {"checks": []})
     page = report_html.render_page(r)
-    assert "Added after the freeze (2026-11-26)" in page
+    assert "Later tests, on harder files (2026-11-26)" in page
     assert "Video model under field conditions: RTFS-10k test" in page and "480p, H.264 CRF 30" in page
     assert "Audio model on further test sets: In-the-Wild" in page
     assert frozen.read_bytes() == before

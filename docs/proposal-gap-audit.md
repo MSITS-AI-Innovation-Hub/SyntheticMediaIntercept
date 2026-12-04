@@ -1,5 +1,9 @@
 # DeepTrace: proposal gap audit
 
+> **Historical document.** Kept as written on 2026-11-25. Some rows are out of date: the voice model
+> has since been trained and replaced (v2.1, `docs/v2-protocol.md`). For the current state see the README
+> and `docs/validation-statement.md`.
+
 Audit date: 2026-11-24, updated 2026-11-25. Results frozen: 2026-11-26 (planned 2026-11-29). Showcase: 2026-12-04.
 Every number is labelled **measured** (observed on a held-out set), **target** (proposal goal) or **projected** (estimate). Nothing here is claimed to be courtroom-ready or validated for forensic use. Scores remain `uncalibrated_poc_score` unless a calibration map is fitted and stated.
 

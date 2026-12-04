@@ -760,7 +760,7 @@ def _rates_chart(summary: dict) -> str:
             rows[group].append((label, m))
     if not any(rows.values()):
         return "<p class='empty'>No measured error rates are bundled with this build.</p>"
-    titles = {"built": "On the data it was built for", "away": "Away from it, tested after the freeze"}
+    titles = {"built": "On the data it was built for", "away": "Away from it, on harder files tested later"}
     bars, table = [], []
     for group in ("built", "away"):
         if rows[group]:

@@ -8,9 +8,9 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 
 | Dashboard | Report (a real face with motion blur, wrongly flagged, and the report says so) |
 |---|---|
-| ![Dashboard: drop zone, case number and recent cases](docs/screenshots/dashboard-dark.png) | ![Report: score gauge, model scores, file examined and plain-language warnings](docs/screenshots/report-light.png) |
+| ![Dashboard: the seven demo clips with their results and scores](docs/screenshots/dashboard-dark.png) | ![Report: score gauge, model scores, file examined, and the clip playing with each scored frame marked under it](docs/screenshots/report-light.png) |
 | **Compare**: the same speech, clean and with echo | **About**: how often it wrongly flags real files |
-| ![Two reports side by side: 0.020 not flagged next to 0.997 flagged](docs/screenshots/compare-dark.png) | ![Bar chart of false-positive rates, on the data it was built for and away from it](docs/screenshots/about-chart-light.png) |
+| ![Two reports side by side: a real face at 0.004, not flagged, next to the same face with motion blur at 0.989, flagged](docs/screenshots/compare-dark.png) | ![Bar chart of false-positive rates, on the data it was built for and away from it](docs/screenshots/about-chart-light.png) |
 
 - **Upload** a video or audio file with its case number; the file is fingerprinted (SHA-256) on arrival and
   analysed on a hash-verified working copy. Live progress shows each step.
@@ -18,6 +18,12 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
   this kind of file, frames or waveform and spectrogram, a timeline) and the technical detail for analysts
   (score breakdown, flagged moments, known error rates, chain of custody, SWGDE 18-Q-002 record). Print or
   save as PDF.
+- **Play the file** on its report, with each model's scores marked under it on the same clock. While it
+  plays, the scored frame lights up and the readout shows the score for that moment. Files browsers can't
+  play are converted for viewing only; the analysis always uses the original.
+- **Play the file** on its report, with each model's scores marked under it on the same clock. While it
+  plays, the scored frame lights up and the readout shows the score for that moment. Files browsers can't
+  play are converted for viewing only; the analysis always uses the original.
 - **Compare** two reports side by side, for example a clip and a compressed or blurred copy of it.
 - **Cases** list with search, an **audit log** per file, and an **About** page that is open without
   signing in.
@@ -34,13 +40,12 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 - `backend/` — the pipeline (`pipeline.py`, `ingest.py`, `video_clip.py`, `audio_trained.py`, `scoring.py`),
   the reports (`report.py`, `report_html.py`) and the web service (`web.py`, `ui.py`, `static/`)
 - `models/` — trained heads, their configs and `registry.json` (pinned backbones, file hashes)
-- `scripts/` — training, benchmarks, the post-freeze summary and the demo pack
+- `scripts/` — training, benchmarks, the summary of the later tests and the demo pack
 - `deploy/` — AWS: the demo (`deploy_demo.py`) and one-off GPU/CPU jobs (`gpu_job.py`, `jobs/`)
 - `docs/` — validation statement, evaluation protocols, run records (`benchmarks/`), standards notes
 - `tests/` — end-to-end checks; unit tests are in `backend/tests/`
 - `data/` — datasets (never commit real case media; `data/raw` is git-ignored except the placeholder)
 - `reports/` — where reports are written (git-ignored; `DEEPTRACE_REPORTS` changes it)
-- `frontend/` — the Weeks 1-4 static upload page, no longer used: the web service serves its own pages
 
 ## Quickstart
 
@@ -76,28 +81,50 @@ Re-analysing a file keeps the earlier report under `previous/`.
 
 | Stream | Model | Weights |
 |---|---|---|
-| Video | Frozen CLIP ViT-L/14 face-crop features + logistic head, Platt scaled | `models/clip_ml_head.npz` |
-| Audio | Voice v2.1: frozen wav2vec2 XLS-R 300M (layers 3, 6, 9) + logistic head, ASVspoof 2019 LA and In-the-Wild training speakers with degraded copies | `models/audio_w2v2_head.npz` |
+| Video | Pretrained CLIP ViT-L/14 (frozen, not retrained) on face crops + trained logistic head, Platt scaled | `models/clip_ml_head.npz` |
+| Audio | Voice v2.1: pretrained wav2vec2 XLS-R 300M (frozen; layers 3, 6, 9) + trained logistic head, ASVspoof 2019 LA and In-the-Wild training speakers with degraded copies | `models/audio_w2v2_head.npz` |
 
 Pretrained backbones are pinned to exact Hugging Face revisions and listed
 in `models/registry.json`. If a trained model cannot run, the pipeline falls
 back to the heuristic baseline and records why; heuristic scores never set
 the result when a trained model scored the file.
 
-Measured error rates, with 95% confidence intervals and the sources the
-models never saw, are in `docs/benchmarks/validation_summary.json` and in
-every report. In short: the video model meets the 85% accuracy / <10% FPR
-targets as point estimates only on sources it was trained on, and on the
-independent Celeb-DF v2 test it flags 70% of real videos (accuracy 73%,
-AUC 0.82). The first voice model (v1) met them on ASVspoof 2019 LA but flagged
-44.2% of real recordings in In-the-Wild after the freeze. Voice v2.1, retrained
-under a protocol written first (`docs/v2-protocol.md`), replaced it: on two test
-sets no model had seen it wrongly flags 18.5% and 16.0% of real recordings
-(v1: 25.8% and 22.0%) while catching 99.5%+ of fakes. That still misses the 10%
-target, and real GSM phone audio is flagged 71% of the time. Post-freeze results, including the video model under
-compression, blur and low light, are in `docs/validation-statement.md` and
-`docs/benchmarks/post_freeze_results.json`. The methodology and the full history are in
-`docs/week5-status.md`; Weeks 1-4 are in `docs/week1-4-status.md`.
+### How accurate is it?
+
+It depends on what the file looks like, and every report says so. The targets were at least 85%
+accuracy and under 10% of real files wrongly flagged.
+
+| Test | Accuracy | Real files wrongly flagged |
+|---|---|---|
+| Faces, on the kinds of video it was trained on (FaceForensics++, DFD, RTFS-10k test sets) | 93-96% | 2-9% |
+| Faces, on a dataset it never saw in training (Celeb-DF v2) | 73% | 70% |
+| Faces, the same test videos clean vs. heavily compressed to 360p (RTFS-10k test) | 95% vs. 67% | 7% vs. 53% |
+| Voices (v2.1), phone and internet-call audio (ASVspoof 2021 LA) | catches 99.5% of fakes | 18.5% |
+| Voices (v2.1), a fresh sample of voice deepfakes (ASVspoof 2021 DF) | catches 99.8% of fakes | 16.0% |
+| Voices (v2.1), real GSM mobile-phone audio | | 71% |
+
+So the face model meets the targets on the kind of video it learned from, and neither model
+meets them yet on unfamiliar or degraded media. A deepfake detector that is only tested on its own kind of data looks better
+than it is; we tested it on the hard cases on purpose, and the report prints these numbers next
+to every result so a flag on a blurry or phone-quality file is read as weak evidence.
+
+**Why the word "frozen" appears.** It means two things here:
+
+- *Frozen models.* The large pretrained networks (CLIP for faces, wav2vec2 for voices) are used
+  as they are, and only a small classifier on top was trained. That keeps training cheap and the
+  models reproducible.
+- *Frozen results.* On 2026-11-26 the test results were locked, and a test fails if anyone edits
+  them. Everything measured after that date, such as the compression, blur and low-light tests
+  and the voice v2.1 model, is kept in a separate file (`docs/benchmarks/post_freeze_results.json`)
+  with its plan written before it was run. That is what stops anyone tuning the model on the test
+  data until the numbers look good.
+
+**What would raise accuracy next:** retraining the face model on blurred, compressed and dark
+video, and the voice model on more phone audio, each under a test plan written first.
+
+Full figures with 95% confidence intervals: `docs/validation-statement.md` and
+`docs/benchmarks/validation_summary.json`. The methodology and the full history are in
+`docs/week5-status.md` and `docs/v2-protocol.md`; Weeks 1-4 are in `docs/week1-4-status.md`.
 
 ## Showcase
 
@@ -106,6 +133,7 @@ compression, blur and low light, are in `docs/validation-statement.md` and
   notes, T for the light theme, F for full screen), or `deeptrace-showcase.pdf` without a network
 - `docs/showcase-talk-script.md` — what to say on each slide, with shorter versions for less time
 - `docs/showcase-demo-script.md` — the three-minute demo, beat by beat, with fallbacks
+- `docs/live-demo-guide.md` — everything on the demo's screens and how it works underneath, for whoever presents it
 - `docs/showcase-qa.md` — likely questions and short answers, every figure measured
 
 The live demo needs a sign-in; ask the team for the link.
