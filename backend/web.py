@@ -9,6 +9,9 @@ Environment:
   DEEPTRACE_DEMO             "1" shows the no-real-case-media banner and deletes the working copy
   DEEPTRACE_COOKIE_SECURE    "0" only for local http testing; default "1"
   DEEPTRACE_ORIGIN_SECRET    if set, requests must carry a matching X-Origin-Verify header (CloudFront)
+  DEEPTRACE_GUEST_CODE       if set, /guest/<code> signs a visitor in as "guest" with no password (for a QR code)
+  DEEPTRACE_GUEST_UNTIL      when that link stops working, UTC, e.g. 2026-12-05T06:00:00Z (required with the code)
+  DEEPTRACE_GUEST_RUNS       analyses a guest may start per hour from one address, default 6
 
 Not a production system. It has one login realm, no per-user case separation and no
 malware scanning. See docs/aws-deployment-design.md for what a DPS deployment would add.
@@ -25,6 +28,7 @@ import re
 import shutil
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
@@ -53,6 +57,23 @@ app = FastAPI(title="DeepTrace", docs_url=None, redoc_url=None, openapi_url=None
 ORIGIN_SECRET = os.environ.get("DEEPTRACE_ORIGIN_SECRET", "")
 # The demo's public address, for the report link printed on a report's cover; empty: no link.
 PUBLIC_URL = os.environ.get("DEEPTRACE_PUBLIC_URL", "").rstrip("/")
+GUEST_USER = "guest"
+GUEST_RUNS = int(os.environ.get("DEEPTRACE_GUEST_RUNS", "6"))
+_guest_runs: dict[str, list[float]] = {}
+_guest_lock = threading.Lock()
+
+
+def _guest_until() -> float | None:
+    """When the guest link expires, or None when there is no usable guest link.
+    A code shorter than 16 characters is treated as no code, so a guessable one never works."""
+    code = os.environ.get("DEEPTRACE_GUEST_CODE", "")
+    until = os.environ.get("DEEPTRACE_GUEST_UNTIL", "")
+    if len(code) < 16 or not until:
+        return None
+    try:
+        return datetime.fromisoformat(until.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp()
+    except ValueError:
+        return None
 
 
 @app.middleware("http")
@@ -172,7 +193,8 @@ def index(request: Request):
     user = _user_from(request)
     if not user:
         return _login_form()
-    return _html(ui.dashboard_page(user, _banner(), _all_summaries(), MAX_BYTES, ALLOWED))
+    return _html(ui.dashboard_page(user, _banner(), _all_summaries(), MAX_BYTES, ALLOWED,
+                                   guest_until=_guest_until() if user == GUEST_USER else None))
 
 
 def _client_ip(request: Request) -> str:
@@ -221,6 +243,54 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
     r.set_cookie("dt_session", _sign(username, int(now + 3600)), httponly=True, secure=SECURE,
                  samesite="strict", max_age=3600)
     return r
+
+
+def _recent_fails(ip: str, now: float) -> int:
+    with _fails_lock:
+        return len([t for t in _fails.get(ip, []) if now - t < 900])
+
+
+def _record_fail(ip: str, now: float) -> None:
+    with _fails_lock:
+        _fails[ip] = [t for t in _fails.get(ip, []) if now - t < 900] + [now]
+
+
+@app.get("/guest/{code}")
+def guest(request: Request, code: str):
+    """The link behind the Showcase QR code: signs the visitor in as "guest" until the link expires.
+
+    It answers with a page that moves on to the dashboard itself rather than a redirect, so the
+    strict session cookie is sent on the next request even when the link was opened from a camera
+    app. Wrong codes count towards the same rate limit as wrong passwords."""
+    ip = _client_ip(request)
+    now = time.time()
+    if _recent_fails(ip, now) >= 5:
+        _audit("login_blocked_rate_limit", ip=ip)
+        raise HTTPException(429, "too many attempts; wait 15 minutes")
+    until = _guest_until()
+    expected = os.environ.get("DEEPTRACE_GUEST_CODE", "")
+    if until is None or not hmac.compare_digest(code.encode(), expected.encode()) or now >= until:
+        _record_fail(ip, now)
+        _audit("guest_link_refused", ip=ip, expired=bool(until and now >= until))
+        return _login_form("This guest link is not valid or has expired. Ask the team for a sign-in.")
+    _audit("login_guest_link", ip=ip)
+    exp = int(min(now + 2 * 3600, until))
+    r = _html(ui.guest_page())
+    r.set_cookie("dt_session", _sign(GUEST_USER, exp), httponly=True, secure=SECURE, samesite="strict",
+                 max_age=max(1, exp - int(now)))
+    return r
+
+
+def _guest_allowance(request: Request) -> None:
+    """Guests share one open account, so each address may start only a few analyses an hour."""
+    ip = _client_ip(request)
+    now = time.time()
+    with _guest_lock:
+        runs = [t for t in _guest_runs.get(ip, []) if now - t < 3600]
+        if len(runs) >= GUEST_RUNS:
+            _audit("guest_upload_limited", ip=ip)
+            raise HTTPException(429, f"guests can analyse {GUEST_RUNS} files an hour; try again later")
+        _guest_runs[ip] = runs + [now]
 
 
 @app.post("/logout")
@@ -326,6 +396,8 @@ async def analyze_upload(request: Request, media: UploadFile = File(...), mode: 
     user = _user_from(request)
     if not user:
         raise HTTPException(401, "sign in first")
+    if user == GUEST_USER:
+        _guest_allowance(request)
     ext = Path(media.filename or "").suffix.lower()
     if ext not in ALLOWED:
         raise HTTPException(400, f"unsupported type {ext!r}; allowed: {sorted(ALLOWED)}")
