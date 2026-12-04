@@ -175,7 +175,9 @@
         cur[lane] = w;
         c.className = "pl-chip" + (w ? " " + band(w[2]) : "");
         c.querySelector("span").textContent = c.dataset.name + (w && points[lane] ? " · frame at " + w[0].toFixed(1) + " s" : "");
-        c.querySelector("b").textContent = w ? w[2].toFixed(3) : "not scored yet";
+        // Before a frame model's first frame nothing is scored yet; a gap between voice windows, or
+        // the end of a file past the last window, was never scored.
+        c.querySelector("b").textContent = w ? w[2].toFixed(3) : points[lane] ? "not scored yet" : "not scored here";
       });
       bars.forEach(function (b) {
         var w = cur[b.parentNode.dataset.lane];
