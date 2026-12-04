@@ -178,10 +178,10 @@ background:var(--card);font-size:.78rem;color:var(--muted);transition:border-col
 .pl-name{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .pl-bar{position:relative;height:1.9rem;border-radius:8px;background:var(--lane,rgba(255,255,255,.04));
 border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:manipulation}
-.pl-bar i{position:absolute;top:4px;bottom:4px;border-radius:4px;opacity:.75;transition:opacity .15s,transform .15s}
+.pl-bar i{position:absolute;top:4px;bottom:4px;min-width:4px;border-radius:4px;opacity:.75;transition:opacity .15s,transform .15s}
 .pl-bar i+i{box-shadow:-2px 0 0 var(--card)}
 .pl-bar i.ok{background:var(--ok)}.pl-bar i.warn{background:var(--warn)}.pl-bar i.flag{background:var(--flag)}
-.pl-bar i:hover,.pl-bar i.on{opacity:1}.pl-bar i.on{transform:scaleY(1.12)}
+.pl-bar i:hover,.pl-bar i.on{opacity:1}.pl-bar i.on{transform:scaleY(1.12);box-shadow:0 0 0 2px var(--fg)}
 .pl-ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--fg);pointer-events:none;
 box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(56,189,248,.8)}
 .pl-axis{display:flex;justify-content:space-between;margin-left:4.2rem;font:.72rem var(--mono);color:var(--muted)}
@@ -532,7 +532,8 @@ def _player(report: dict, pb: dict | None) -> str:
             for a, b, sc in segments if a < end)
         rows.append(f"<div class='pl-lane'><span class='pl-name'>{_e(name.capitalize())}</span>"
                     f"<div class='pl-bar' data-lane='{_e(name)}'>{marks}<span class='pl-ph' hidden></span></div></div>")
-    chips = "".join(f"<span class='pl-chip' data-lane='{_e(n)}'><span>{_e(n.capitalize())} now</span><b>–</b></span>"
+    chips = "".join(f"<span class='pl-chip' data-lane='{_e(n)}' data-name='{_e(n.capitalize())}'>"
+                    f"<span>{_e(n.capitalize())}</span><b>–</b></span>"
                     for n, _ in lanes)
     track = (f"<div class='pl-track' data-end='{end:.3f}' data-segs='"
              + _e(json.dumps({n: [[round(a, 2), round(b, 2), round(sc, 4)] for a, b, sc in r] for n, r in lanes}))
@@ -542,8 +543,9 @@ def _player(report: dict, pb: dict | None) -> str:
     return ("<div class='card player noprint' id='player'><div class='pl-head-row'><h3>Play the file</h3>"
             + (f"<div class='pl-now' hidden><span class='pl-t'>0.0 s</span>{chips}</div>" if lanes else "")
             + f"</div>{media}{track}<p class='small'>This plays {source}. "
-            + ("Each bar is a stretch the model scored, coloured by score: green below 0.3, amber 0.3 to 0.5, "
-               "red 0.5 or above. Tap a bar to jump there." if lanes else "No model scored a stretch of this file.")
+            + ("Each mark is a frame or a stretch of sound a model scored, coloured by score: green below 0.3, "
+               "amber 0.3 to 0.5, red 0.5 or above. While the file plays, the readout shows the latest one. "
+               "Tap the marks to move through the file." if lanes else "No model scored any part of this file.")
             + "</p></div>")
 
 

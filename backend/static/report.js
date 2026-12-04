@@ -149,9 +149,19 @@
     if (tl) { tlLine = document.createElement("span"); tlLine.className = "ph"; tlLine.hidden = true; tl.appendChild(tlLine); }
     var started = false, lastFrame = null;
     var band = function (x) { return x >= 0.5 ? "flag" : x >= 0.3 ? "warn" : "ok"; };
-    var within = function (rows, t) {
-      for (var i = 0; i < rows.length; i++) if (t >= rows[i][0] && t < rows[i][1]) return rows[i];
-      return null;
+    // The trained face model scores single frames (0.04 s each), so between them the latest
+    // scored frame is the one to show. Voice windows run end to end, so the current one is.
+    var points = {};
+    Object.keys(segs).forEach(function (k) {
+      points[k] = segs[k].length > 0 && segs[k].every(function (r) { return r[1] - r[0] < 0.25; });
+    });
+    var within = function (rows, t, latest) {
+      var last = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (t >= rows[i][0] && t < rows[i][1]) return rows[i];
+        if (latest && rows[i][0] <= t) last = rows[i];
+      }
+      return last;
     };
 
     sync = function () {
@@ -159,11 +169,17 @@
       var t = media.currentTime || 0, f = Math.min(1, Math.max(0, t / end));
       heads.forEach(function (h) { h.style.left = (f * 100) + "%"; h.hidden = false; });
       if (clock) clock.textContent = t.toFixed(1) + " s";
-      bars.forEach(function (b) { b.classList.toggle("on", t >= parseFloat(b.dataset.a) && t < parseFloat(b.dataset.b)); });
+      var cur = {};
       chips.forEach(function (c) {
-        var w = within(segs[c.dataset.lane] || [], t);
+        var lane = c.dataset.lane, w = within(segs[lane] || [], t, points[lane]);
+        cur[lane] = w;
         c.className = "pl-chip" + (w ? " " + band(w[2]) : "");
-        c.querySelector("b").textContent = w ? w[2].toFixed(3) : "not scored here";
+        c.querySelector("span").textContent = c.dataset.name + (w && points[lane] ? " · frame at " + w[0].toFixed(1) + " s" : "");
+        c.querySelector("b").textContent = w ? w[2].toFixed(3) : "not scored yet";
+      });
+      bars.forEach(function (b) {
+        var w = cur[b.parentNode.dataset.lane];
+        b.classList.toggle("on", !!w && Math.abs(parseFloat(b.dataset.a) - w[0]) < 0.006);
       });
       if (tlLine) {
         var tlEnd = parseFloat(tl.dataset.end) || end;
@@ -174,7 +190,7 @@
         var ph = s.querySelector(".ph"), secs = parseFloat(s.dataset.seconds) || end;
         if (ph && !s.matches(":hover")) { ph.style.left = (Math.min(1, t / secs) * 100) + "%"; ph.hidden = false; }
       });
-      var v = within(segs.video || [], t), ft = v ? v[0].toFixed(2) : null;
+      var v = cur.video, ft = v ? v[0].toFixed(2) : null;
       if (ft !== lastFrame) { lastFrame = ft; highlight(ft); }
     };
     seek = function (t, play) {
