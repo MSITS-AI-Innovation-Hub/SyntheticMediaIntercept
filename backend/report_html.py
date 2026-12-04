@@ -155,6 +155,44 @@ td.nw{white-space:nowrap}
 .scrub{position:relative;cursor:crosshair}.scrub .ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;
 background:var(--fg);opacity:.85;pointer-events:none;box-shadow:0 0 6px rgba(0,0,0,.4)}
 .scrub-read{min-height:1.3em;margin:.35rem 0 0;font-family:var(--mono)}
+.player{position:relative;overflow:hidden}
+.player::before{content:"";position:absolute;inset:-40% -10% auto;height:70%;pointer-events:none;
+background:radial-gradient(closest-side,rgba(56,189,248,.10),transparent);filter:blur(10px)}
+.pl-head-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin-bottom:.7rem}
+.pl-head-row h3{margin:0}
+.pl-now{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-family:var(--mono)}
+.pl-now[hidden]{display:none}
+.pl-t{font-size:.85rem;color:var(--muted);min-width:4.2rem}
+.pl-chip{display:inline-flex;align-items:baseline;gap:.45rem;padding:.25rem .65rem;border-radius:999px;border:1px solid var(--line);
+background:var(--card);font-size:.78rem;color:var(--muted);transition:border-color .2s,background .2s,color .2s}
+.pl-chip b{font-size:.95rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.pl-chip.ok{border-color:rgba(52,211,153,.45);background:var(--ok-bg)}.pl-chip.ok b{color:var(--ok)}
+.pl-chip.warn{border-color:rgba(251,191,36,.45);background:var(--warn-bg)}.pl-chip.warn b{color:var(--warn)}
+.pl-chip.flag{border-color:rgba(248,113,113,.5);background:var(--flag-bg)}.pl-chip.flag b{color:var(--flag)}
+.pl-stage{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pl-stage.video{background:#000}
+.pl-stage.video video{display:block;width:100%;max-height:min(62vh,540px);background:#000}
+.pl-stage.audio{padding:.6rem;background:var(--inset,var(--card))}.pl-stage.audio audio{display:block;width:100%}
+.pl-track{position:relative;margin-top:.8rem;display:grid;gap:.35rem}
+.pl-lane{display:grid;grid-template-columns:3.6rem minmax(0,1fr);align-items:center;gap:.6rem}
+.pl-name{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pl-bar{position:relative;height:1.9rem;border-radius:8px;background:var(--lane,rgba(255,255,255,.04));
+border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:manipulation}
+.pl-bar i{position:absolute;top:4px;bottom:4px;border-radius:4px;opacity:.75;transition:opacity .15s,transform .15s}
+.pl-bar i+i{box-shadow:-2px 0 0 var(--card)}
+.pl-bar i.ok{background:var(--ok)}.pl-bar i.warn{background:var(--warn)}.pl-bar i.flag{background:var(--flag)}
+.pl-bar i:hover,.pl-bar i.on{opacity:1}.pl-bar i.on{transform:scaleY(1.12)}
+.pl-ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--fg);pointer-events:none;
+box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 10px rgba(56,189,248,.8)}
+.pl-axis{display:flex;justify-content:space-between;margin-left:4.2rem;font:.72rem var(--mono);color:var(--muted)}
+.tl-wrap{position:relative}.tl-wrap .ph{position:absolute;top:0;bottom:18px;width:2px;margin-left:-1px;background:var(--fg);
+opacity:.85;pointer-events:none;box-shadow:0 0 8px rgba(56,189,248,.7)}
+.lb-btn.lb-play{width:auto;height:auto;font-size:.9rem;line-height:1.2}
+.lb-play{position:absolute;bottom:1.1rem;left:50%;transform:translateX(-50%);border-radius:999px;border:1px solid rgba(255,255,255,.3);
+background:#38bdf8;color:#04121c;border-color:#38bdf8;padding:.6rem 1.2rem;font:650 .92rem inherit;cursor:pointer;box-shadow:0 6px 24px rgba(56,189,248,.35)}.lb-play:hover{background:#7dd3fc}
+@media (max-width:640px){.pl-lane{grid-template-columns:3rem minmax(0,1fr);gap:.45rem}.pl-axis{margin-left:3.45rem}
+.pl-bar{height:2.2rem}.pl-head-row{flex-direction:column;align-items:flex-start}.pl-stage.video video{max-height:48vh}}
+@media (prefers-reduced-motion:reduce){.pl-bar i,.pl-chip{transition:none}}
 .lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem;
 background:rgba(4,9,14,.88);backdrop-filter:blur(4px)}.lb[hidden]{display:none}
 .lb figure{margin:0;max-width:min(980px,100%);border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#000}
@@ -379,11 +417,11 @@ def _timeline(report: dict) -> str:
     h = 8 + len(lanes) * (lane_h + 10) + 18
     axis = f"<text x='{left}' y='{h - 2}' class='tl-label'>0 s</text>" \
            f"<text x='{width - 10}' y='{h - 2}' class='tl-label' text-anchor='end'>{end:.1f} s</text>"
-    return ("<h3>Where in the file</h3><svg class='timeline' viewBox='0 0 {w} {h}' role='img' "
-            "aria-label='Score of each scored segment over time'>{body}</svg>"
+    return ("<h3>Where in the file</h3><div class='tl-wrap' data-end='{end:.3f}'><svg class='timeline' "
+            "viewBox='0 0 {w} {h}' role='img' aria-label='Score of each scored segment over time'>{body}</svg></div>"
             "<p class='small'><span class='key tl-ok'></span> below 0.3 <span class='key tl-warn'></span> 0.3 to 0.5 "
             "<span class='key tl-flag'></span> 0.5 or above. Hover a mark for its time and score.</p>"
-            ).format(w=width, h=h, body="".join(parts) + axis)
+            ).format(w=width, h=h, end=end, body="".join(parts) + axis)
 
 
 def _copy(value) -> str:
@@ -473,7 +511,43 @@ def _audio_panel(report: dict, rid: str | None) -> str:
             "</div></div>")
 
 
-def _tier1(report: dict, rid: str | None = None) -> str:
+def _player(report: dict, pb: dict | None) -> str:
+    """The file itself, with each model's scores laid out under it on the same clock. The page's
+    script moves a playhead along them while it plays; without the script it is a plain player."""
+    if not pb:
+        return ""
+    segs = report.get("segments") or {}
+    lanes = [(name, segs[name]) for name in ("video", "audio") if segs.get(name)]
+    dur = (report["file"].get("media") or {}).get("duration_seconds") or 0
+    # The file's own length when known; a scoring window may run past the last frame.
+    end = dur or max([r[1] for _, rows in lanes for r in rows] or [1.0])
+    url, tag = _e(pb["url"]), "video" if pb["kind"] == "video" else "audio"
+    media = (f"<div class='pl-stage {tag}'><{tag} class='pl-media' controls playsinline preload='metadata'>"
+             f"<source src='{url}' type='{_e(pb['mime'])}'>Your browser cannot play this file.</{tag}></div>")
+    rows = []
+    for name, segments in lanes:
+        marks = "".join(
+            f"<i class='{_cls(sc)}' style='left:{100 * a / end:.2f}%;width:{max(0.6, 100 * (min(b, end) - a) / end):.2f}%' "
+            f"data-a='{a:.2f}' data-b='{b:.2f}' title='{_e(name)} {a:.1f} to {b:.1f} s: score {sc:.3f}'></i>"
+            for a, b, sc in segments if a < end)
+        rows.append(f"<div class='pl-lane'><span class='pl-name'>{_e(name.capitalize())}</span>"
+                    f"<div class='pl-bar' data-lane='{_e(name)}'>{marks}<span class='pl-ph' hidden></span></div></div>")
+    chips = "".join(f"<span class='pl-chip' data-lane='{_e(n)}'><span>{_e(n.capitalize())} now</span><b>–</b></span>"
+                    for n, _ in lanes)
+    track = (f"<div class='pl-track' data-end='{end:.3f}' data-segs='"
+             + _e(json.dumps({n: [[round(a, 2), round(b, 2), round(sc, 4)] for a, b, sc in r] for n, r in lanes}))
+             + f"'>{''.join(rows)}<div class='pl-axis'><span>0 s</span><span>{end:.1f} s</span></div></div>") if lanes else ""
+    source = ("a copy converted so that browsers can play it (H.264 and AAC); the analysis ran on the original"
+              if pb.get("converted") else "the examined file, byte for byte")
+    return ("<div class='card player noprint' id='player'><div class='pl-head-row'><h3>Play the file</h3>"
+            + (f"<div class='pl-now' hidden><span class='pl-t'>0.0 s</span>{chips}</div>" if lanes else "")
+            + f"</div>{media}{track}<p class='small'>This plays {source}. "
+            + ("Each bar is a stretch the model scored, coloured by score: green below 0.3, amber 0.3 to 0.5, "
+               "red 0.5 or above. Tap a bar to jump there." if lanes else "No model scored a stretch of this file.")
+            + "</p></div>")
+
+
+def _tier1(report: dict, rid: str | None = None, pb: dict | None = None) -> str:
     conf, f = report["confidence"], report["file"]
     label, cls = BANDS.get(conf.get("decision_band"), BANDS["no_score"])
     score = conf.get("overall_score")
@@ -505,7 +579,7 @@ def _tier1(report: dict, rid: str | None = None) -> str:
     timeline = _timeline(report)
     return ("<section class='tier1' id='summary'><div class='tier'>Tier 1: summary for investigators</div>"
             "<h2>What the analysis found</h2>"
-            f"<div class='hero'>{verdict}{models}{evidence}</div>"
+            f"<div class='hero'>{verdict}{models}{evidence}</div>" + _player(report, pb)
             + "".join(f'<div class="callout">{_e(w)}</div>' for w in _warnings(report))
             # Notes are facts about the file (e.g. no audio stream), not warnings.
             + "".join(f'<div class="callout info">Note from the analysis: {_e(n)}</div>'
@@ -746,8 +820,10 @@ def _cover(report: dict, rid: str | None, link: str | None) -> str:
 
 
 def render_page(report: dict, rid: str | None = None, banner: str = "", header: str = "",
-                extra_css: str = "", footer: str = "", head_extra: str = "", link: str | None = None) -> str:
-    """The whole report as one HTML document. `banner` and `header` are trusted HTML."""
+                extra_css: str = "", footer: str = "", head_extra: str = "", link: str | None = None,
+                playback: dict | None = None) -> str:
+    """The whole report as one HTML document. `banner` and `header` are trusted HTML.
+    `playback` ({url, kind, mime, converted}) adds a player for the file, served by the web service."""
     general = (report.get("examination") or {}).get("5.1_general", {})
     auth = (report.get("examination") or {}).get("5.7_authorization", {})
     nav = (f"<div class='nav'><a href='/'>Analyse another file</a><a href='/report/{_e(rid)}.json'>JSON</a>"
@@ -756,7 +832,7 @@ def render_page(report: dict, rid: str | None = None, banner: str = "", header: 
            "hidden>Print / Save PDF</button><span class='noprint js-hide'>Print or save as PDF with your browser's "
            "print command.</span></div>") if rid else ""
     case = general.get("case_identifier")
-    body = _tier1(report, rid) + _tier2(report, rid)
+    body = _tier1(report, rid, playback) + _tier2(report, rid)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
