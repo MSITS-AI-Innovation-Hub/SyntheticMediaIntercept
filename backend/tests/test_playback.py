@@ -98,7 +98,7 @@ def test_player_shows_the_file_and_its_scores_on_one_clock():
     page = report_html.render_page(r, RID, playback={"url": f"/report/{RID}/media", "kind": "video",
                                                      "mime": "video/mp4", "converted": True})
     assert "id='player'" in page and f"<source src='/report/{RID}/media' type='video/mp4'>" in page
-    assert "playsinline" in page and "converted so that browsers can play it" in page
+    assert "playsinline" in page and "a copy converted for browsers; the analysis used the original" in page
     assert page.count("class='pl-bar'") == 2 and "data-a='4.00' data-b='5.00'" in page
     assert "left:50.00%;width:12.50%" in page  # 4 to 5 s of an 8 s file
 

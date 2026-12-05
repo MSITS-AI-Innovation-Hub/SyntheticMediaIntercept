@@ -45,6 +45,8 @@ VALIDATION_SETS = (
 )
 AUDIO_SETS = "audio_test_sets_fixed_0_5"
 MAX_FINDINGS = 50
+ANOMALY_TEXT = {"model_flags_face_as_synthetic": "face model: signs of a synthetic face",
+                "model_flags_voice_as_synthetic": "voice model: signs of synthetic speech"}
 
 CSS = """
 :root{--bg:#0a0e13;--panel:#0d131a;--card:#121a24;--card-2:#17212d;--fg:#e6edf3;--muted:#8a97a8;--line:#1f2b38;
@@ -218,6 +220,19 @@ details.fold[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.4r
 @media print{details.fold{border:0;padding:0;background:none}details.fold>summary::before{display:none}
 details.fold>summary{padding-left:0}}
 .print-only{display:none}
+.meaning .trust{margin:.2rem 0 .55rem;font-size:1.02rem;line-height:1.5}
+.meaning .small{margin:.2rem 0 0}
+table.rates td.pass{color:var(--ok);font-weight:650}table.rates td.miss{color:var(--flag);font-weight:650}
+table.rates td.na{color:var(--muted)}table.rates td small{display:block;font-weight:400;color:var(--muted)}
+table.rates tr.grp td{padding-top:.9rem;font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;
+color:var(--muted);border-bottom:1px solid var(--line)}
+details.fold.sub{margin:.8rem 0 1rem;background:none}
+@media screen and (max-width:640px){table.rates tr:first-child{display:none}
+table.rates tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .5rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
+table.rates td{border:0;padding:.1rem 0}table.rates td:first-child,table.rates tr.grp td{grid-column:1/-1}
+table.rates td:first-child{font-weight:600}
+table.rates td[data-label]::before{content:attr(data-label);display:block;font:500 .66rem var(--mono);letter-spacing:.04em;
+text-transform:uppercase;color:var(--muted)}}
 @media print{.print-only{display:block}
 .cover{break-after:page;page-break-after:always;padding-top:2cm}
 .cover-brand{font:600 .8rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#1f4e79;margin:0 0 .4rem}
@@ -392,6 +407,130 @@ def _independent_note(report: dict) -> str:
     return ""
 
 
+def _scored_models(report: dict) -> list[str]:
+    """The trained models that scored this file ('video', 'audio'): only their error rates apply."""
+    names = dict(zip(("video", "audio"), report.get("modules_used") or []))
+    got = (report.get("confidence") or {}).get("breakdown") or {}
+    out = []
+    if names.get("video") in ("video_clip", "video_trained") and "video" in got:
+        out.append("video")
+    if names.get("audio") == "audio_w2v2" and "audio" in got:
+        out.append("audio")
+    return out
+
+
+def _whole(x: float) -> str:
+    return f"{100 * x:.0f}%"
+
+
+def _rtfs_conditions(v: dict) -> dict:
+    """The face model under field conditions on its locked test set (RTFS-10k), if recorded."""
+    for label, rows in ((v.get("post_freeze") or {}).get("video_robustness_fixed_0_5") or {}).items():
+        if label.startswith("RTFS-10k test"):
+            return rows
+    return {}
+
+
+def _la_codecs(v: dict) -> dict:
+    """The voice model's false positives by phone codec (ASVspoof 2021 LA), if recorded."""
+    for label, cols in (v.get("audio_breakdowns_fixed_0_5") or {}).items():
+        if label.startswith("ASVspoof 2021 LA") and "codec" in cols:
+            return cols["codec"]
+    return {}
+
+
+def _trust(report: dict) -> list[str]:
+    """One plain sentence per model that set the result: how often it is wrong on files like this."""
+    v = report.get("validation_summary") or {}
+    head = report["confidence"].get("headline_modules") or []
+    out = []
+    if "video" in head and "video" in _scored_models(report):
+        fprs = [m["fpr"] for m in (v.get("in_distribution_test_sets_fixed_0_5") or {}).values() if m.get("fpr") is not None]
+        hard = [m["fpr"] for name, m in _rtfs_conditions(v).items()
+                if name not in ("Original",) and not m.get("failed") and m.get("fpr") is not None]
+        indep = next((m["fpr"] for m in (v.get("independent_test_sets_fixed_0_5") or {}).values()
+                      if m.get("fpr") is not None), None)
+        parts = []
+        if fprs:
+            parts.append(f"On video like its training data, the face model wrongly flags "
+                         f"{_whole(min(fprs))[:-1]}-{_whole(max(fprs))} of real videos.")
+        tail = []
+        if hard:
+            tail.append(f"as much as {_whole(max(hard))} on heavily compressed or blurred video")
+        if indep is not None:
+            tail.append(f"{_whole(indep)} on a dataset it never saw")
+        if tail:
+            parts.append("That rises to " + ", and ".join(tail) + ", so a flag on footage like that is weak evidence.")
+        if any(m.get("failed") for m in _rtfs_conditions(v).values()):
+            parts.append("In low light it often finds no face at all.")
+        if parts:
+            out.append(" ".join(parts))
+    if "audio" in head and "audio" in _scored_models(report):
+        sets = v.get(AUDIO_SETS) or {}
+        la = next((m for name, m in sets.items() if name.startswith("ASVspoof 2021 LA")), None)
+        codecs = _la_codecs(v)
+        if la and la.get("fpr") is not None:
+            line = (f"On phone and internet-call audio the voice model wrongly flags {_pct(la['fpr'])} of real "
+                    "speech")
+            if codecs.get("none", {}).get("fpr") is not None:
+                line += f" (on uncompressed audio, {_pct(codecs['none']['fpr'])})"
+            if codecs.get("gsm", {}).get("fpr") is not None:
+                line += f", and {_whole(codecs['gsm']['fpr'])} of GSM mobile-phone audio"
+            out.append(line + ". A flag on phone-quality audio is weak evidence.")
+        elif v.get("audio_field_warning"):
+            out.append(v["audio_field_warning"])
+    return out
+
+
+def _rate_cells(m: dict) -> str:
+    """Real files wrongly flagged, fakes caught, accuracy: coloured against the 10% / 85% targets."""
+    fpr, tpr, acc = m.get("fpr"), m.get("tpr"), m.get("accuracy")
+    def cell(x, good, label, neutral=False):
+        if x is None:
+            return f"<td class='na' data-label='{label}'>–</td>"
+        cls = "na" if neutral else "pass" if good else "miss"
+        return f"<td class='{cls}' data-label='{label}'>{_pct(x)}</td>"
+    fail = m.get("failed")
+    note = f"<small>no face found in {fail} of {m['n'] + fail} videos</small>" if fail else ""
+    # When the model could not score many files, a low rate is not a good result: shown, not marked.
+    first = cell(fpr, fpr is not None and fpr < 0.10, "Real flagged", neutral=bool(fail))
+    return (first.replace("</td>", note + "</td>", 1) + cell(tpr, tpr is not None and tpr >= 0.85, "Fakes caught")
+            + cell(acc, acc is not None and acc >= 0.85, "Accuracy"))
+
+
+def _error_summary(report: dict) -> str:
+    """One short table: the error rates of the model(s) that scored this file, current version only."""
+    v = report.get("validation_summary") or {}
+    groups = []
+    if "video" in _scored_models(report):
+        rows = [(name.split(" (")[0], m) for name, m in (v.get("in_distribution_test_sets_fixed_0_5") or {}).items()]
+        groups.append(("Face model, on test videos like its training data", rows))
+        rows = [(name.split(" (")[0], m) for name, m in (v.get("independent_test_sets_fixed_0_5") or {}).items()]
+        groups.append(("Face model, on a dataset it never saw in training", rows))
+        cond = _rtfs_conditions(v)
+        order = ["Original", "15 frames per second", "480p, H.264 CRF 30", "360p, H.264 CRF 38", "Motion blur",
+                 "Low light with sensor noise"]
+        ranked = sorted(cond.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order))
+        groups.append(("Face model, the same test videos (RTFS-10k) under harder conditions", ranked))
+    if "audio" in _scored_models(report):
+        rows = [(name.split(" (")[0], m) for name, m in (v.get(AUDIO_SETS) or {}).items()]
+        groups.append(("Voice model, on test sets it never saw", rows))
+        codecs = _la_codecs(v)
+        order = ["none", "opus", "g722", "alaw", "ulaw", "pstn", "gsm"]
+        groups.append(("Voice model, phone and call audio by codec (ASVspoof 2021 LA)",
+                       [(GROUP_LABELS.get(k, k), codecs[k]) for k in order if k in codecs]))
+    groups = [(t, r) for t, r in groups if r]
+    if not groups:
+        return "<p>No trained model scored this file, so no measured error rate applies to it.</p>"
+    body = "".join(f"<tr class='grp'><td colspan='4'>{_e(t)}</td></tr>"
+                   + "".join(f"<tr><td>{_e(n)}</td>{_rate_cells(m)}</tr>" for n, m in rows)
+                   for t, rows in groups)
+    return ("<div class='scroll'><table class='rates'><tr><th>Test</th><th>Real files wrongly flagged</th>"
+            f"<th>Fakes caught</th><th>Accuracy</th></tr>{body}</table></div>"
+            "<p class='small'>At the fixed 0.5 cut-off. Green meets the project's targets (under 10% of real "
+            "files wrongly flagged, 85% accuracy), red does not.</p>")
+
+
 def _timeline(report: dict) -> str:
     """Where in the file each module scored what: one lane per module, one mark per
     segment, coloured by score band. Older reports without segments get none."""
@@ -471,9 +610,9 @@ def _frames(report: dict, rid: str | None) -> str:
         f"<img src='{_src(rid, fr['file'])}' loading='lazy' "
         f"alt='Frame at {fr['t']:.1f} seconds, score {fr['score']:.2f}'><figcaption><span>{fr['t']:.1f} s</span>"
         f"<b>{fr['score']:.2f}</b></figcaption></figure>" for fr in frames)
-    return (f"<div class='card' id='frames'><h3>What the {_e(kind)} saw</h3><p class='small'>The video frames that were scored, "
-            "outlined by score: red 0.5 or above, amber 0.3 to 0.5. Each image was made from the hash-verified "
-            f"working copy and is hashed in the report.</p><div class='frames'>{cells}</div></div>")
+    return (f"<div class='card' id='frames'><h3>What the {_e(kind)} saw</h3><p class='small'>The frames it scored, "
+            "outlined red at 0.5 or above, amber from 0.3. Each is made from the verified working copy and "
+            f"fingerprinted. Click one to enlarge it.</p><div class='frames'>{cells}</div></div>")
 
 
 def _audio_panel(report: dict, rid: str | None) -> str:
@@ -538,14 +677,13 @@ def _player(report: dict, pb: dict | None) -> str:
     track = (f"<div class='pl-track' data-end='{end:.3f}' data-segs='"
              + _e(json.dumps({n: [[round(a, 2), round(b, 2), round(sc, 4)] for a, b, sc in r] for n, r in lanes}))
              + f"'>{''.join(rows)}<div class='pl-axis'><span>0 s</span><span>{end:.1f} s</span></div></div>") if lanes else ""
-    source = ("a copy converted so that browsers can play it (H.264 and AAC); the analysis ran on the original"
+    source = ("a copy converted for browsers; the analysis used the original"
               if pb.get("converted") else "the examined file, byte for byte")
     return ("<div class='card player noprint' id='player'><div class='pl-head-row'><h3>Play the file</h3>"
             + (f"<div class='pl-now' hidden><span class='pl-t'>0.0 s</span>{chips}</div>" if lanes else "")
             + f"</div>{media}{track}<p class='small'>This plays {source}. "
-            + ("Each mark is a frame or a stretch of sound a model scored, coloured by score: green below 0.3, "
-               "amber 0.3 to 0.5, red 0.5 or above. While the file plays, the readout shows the latest one. "
-               "Tap the marks to move through the file." if lanes else "No model scored any part of this file.")
+            + ("Each mark is a scored frame or stretch of sound: green below 0.3, amber 0.3 to 0.5, red 0.5 "
+               "or above. Tap to jump." if lanes else "No model scored any part of this file.")
             + "</p></div>")
 
 
@@ -570,15 +708,15 @@ def _tier1(report: dict, rid: str | None = None, pb: dict | None = None) -> str:
                 + (f", {media['duration_seconds']:.1f} s" if media.get("duration_seconds") else "") + "</dd></dl>"
                 + ("<div class='chips'><span class='pill ok'>Working copy verified: hashes match</span></div>"
                    if wc.get("matches_original") else "") + "</div>")
+    trust = _trust(report)
     meaning = (
-        "<div class='card'><h3>What this means</h3><ul>"
-        "<li>The score is not a probability that the file is fake, and the result is not a verdict.</li>"
-        "<li>A result of not flagged does not show that the file is authentic.</li>"
-        f"<li>{_count(report.get('findings_count', 0), 'moment')} in the file crossed a flag threshold "
-        f"({_scored(report)}).</li>"
-        + _independent_note(report) + _field_conditions_note(report) + _audio_field_note(report)
-        + "<li>This report is unsigned and contains no examiner opinion.</li></ul></div>")
+        "<div class='card meaning'><h3>What this means</h3>"
+        + "".join(f"<p class='trust'>{_e(t)}</p>" for t in trust)
+        + "<p class='small'>The score is not a probability that the file is fake. Not flagged does not mean "
+        "authentic. This report is unsigned and gives no examiner opinion.</p></div>")
     timeline = _timeline(report)
+    # With the player on the page its score track shows the same thing; the timeline stays for print.
+    tl_cls = "card print-only" if pb else "card"
     return ("<section class='tier1' id='summary'><div class='tier'>Tier 1: summary for investigators</div>"
             "<h2>What the analysis found</h2>"
             f"<div class='hero'>{verdict}{models}{evidence}</div>" + _player(report, pb)
@@ -587,7 +725,7 @@ def _tier1(report: dict, rid: str | None = None, pb: dict | None = None) -> str:
             + "".join(f'<div class="callout info">Note from the analysis: {_e(n)}</div>'
                       for n in report.get("notes", []))
             + meaning + _frames(report, rid) + _audio_panel(report, rid)
-            + (f"<div class='card' id='timeline'>{timeline}</div>" if timeline else "") + "</section>")
+            + (f"<div class='{tl_cls}' id='timeline'>{timeline}</div>" if timeline else "") + "</section>")
 
 
 def _modules(report: dict) -> str:
@@ -614,7 +752,8 @@ def _findings(report: dict) -> str:
     rows = "".join(
         f"<tr><td>{_e(x['module'])}</td><td class='nw'>{_num(x['segment_seconds'][0])} to "
         f"{_num(x['segment_seconds'][1])} s</td><td class='nw'>{_num(x['anomaly_score'], 3)}</td>"
-        f"<td>{_e(', '.join(x['anomaly_types']))}</td></tr>" for x in shown)
+        f"<td>{_e(', '.join(ANOMALY_TEXT.get(t, t.replace('_', ' ')) for t in x['anomaly_types']))}</td></tr>"
+        for x in shown)
     more = (f"<p class='small'>Showing the {MAX_FINDINGS} highest of {len(findings)}; all are in the "
             "JSON report.</p>" if len(findings) > MAX_FINDINGS else "")
     return ("<h3>Flagged moments</h3><div class='scroll'><table><tr><th>Module</th><th>Time</th>"
@@ -640,41 +779,48 @@ def _metrics_table(title: str, sets: dict) -> str:
             f"<th>False-positive rate (95% CI)</th></tr>{''.join(rows)}</table></div></div>")
 
 
+def _locked_on(v: dict) -> str:
+    st = str(v.get("status") or "")
+    return st.split("_", 1)[1] if st.startswith("frozen_") else ""
+
+
 def _validation(report: dict) -> str:
+    """Known error rates: a short table for the model(s) that scored this file, and every test set
+    behind it one click away. Results of a model no longer in use stay in the JSON report only."""
     v = report.get("validation_summary") or {}
     audio = v.get(AUDIO_SETS)
     if not any(isinstance(v.get(key), dict) for key, _ in VALIDATION_SETS) and not isinstance(audio, dict):
         note = v.get("note") or "No validation summary is bundled with this build."
         return f"<h3 id='error-rates'>Known error rates</h3><p>{_e(note)}</p>"
-    targets = v.get("targets", {})
-    parts = [f"<details class='fold' id='error-rates' open><summary><h3>Known error rates</h3>"
-             f"<span class='small'>{_e(v.get('status', '').replace('_', ' '))}: the validated rates, test set by test set"
-             "</span></summary>",
-             f"<p class='small'>Status: {_e(v.get('status'))}. Targets: accuracy "
-             f"{_e(targets.get('accuracy'))}, false-positive rate {_e(targets.get('false_positive_rate'))}. "
-             "Fixed threshold 0.5.</p>",
-             f"<p class='small'>Video model: {_e(v.get('model'))}.</p>"]
-    parts += [_metrics_table(title, v[key]) for key, title in VALIDATION_SETS if isinstance(v.get(key), dict)]
-    if v.get("conclusion"):
-        parts.append(f"<div class='callout info'>{_e(v['conclusion'])}</div>")
-    if isinstance(audio, dict):
-        parts += [f"<p class='small'>Audio model: {_e(v.get('audio_model'))}.</p>"]
-        if v.get("audio_status"):
-            parts.append(f"<p class='small'>Status: {_e(v['audio_status'].replace('_', ' '))}.</p>")
-        parts.append(_metrics_table("Audio model test sets", audio))
+    models = _scored_models(report)
+    locked = _locked_on(v)
+    parts = ["<details class='fold' id='error-rates' open data-stay-open><summary><h3>Known error rates</h3>"
+             "<span class='small'>How often the model that scored this file is wrong</span></summary>",
+             _error_summary(report)]
+    detail = []
+    if "video" in models:
+        detail.append(f"<p class='small'>Face model: {_e(v.get('model'))}.</p>")
+        detail += [_metrics_table(title, v[key]) for key, title in VALIDATION_SETS if isinstance(v.get(key), dict)]
+        if v.get("conclusion"):
+            detail.append(f"<div class='callout info'>{_e(v['conclusion'])}</div>")
+    if "audio" in models and isinstance(audio, dict):
+        detail.append(f"<p class='small'>Voice model: {_e(v.get('audio_model'))}.</p>")
+        detail.append(_metrics_table("Audio model test sets", audio))
         for label, cols in (v.get("audio_breakdowns_fixed_0_5") or {}).items():
             for col, groups in cols.items():
                 if col in BREAKDOWN_TITLES and all(m.get("n_real") for m in groups.values()):
                     shown = {f"{GROUP_LABELS.get(g, g)} ({m['n_real']} real)": m for g, m in groups.items()}
-                    parts.append(_metrics_table(f"Audio model by {BREAKDOWN_TITLES[col]}: {label}", shown))
+                    detail.append(_metrics_table(f"Audio model by {BREAKDOWN_TITLES[col]}: {label}", shown))
         if v.get("audio_conclusion"):
-            parts.append(f"<div class='callout info'>{_e(v['audio_conclusion'])}</div>")
-    prev = v.get("previous_audio_model") or {}
-    if isinstance(prev.get(AUDIO_SETS), dict):
-        parts += [f"<p class='small'>Previous voice model, replaced on 2026-11-29: {_e(prev.get('audio_model'))}.</p>",
-                  _metrics_table("Previous voice model (v1) test sets", prev[AUDIO_SETS])]
-    parts.append("</details>" + _post_freeze(v.get("post_freeze"), replaced="previous_audio_model" in v))
-    return "".join(parts)
+            detail.append(f"<div class='callout info'>{_e(v['audio_conclusion'])}</div>")
+    detail.append(_post_freeze(v.get("post_freeze"), replaced="previous_audio_model" in v, models=models))
+    if any(detail):
+        parts.append("<details class='fold sub' open><summary><h3>Every test set, with "
+                     "95% confidence intervals</h3></summary>"
+                     + (f"<p class='small'>The main results were locked on {_e(locked)}, and a test fails if "
+                        "they change. Tests run later each had their plan written first.</p>" if locked else "")
+                     + "".join(detail) + "</details>")
+    return "".join(parts) + "</details>"
 
 
 POST_FREEZE_SECTIONS = (
@@ -695,32 +841,38 @@ GROUP_LABELS = {
 }
 
 
-def _post_freeze(pf: dict | None, replaced: bool = False) -> str:
-    """Results added after the freeze, as their own dated section."""
+def _post_freeze(pf: dict | None, replaced: bool = False, models=("video", "audio")) -> str:
+    """Tests run after the main results were locked, for the models that scored this file. Audio
+    results recorded for a voice model that has since been replaced are left out."""
     if not isinstance(pf, dict):
         return ""
-    v1_note = ("<div class='callout info'>The audio results in this section are for voice model v1, which v2.1 "
-               "replaced on 2026-11-29; v2.1's results are under Known error rates.</div>") if replaced else ""
-    parts = ["<details class='fold' id='post-freeze' open><summary>"
-             f"<h3>Later tests, on harder files ({_e(pf.get('status', '').replace('post_freeze_', ''))})</h3>"
-             "<span class='small'>blur, compression, low light, real-world audio and further test sets. Run after "
-             "the main results were locked, each with its plan written first</span></summary>",
-             f"<p class='small'>{_e(pf.get('note'))}</p>", v1_note]
+    keep = {key for key, _ in POST_FREEZE_SECTIONS
+            if (key.startswith("video") and "video" in models) or (key.startswith("audio") and "audio" in models
+                                                                    and not replaced)}
+    if not keep:
+        return ""
+    parts = [f"<p><b>Later tests, on harder files ({_e(pf.get('status', '').replace('post_freeze_', ''))})</b></p>"]
     for key, title in POST_FREEZE_SECTIONS:
+        if key not in keep:
+            continue
         for label, rows in (pf.get(key) or {}).items():
             # Files the model could not score (e.g. no face found) are named, not hidden.
             shown = {(f"{name} (no score for {m['failed']} of {m['n'] + m['failed']} files)"
                       if m.get("failed") else name): m for name, m in rows.items()}
             parts.append(_metrics_table(f"{title}: {label}", shown))
-    for label, cols in (pf.get("audio_breakdowns_fixed_0_5") or {}).items():
+    for label, cols in ((pf.get("audio_breakdowns_fixed_0_5") or {}) if "audio_test_sets_fixed_0_5" in keep
+                        else {}).items():
         for col, groups in cols.items():
             # Only where every group has real clips, so each row has a false-positive rate.
             if col in BREAKDOWN_TITLES and all(m.get("n_real") for m in groups.values()):
                 shown = {f"{GROUP_LABELS.get(g, g)} ({m['n_real']} real)": m for g, m in groups.items()}
                 parts.append(_metrics_table(f"Audio model by {BREAKDOWN_TITLES[col]}: {label}", shown))
     for note in pf.get("conclusions", []):
-        parts.append(f"<div class='callout info'>{_e(note)}</div>")
-    return "".join(parts) + "</details>"
+        # Each conclusion is about one model; keep those about a model whose sections are shown.
+        about_audio = any(k in note.lower() for k in ("voice", "speech"))
+        if (about_audio and "audio_test_sets_fixed_0_5" in keep) or (not about_audio and "video_robustness_fixed_0_5" in keep):
+            parts.append(f"<div class='callout info'>{_e(note)}</div>")
+    return "".join(parts)
 
 
 def _custody(report: dict, rid: str | None) -> str:
@@ -754,29 +906,47 @@ def _examination(report: dict) -> str:
 
 def _consistency(report: dict) -> str:
     c = report.get("consistency_check") or {}
+    if not c.get("checks") and not any((c.get("recorded_fields") or {}).values()):
+        return ""  # no statement was given, so there is nothing to compare
     rows = "".join(f"<tr><td>{_e(x.get('check', '').replace('_', ' '))}</td>"
                    f"<td>{_e(x.get('status', '').replace('_', ' '))}</td><td>{_e(x.get('detail'))}</td></tr>"
                    for x in c.get("checks", []))
     table = (f"<div class='scroll'><table><tr><th>Check</th><th>Status</th><th>Detail</th></tr>{rows}"
              "</table></div>") if rows else "<p>No statement fields were provided to check.</p>"
     flag = "<div class='callout'>At least one check needs review.</div>" if c.get("any_review_needed") else ""
-    return (f"<h3>Statement and metadata consistency (prototype)</h3>{flag}{table}"
-            f"<p class='small'>{_e(c.get('phase_2_note'))}</p>")
+    return (f"<h3>Statement and file metadata</h3>{flag}{table}"
+            "<p class='small'>Compares the statement with the file's own metadata. Metadata is easy to edit, so "
+            "agreement is not proof either way.</p>")
+
+
+def _fold(fid: str, title: str, hint: str, body: str, stay_open: bool = False) -> str:
+    """A section that folds on screen. It is written open, so a saved copy and print show it; the page's
+    script folds it unless it should stay open."""
+    if not body:
+        return ""
+    return (f"<details class='fold' id='{fid}' open{' data-stay-open' if stay_open else ''}><summary><h3>{_e(title)}</h3>"
+            f"<span class='small'>{_e(hint)}</span></summary>{body}</details>")
 
 
 def _tier2(report: dict, rid: str | None) -> str:
     limits = "".join(f"<li>{_e(x)}</li>" for x in report.get("limitations", []))
+    strip = lambda html_, tag: html_.replace(tag, "", 1)
     return ('<section class="card tier2" id="technical"><div class="tier">Tier 2: technical detail for analysts</div>'
             "<h2>How the result was reached</h2>"
-            + _modules(report) + _findings(report) + _validation(report) + _custody(report, rid)
-            + _consistency(report) + _examination(report)
-            + f"<h3>Limitations</h3><ul>{limits}</ul>"
-            f"<p><i>{_e(report.get('disclosure_note'))}</i></p></section>")
+            + _fold("breakdown", "Scores and flagged moments", "each model's score, and every moment that crossed 0.5",
+                    strip(_modules(report), "<h3>Score breakdown</h3>") + _findings(report))
+            + _validation(report) + _custody(report, rid)
+            + _fold("statement", "Statement and file metadata", "the officer's statement against the file's metadata",
+                    strip(_consistency(report), "<h3>Statement and file metadata</h3>"), stay_open=True)
+            + _fold("examination", "Examination record", "SWGDE 18-Q-002 section 5: request, items, methods, results",
+                    strip(_examination(report), "<h3>Examination record (SWGDE 18-Q-002 section 5)</h3>"))
+            + _fold("limitations", "Limitations", "what this analysis cannot tell you",
+                    f"<ul>{limits}</ul><p><i>{_e(report.get('disclosure_note'))}</i></p>")
+            + "</section>")
 
 
-JUMPS = (("summary", "Summary"), ("frames", "Frames"), ("audio", "Voice"), ("timeline", "Timeline"),
-         ("technical", "How it was reached"), ("error-rates", "Error rates"), ("post-freeze", "Later tests"),
-         ("custody", "Chain of custody"))
+JUMPS = (("summary", "Summary"), ("player", "Play"), ("frames", "Frames"), ("audio", "Voice"),
+         ("technical", "Details"), ("error-rates", "Error rates"), ("custody", "Chain of custody"), ("examination", "Examination record"))
 
 
 def _jump(body: str) -> str:
