@@ -817,7 +817,7 @@ def about_page(user: str | None, banner: str, summary: dict) -> str:
             "<li>That it is validated for forensic use. Reports are unsigned until a qualified examiner reviews "
             "and signs them.</li></ul></section>"
             "<section class='card'><h2>Data</h2><p class='small'>Video: FaceForensics++, DFD, RTFS-10k, SDFVD and "
-            "Celeb-DF v2. Audio: ASVspoof 2019 LA, ASVspoof 2021 DF, In-the-Wild and LibriSpeech. Each set's terms "
+            "Celeb-DF v2. Audio: ASVspoof 2019 LA, ASVspoof 2021 LA and DF, In-the-Wild and LibriSpeech. Each set's terms "
             "are recorded in the evaluation protocols; no DPS media was used.</p></section>"
             "<p class='small'>Built by the Synthetic Media Intercept team at the Mississippi AI Innovation Hub for "
             "the Mississippi Department of Public Safety.</p>")
