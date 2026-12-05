@@ -135,7 +135,8 @@ def test_independent_result_leads_and_is_explained_in_tier1():
     assert page.index("Independent test set", tables) < page.index("Test sets from sources", tables)
     assert "Celeb-DF v2 official test" in page
     assert "70.2% (63.1% to 76.5%) <span class='miss'>misses</span>" in page
-    assert "the video model wrongly flagged 70.2% of real videos" in page
+    # The summary says it in one line, from the same figures.
+    assert "70% on a dataset it never saw" in page and "wrongly flags 2-9% of real videos" in page
 
 
 def test_independent_video_note_only_when_video_set_the_result():
@@ -147,12 +148,19 @@ def test_independent_video_note_only_when_video_set_the_result():
     assert "the video model wrongly flagged" not in page
 
 
-def test_bundled_summary_includes_the_audio_model():
-    page = report_html.render_page(build(clip_video(0.2), NONE))
-    assert "Audio model test sets" in page
-    assert "ASVspoof 2019 LA eval, as MP3 64k/128k (n=71,237)" in page
-    assert "99.7% (99.7% to 99.8%) <span class='pass'>meets</span>" in page
-    assert "13.3% (5.3% to 29.7%) <span class='miss'>misses</span>" in page
+def test_error_rates_shown_are_those_of_the_model_that_scored_the_file():
+    voice = {"module": "audio_w2v2", "audio_score": 0.9,
+             "segments": [{"segment_seconds": [0, 4], "anomaly_score": 0.9, "anomaly_types": []}],
+             "model": {"val_threshold": None, "calibration": "logistic_head_asvspoof_train"}}
+    empty = {"module": "video", "segments": [], "note": "no video stream"}
+    page = report_html.render_page(build(empty, voice, has_video=False, has_audio=True))
+    assert "Audio model test sets" in page and "ASVspoof 2021 LA" in page
+    assert "of GSM mobile-phone audio" in page  # the one-line summary
+    rates = page[page.index("id='error-rates'"):page.index("id='custody'")]
+    assert "Celeb-DF" not in rates and "Face model," not in rates
+    face = report_html.render_page(build(clip_video(0.2), NONE))
+    assert "Audio model test sets" not in face and "Voice model," not in face
+    assert "ASVspoof 2019 LA eval, as MP3" not in face  # the replaced voice model is never shown
 
 
 def test_write_report_saves_html(tmp_path):
@@ -221,7 +229,8 @@ def test_section_bar_folds_and_notes():
     assert "href='#summary'" in nav and "href='#technical'" in nav and "href='#custody'" in nav
     assert "href='#frames'" not in nav  # this report has no frame images
     # Folded only by the page script: the document itself has them open, for saved and printed copies.
-    assert "<details class='fold' id='error-rates' open>" in page
+    assert "<details class='fold' id='error-rates' open data-stay-open>" in page
+    assert "<details class='fold' id='examination' open>" in page  # written open; the page script folds it
     assert '<div class="callout info">Note from the analysis: no audio stream</div>' in page
     assert '<div class="callout">Note from the analysis' not in page
 

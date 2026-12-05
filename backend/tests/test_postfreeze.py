@@ -65,9 +65,13 @@ def test_report_shows_post_freeze_section_and_frozen_file_is_untouched(tmp_path,
                             {"overall_score": None, "decision_band": "no_score", "breakdown": {}},
                             {"checks": []})
     page = report_html.render_page(r)
-    assert "Later tests, on harder files (2026-11-26)" in page
-    assert "Video model under field conditions: RTFS-10k test" in page and "480p, H.264 CRF 30" in page
-    assert "Audio model on further test sets: In-the-Wild" in page
+    # No trained model scored this file, so no error rate applies to it and none is shown.
+    assert "No trained model scored this file" in page and "Later tests" not in page
+    html = report_html._post_freeze(r["validation_summary"]["post_freeze"])
+    assert "Later tests, on harder files (2026-11-26)" in html
+    assert "Video model under field conditions: RTFS-10k test" in html and "480p, H.264 CRF 30" in html
+    assert "Audio model on further test sets: In-the-Wild" in html
+    assert "In-the-Wild" not in report_html._post_freeze(r["validation_summary"]["post_freeze"], models=("video",))
     assert frozen.read_bytes() == before
 
 
@@ -130,6 +134,10 @@ def test_reports_describe_the_voice_model_in_use_with_v1_as_history():
     r = {"confidence": {"headline_modules": ["audio"]}, "validation_summary": s}
     note = report_html._audio_field_note(r)
     assert "phone and VoIP networks" in note and "GSM" in note and "In-the-Wild" not in note
-    html = report_html._validation({"validation_summary": s})
-    assert "Previous voice model (v1) test sets" in html and "GSM (mobile phone)" in html
-    assert "for voice model v1, which v2.1 replaced on 2026-11-29" in html
+    voice = {"validation_summary": s, "modules_used": [None, "audio_w2v2"], "confidence": {"breakdown": {"audio": 0.9}}}
+    html = report_html._validation(voice)
+    # The voice model in use, with its phone-codec rows; v1's results stay in the JSON, not on the page.
+    assert "GSM (mobile phone)" in html and "Voice model, phone and call audio by codec" in html
+    assert "Previous voice model" not in html and "44.2%" not in html and "In-the-Wild (real-world" not in html
+    face = {"validation_summary": s, "modules_used": ["video_clip", None], "confidence": {"breakdown": {"video": 0.9}}}
+    assert "Audio model" not in report_html._validation(face) and "GSM" not in report_html._validation(face)
