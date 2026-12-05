@@ -78,17 +78,29 @@ The report is the product. From top to bottom:
    Tap the track to jump. Browsers cannot play every format (the demo face clips use an old MPEG-4
    codec), so the server makes a playable H.264 copy. The page says when it is a converted copy;
    the analysis always uses the original.
-5. **What this means.** Plain-language warnings chosen for this file. For example, a flag on blurry
-   or compressed footage is weak evidence, and phone-quality audio is often wrongly flagged.
+5. **What this means.** One plain sentence on how far to trust this result, worked out from the
+   model's measured error rates. For example: "On video like its training data, the face model wrongly
+   flags 2-9% of real videos. That rises to as much as 53% on heavily compressed or blurred video, and
+   70% on a dataset it never saw, so a flag on footage like that is weak evidence." Under it: the score
+   is not a probability, not flagged does not mean authentic, and the report is unsigned.
 6. **What the face model saw.** The 8 frames it scored, outlined by score. Click one to enlarge it,
    step through with the arrow keys, or press **Play from here**.
 7. **What the voice model heard.** The waveform with suspicious windows shaded, and a spectrogram
    (time left to right, pitch bottom to top). Point at it to read the score at that moment.
-8. **Where in the file.** Every scored segment on one timeline.
-9. **Technical detail** for analysts: score breakdown, flagged moments, known error rates for every
-   test set with 95% confidence intervals, later tests on harder files, chain of custody, the full
-   examination record (SWGDE 18-Q-002 section 5), and limitations.
+8. **Details for analysts**, folded so the page stays short; click a heading to open it:
+   - *Scores and flagged moments*: each model's score and every moment that crossed 0.5.
+   - *Known error rates* (open): one short table for the model that scored this file. It shows real
+     files wrongly flagged, fakes caught and accuracy, green where it meets the targets and red
+     where it doesn't. *Every test set, with 95% confidence intervals* opens the full tables.
+   - *Chain of custody*: both fingerprints and whether they match, with links to the audit log and
+     the JSON.
+   - *Statement and file metadata*: only when an officer's statement was entered.
+   - *Examination record*: the SWGDE 18-Q-002 section 5 fields.
+   - *Limitations*.
+9. **Where in the file.** A timeline of every scored segment. It is on the printed copy; on screen
+   the player's score track shows the same thing.
 10. **Print / Save PDF** gives a paper version with a cover page and a QR code back to the report.
+    Every folded section opens for printing, so the paper copy is complete.
 
 ### Audit log
 Every step done to the file, with timestamps and fingerprints: received, working copy made and
