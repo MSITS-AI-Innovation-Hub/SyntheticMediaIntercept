@@ -21,9 +21,6 @@ DeepTrace analyzes uploaded media for indicators of synthetic manipulation, prod
 - **Play the file** on its report, with each model's scores marked under it on the same clock. While it
   plays, the scored frame lights up and the readout shows the score for that moment. Files browsers can't
   play are converted for viewing only; the analysis always uses the original.
-- **Play the file** on its report, with each model's scores marked under it on the same clock. While it
-  plays, the scored frame lights up and the readout shows the score for that moment. Files browsers can't
-  play are converted for viewing only; the analysis always uses the original.
 - **Compare** two reports side by side, for example a clip and a compressed or blurred copy of it.
 - **Cases** list with search, an **audit log** per file, and an **About** page that is open without
   signing in.
