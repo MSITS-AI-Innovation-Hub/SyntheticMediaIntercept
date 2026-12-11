@@ -1,16 +1,47 @@
+# Python
 __pycache__/
 *.py[cod]
-reports/
+*.egg-info/
 .venv/
 venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets and local configuration (keep .env.example only)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime output and local caches
+reports/*
+!reports/.gitkeep
+/runs/
+.hf-cache/
+
+# Media and datasets: never commit real case media or dataset files
 *.mp4
 *.mov
 *.avi
+*.mkv
+*.webm
 *.mp3
 *.wav
 *.m4a
+*.flac
+*.ogg
 data/raw/*
 !data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Model weights that are not part of the repository (the small heads in models/ are tracked; see models/registry.json)
+*.pt
+*.pth
+
+# Tooling and editors
 node_modules/
 .DS_Store
+.idea/
+.vscode/

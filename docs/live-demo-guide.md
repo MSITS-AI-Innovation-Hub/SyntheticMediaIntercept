@@ -1,9 +1,12 @@
-# The live demo, explained
+# The demo, explained
+
+> **Retired.** This guide was written for the hosted sandbox demo shown at the Mississippi AI Innovation Hub
+> Showcase on 2026-12-04. That AWS account has been closed and the demo no longer exists. The screens and
+> the explanations below still describe the same web interface, which you can run locally
+> (see `docs/setup.md`). Mentions of the live address, the demo password and the guest link are historical.
 
 A guide to everything you can see in the DeepTrace demo, and how it works underneath, so you can
-walk anyone through it and answer the technical questions. The beat-by-beat script for the
-three-minute demo is `docs/showcase-demo-script.md`; short answers to likely questions are in
-`docs/showcase-qa.md`.
+walk anyone through it and answer the technical questions.
 
 ## In one breath
 
@@ -307,11 +310,7 @@ phone / laptop --HTTPS--> CloudFront --HTTP, port 8000--> EC2 server (Ubuntu 22.
 
 | What | Where |
 |---|---|
-| Demo script, beat by beat | `docs/showcase-demo-script.md` |
-| Talk script, slide by slide | `docs/showcase-talk-script.md` |
-| Slides | `docs/showcase-deck/index.html` (PDF next to it) |
-| Likely questions | `docs/showcase-qa.md` |
-| Demo clips and the morning check | `docs/demo-pack.md` |
+| Demo clips and the morning check (retired demo) | `docs/demo-pack.md` |
 | All the error rates | `docs/validation-statement.md` |
 | Server code | `backend/web.py` (pages and routes), `backend/pipeline.py` (the analysis steps) |
 | Models | `backend/video_clip.py`, `backend/audio_trained.py`, `models/` |

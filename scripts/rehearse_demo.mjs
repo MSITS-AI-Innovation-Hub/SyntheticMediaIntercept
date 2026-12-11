@@ -1,4 +1,5 @@
-// Rehearsal of docs/showcase-demo-script.md against the live demo, in headless Chrome: saves a
+// Retired: needs the hosted demo, which has been closed. Kept for reference.
+// Rehearsal of the showcase demo script (not included in this repository) against the live demo, in headless Chrome: saves a
 // PDF of each demo report (the offline backup), then runs every beat, timed, with a screenshot of
 // what the audience sees. It uploads clips 01 and 02 like the live demo does.
 //   DT_USER=<name> DT_PW="$(cat <password file>)" node scripts/rehearse_demo.mjs <demo url> <out dir> <pack dir>

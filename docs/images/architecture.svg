@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" width="900" height="510" role="img" aria-labelledby="t d">
+  <title id="t">DeepTrace architecture</title>
+  <desc id="d">A media file goes through ingest, then separate video and audio models, then scoring, then a two-tier report and an audit log.</desc>
+  <style>
+    text { font-family: Segoe UI, Arial, sans-serif; font-size: 14px; fill: #12212b; }
+    .small { font-size: 12px; fill: #3b4b57; }
+    .box { fill: #eef5f9; stroke: #2c6e8f; stroke-width: 1.5; rx: 8; }
+    .model { fill: #e9f6ee; stroke: #2e7d52; stroke-width: 1.5; rx: 8; }
+    .out { fill: #fff6e5; stroke: #b7791f; stroke-width: 1.5; rx: 8; }
+    .arrow { stroke: #44525c; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    .title { font-size: 16px; font-weight: 600; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#44525c"/>
+    </marker>
+  </defs>
+  <rect width="900" height="510" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" class="title">DeepTrace: one machine, no cloud service required</text>
+
+  <rect class="box" x="30" y="190" width="150" height="80"/>
+  <text x="105" y="222" text-anchor="middle" class="title">Media file</text>
+  <text x="105" y="244" text-anchor="middle" class="small">CLI or web upload</text>
+
+  <rect class="box" x="230" y="170" width="180" height="120"/>
+  <text x="320" y="200" text-anchor="middle" class="title">Ingest</text>
+  <text x="320" y="224" text-anchor="middle" class="small">SHA-256 of original</text>
+  <text x="320" y="242" text-anchor="middle" class="small">hash-verified working copy</text>
+  <text x="320" y="260" text-anchor="middle" class="small">audit log opened</text>
+
+  <rect class="model" x="470" y="80" width="200" height="130"/>
+  <text x="570" y="108" text-anchor="middle" class="title">Video model</text>
+  <text x="570" y="132" text-anchor="middle" class="small">YuNet face crops (up to 8 frames)</text>
+  <text x="570" y="150" text-anchor="middle" class="small">CLIP ViT-L/14 (frozen)</text>
+  <text x="570" y="168" text-anchor="middle" class="small">logistic head + Platt scaling</text>
+  <text x="570" y="190" text-anchor="middle" class="small">fallback: heuristic baseline</text>
+
+  <rect class="model" x="470" y="250" width="200" height="130"/>
+  <text x="570" y="278" text-anchor="middle" class="title">Voice model</text>
+  <text x="570" y="302" text-anchor="middle" class="small">4 s windows (up to 16)</text>
+  <text x="570" y="320" text-anchor="middle" class="small">wav2vec2 XLS-R 300M (frozen)</text>
+  <text x="570" y="338" text-anchor="middle" class="small">logistic head v2.1</text>
+  <text x="570" y="360" text-anchor="middle" class="small">fallback: heuristic baseline</text>
+
+  <rect class="box" x="720" y="170" width="150" height="120"/>
+  <text x="795" y="200" text-anchor="middle" class="title">Scoring</text>
+  <text x="795" y="224" text-anchor="middle" class="small">flagged</text>
+  <text x="795" y="242" text-anchor="middle" class="small">not flagged</text>
+  <text x="795" y="260" text-anchor="middle" class="small">inconclusive</text>
+
+  <rect class="out" x="520" y="410" width="350" height="50"/>
+  <text x="695" y="432" text-anchor="middle" class="title">Two-tier report + audit.jsonl</text>
+  <text x="695" y="450" text-anchor="middle" class="small">HTML, Markdown, JSON, with known error rates</text>
+
+  <path class="arrow" d="M180,230 L228,230"/>
+  <path class="arrow" d="M410,210 L468,150"/>
+  <path class="arrow" d="M410,250 L468,310"/>
+  <path class="arrow" d="M670,145 L718,200"/>
+  <path class="arrow" d="M670,315 L718,260"/>
+  <path class="arrow" d="M795,290 L795,350 L695,350 L695,408"/>
+  <path class="arrow" d="M320,290 L320,435 L518,435"/>
+  <text x="330" y="425" class="small">every step and model version</text>
+
+  <text x="30" y="492" class="small">Local web service (backend/web.py) wraps the same pipeline. Models run on CPU. The retired AWS sandbox is not shown.</text>
+</svg>

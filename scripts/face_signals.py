@@ -1,4 +1,4 @@
-"""Blink and facial-region consistency signals (proposal commitment 2).
+﻿"""Blink and facial-region consistency signals (proposal commitment 2).
 
 Per video (up to 20 s, ~12 fps): MediaPipe FaceLandmarker blendshapes give eye-blink
 scores; the 468-point face oval gives a mask used to compare an inner ring (just inside
@@ -13,13 +13,13 @@ Usage (separate venv with mediapipe):
   python scripts/face_signals.py eval --out runs/face_signals_val.csv
   python scripts/face_signals.py one <video>
 """
-import csv, json, math, sys
+import csv, json, math, os, sys
 from multiprocessing import Pool
 from pathlib import Path
 import cv2, numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = Path("C:/Users/USER/tools/face_landmarker.task")
+MODEL = Path(os.environ.get("FACE_LANDMARKER_MODEL", ROOT / "models" / "face_landmarker.task"))  # MediaPipe face landmarker; download separately
 OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176,
         149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
 ROOTS = {"FF++": ROOT / "data/raw/ffpp_train", "DFD": ROOT / "data/raw/dfd_split", "RTFS-10k": ROOT / "data/raw/rtfs"}

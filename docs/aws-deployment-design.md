@@ -1,5 +1,8 @@
 # DeepTrace AWS deployment: demo (built) and DPS-grade design (not built)
 
+> **Retired.** The AWS account that hosted the demo has been closed. This document is kept as reference for how the
+> sandbox was assembled and for what a DPS-grade deployment would need. Account identifiers and names in it are placeholders.
+
 Status label: the **demo** is built and measured on 2026-11-24. The **DPS-grade design** is a design only (target). Neither is a validated forensic system.
 
 ## 1. What is deployed now (demonstration only)

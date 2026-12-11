@@ -1,5 +1,9 @@
 # Showcase demo pack
 
+> **Retired.** This describes the pack used with the hosted sandbox demo, which no longer exists. The clips are
+> not included in this repository (they come from public datasets; see `docs/data-notes.md`), and
+> `scripts/demo_pack.py check` needs a running DeepTrace service with a login.
+
 Seven short clips whose results are known in advance, and a check that runs them
 through the live demo exactly as the upload page does. The clips are examples chosen to
 show how the system behaves, including where it fails; they are not a measure of
